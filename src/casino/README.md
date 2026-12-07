@@ -13,7 +13,7 @@ as **Fire Die**, gold as **chips**, and scrolls as **summon tickets**.
 | `diceDefinitions.js` | Dice statistics, enemy trait specialties, innate effects, ability upgrade costs and effect values |
 | `balance.js` | Exponential reward, upgrade, skill and slot cost growth factors |
 | `diceAbilities.js` | Dice combat effects, aura cleanup, ability purchase and persistence |
-| `equipment.js` | Poker weapon specialties, symbol rune effects, active-slot rules and save data |
+| `equipment.js` | Gear base prices and price growth, specialties, active-slot rules and save data |
 | `equipmentUI.js`, `equipment.css` | Selected-die loadout controls and symbol artwork |
 | `gear.js` | First-clear chest contents, merge rules, shared inventory, tiers and farm chip rate |
 | `gearUI.js`, `gear.css` | Gear inventory, chest progress, merge and equip menu |
@@ -54,20 +54,20 @@ each matchup.
 
 Select a deployed die and open Weapon or Runes separately from the bottom bar. Each die equips
 one poker weapon and up to three of its six purchased symbol runes. All paid
-weapons cost the same and share a small base damage bonus; their main effects
+weapons start at the same price and share a small base damage bonus; their main effects
 specialize against speed, shields, armor, flying foes, support units, bosses,
-regeneration, magic, or enemies near the sanctuary. Runes also share one price
+regeneration, magic, or enemies near the sanctuary. Runes share one starting price
 and a small base bonus, with different conditional effects. Owned equipment can
 be swapped without paying again. Purchases and active choices are saved per die.
 The shared Gear collection is saved separately. Every newly cleared 15th wave
-grants a chest containing 3 Tier 1 weapons and 10 Tier 1 runes. Draws are
+grants a chest containing 2 Tier 1 weapons and 5 Tier 1 runes. Draws are
 deterministic for the wave and uniform within each category; reruns grant no
 chest. Two copies of the same item and tier merge into the next tier, up to
 Tier 6. The strongest owned tier powers that item on each die where equipped.
 Tap **Gear** in the top HUD to view counts, merge, and equip. Old purchased
 equipment is migrated. Repeat Farm clears give 72% of normal enemy chips.
-Slightly slower reward growth and faster upgrade costs make occasional
-repeat clears useful without sharply slowing early waves.
+Slower reward growth and faster upgrade, gear, and slot costs make repeat
+clears useful while keeping the first slot and starter die affordable.
 The current level is shown beside the selected die and on its deck tile. Hold
 Upgrade to purchase successive affordable levels; releasing stops immediately.
 The **Save** button in the top HUD can save immediately, download a full JSON

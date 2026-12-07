@@ -3,9 +3,9 @@ import { CASINO_STYLE, DICE_LOOKS } from './config.js';
 // Visual timing and density are kept here, away from combat and wave balance.
 export const CASINO_EFFECTS = Object.freeze({
     maxParticles: CASINO_STYLE.maxParticles,
-    trailSpacing: 11, maxTrailSpawnsPerFrame: 20,
-    deathShakeIntervalMs: 210, deathShakeDurationMs: 130, deathShakeIntensity: .005,
-    deathPieces: 10, upgradePieces: 12, unlockPieces: 16
+    trailSpacing: 9, maxTrailSpawnsPerFrame: 24,
+    deathShakeIntervalMs: 280, deathShakeDurationMs: 190, deathShakeIntensity: .014,
+    deathPieces: 18, upgradePieces: 16, unlockPieces: 20
 });
 
 const palette = {
@@ -37,7 +37,8 @@ export function createCasinoEffects(scene) {
             const angle = rotation + i * Math.PI * 2 / count;
             const velocity = speed * (.72 + i % 4 * .13);
             addParticle({ kind, x, y, vx: Math.cos(angle) * velocity, vy: Math.sin(angle) * velocity - 16,
-                age: 0, life: .32 + i % 3 * .07, size: kind === 'hit' ? 2 : 2.4 + i % 3,
+                age: 0, life: kind === 'death' ? .55 + i % 3 * .09 : .4 + i % 3 * .08,
+                size: kind === 'hit' ? 3.5 : kind === 'trail' ? 3 : 5.5 + i % 3 * 1.5,
                 color: colors[i % colors.length], diamond: i % 3 === 0, gravity: kind === 'death' ? 90 : 40 }, kind !== 'hit');
         }
     }
@@ -47,14 +48,15 @@ export function createCasinoEffects(scene) {
     function onEvent(event) {
         if (!Number.isFinite(event.x) || !Number.isFinite(event.y)) return;
         if (event.type === 'kill') {
-            burst(event.x, event.y, 'death', CASINO_EFFECTS.deathPieces, 93);
-            ring(event.x, event.y, 0xe24851, 6, 36, .32);
+            burst(event.x, event.y, 'death', CASINO_EFFECTS.deathPieces, 130);
+            ring(event.x, event.y, 0xffffff, 5, 22, .23);
+            ring(event.x, event.y, 0xe24851, 8, 58, .55);
             if (!scene.reducedMotion && elapsedMs >= nextShakeMs) {
-                scene.cameras.main.shake(CASINO_EFFECTS.deathShakeDurationMs, CASINO_EFFECTS.deathShakeIntensity);
+                scene.cameras.main.shake(CASINO_EFFECTS.deathShakeDurationMs, CASINO_EFFECTS.deathShakeIntensity, true);
                 nextShakeMs = elapsedMs + CASINO_EFFECTS.deathShakeIntervalMs;
             }
         } else if (event.type === 'hit') {
-            burst(event.x, event.y, 'hit', 3, 35);
+            burst(event.x, event.y, 'hit', 5, 48);
         } else if (event.type === 'upgrade') {
             burst(event.x, event.y - 7, 'upgrade', CASINO_EFFECTS.upgradePieces, 82);
             ring(event.x, event.y, CASINO_STYLE.gold, 10, 52, .4);
@@ -97,7 +99,7 @@ export function createCasinoEffects(scene) {
         const x = particle.x + particle.vx * particle.age;
         const y = particle.y + particle.vy * particle.age + .5 * particle.gravity * particle.age ** 2;
         const size = particle.size * (particle.kind === 'trail' ? 1 - progress * .5 : 1 - progress * .25);
-        graphics.fillStyle(particle.color, fade * (particle.kind === 'trail' ? .68 : .95));
+        graphics.fillStyle(particle.color, fade * (particle.kind === 'trail' ? .78 : 1));
         if (particle.diamond) graphics.fillPoints([
             { x, y: y - size * 1.6 }, { x: x + size, y }, { x, y: y + size * 1.6 }, { x: x - size, y }
         ], true);

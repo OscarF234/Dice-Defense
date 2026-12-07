@@ -12,6 +12,7 @@ test('casino progression compounds HP, chip rewards, upgrades, skills and slots'
     assert.ok(waveScaling(25).reward > waveScaling(10).reward);
     assert.equal(waveScaling(3).reward / waveScaling(2).reward, CASINO_BALANCE.waveRewardGrowth);
     assert.equal(HYPERION.upgrade.costGrowth, CASINO_BALANCE.upgradeCostGrowth);
+    assert.equal(HYPERION.upgrade.cost, CASINO_BALANCE.upgradeBaseCost);
     assert.ok(DICE_CATALOG.every(die => die.definition.upgrade.costGrowth === CASINO_BALANCE.upgradeCostGrowth));
     assert.ok(Object.values(DICE_SKILLS).every(nodes => nodes.every((node, tier) =>
         node.cost === CASINO_BALANCE.skillBaseCost * CASINO_BALANCE.skillCostGrowth ** tier)));
@@ -23,5 +24,5 @@ test('casino progression compounds HP, chip rewards, upgrades, skills and slots'
     // A solo die eventually needs a few repeat clears or a new gear tier.
     const soloGrowth = CASINO_BALANCE.upgradeDamageGrowth **
         (Math.log(CASINO_BALANCE.waveRewardGrowth) / Math.log(CASINO_BALANCE.upgradeCostGrowth));
-    assert.ok(soloGrowth < WAVES.hpGrowth && soloGrowth > 1.15);
+    assert.ok(soloGrowth < WAVES.hpGrowth && soloGrowth > 1.1);
 });

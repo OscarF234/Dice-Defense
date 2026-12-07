@@ -4,13 +4,14 @@ import { DICE_CATALOG, DICE_SKILLS } from './diceDefinitions.js';
 // Casino progression: HP, rewards, damage, upgrade costs, skills and slot
 // unlocks all compound. Enemy count and movement speed retain safety caps.
 export const CASINO_BALANCE = Object.freeze({
-    waveRewardGrowth: 1.26,
-    upgradeCostGrowth: 1.38,
+    waveRewardGrowth: 1.20,
+    upgradeBaseCost: 95,
+    upgradeCostGrowth: 1.48,
     upgradeDamageGrowth: 1.32,
     tileUnlockBase: 90,
-    tileUnlockGrowth: 1.22,
-    skillBaseCost: 75,
-    skillCostGrowth: 2,
+    tileUnlockGrowth: 1.60,
+    skillBaseCost: 150,
+    skillCostGrowth: 2.2,
     maxCost: 1e250
 });
 
@@ -19,9 +20,11 @@ export const casinoTileUnlockCost = purchased => Math.ceil(Math.min(CASINO_BALAN
 
 export function applyCasinoBalance() {
     WAVES.rewardGrowth = CASINO_BALANCE.waveRewardGrowth;
+    HYPERION.upgrade.cost = CASINO_BALANCE.upgradeBaseCost;
     HYPERION.upgrade.costGrowth = CASINO_BALANCE.upgradeCostGrowth;
     HYPERION.upgrade.damageGrowth = CASINO_BALANCE.upgradeDamageGrowth;
     for (const die of DICE_CATALOG) {
+        die.definition.upgrade.cost = CASINO_BALANCE.upgradeBaseCost;
         die.definition.upgrade.costGrowth = CASINO_BALANCE.upgradeCostGrowth;
         die.definition.upgrade.damageGrowth = CASINO_BALANCE.upgradeDamageGrowth;
     }

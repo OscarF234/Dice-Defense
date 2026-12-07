@@ -6,13 +6,13 @@ import { Economy } from '../game/systems/Economy.js';
 import { traitMultiplier } from '../game/enemies/traits.js';
 import { resolveDamage } from '../game/combat/damage.js';
 import { ACTIVE_RUNE_LIMIT, POKER_WEAPONS, SYMBOL_RUNES, installCasinoEquipment,
-    equipmentDamageMultiplier, equipmentDirectMultiplier, normalizeEquipment } from './equipment.js';
+    equipmentDamageMultiplier, equipmentDirectMultiplier, equipmentPurchaseCost, normalizeEquipment } from './equipment.js';
 
 function fixture(restored = null) {
     const hero = new Hero(1, 100, 100, HYPERION), notifications = [], hits = [];
     let saves = 0, renders = 0;
     const sim = {
-        towers: [hero], economy: new Economy(1000), path: { length: 900 },
+        towers: [hero], economy: new Economy(10000), path: { length: 900 },
         notify: text => notifications.push(text),
         damage(enemy, amount, context) { hits.push({ enemy, amount, context }); return amount; },
         place(x, y) { const placed = new Hero(2, x, y, HYPERION); this.towers.push(placed); return placed; },
@@ -26,13 +26,13 @@ function fixture(restored = null) {
 }
 
 test('paid weapons and runes have equal base value and different situational effects', () => {
-    assert.ok(POKER_WEAPONS.slice(1).every(item => item.cost === 150 && item.baseDamage === .04));
-    assert.ok(SYMBOL_RUNES.every(item => item.cost === 110 && item.baseDamage === .02));
+    assert.ok(POKER_WEAPONS.slice(1).every(item => item.cost === 800 && item.baseDamage === .04));
+    assert.ok(SYMBOL_RUNES.every(item => item.cost === 500 && item.baseDamage === .02));
     assert.equal(new Set(POKER_WEAPONS.slice(1).map(item => item.description)).size, POKER_WEAPONS.length - 1);
     const { hero, sim } = fixture();
     const base = hero.stats().damage;
     assert.equal(sim.buyPokerWeapon(1, 5), true); // Flush can be chosen first.
-    assert.equal(sim.economy.gold, 850);
+    assert.equal(sim.economy.gold, 9200);
     assert.equal(hero.stats().damage, base * 1.04);
     assert.equal(traitMultiplier({ traits: ['flying'] }, hero.combatModifiers), 1.25);
     assert.equal(traitMultiplier({ traits: ['normal'] }, hero.combatModifiers), 1);
@@ -41,7 +41,8 @@ test('paid weapons and runes have equal base value and different situational eff
     assert.equal(traitMultiplier({ traits: ['fast'] }, hero.combatModifiers, 'attackSpeedBonus'), 1.2);
     assert.equal(traitMultiplier({ traits: ['flying'] }, hero.combatModifiers), 1);
     assert.equal(sim.buyPokerWeapon(1, 5), true);
-    assert.equal(sim.economy.gold, 700); // Already owned; switching is free.
+    assert.equal(sim.economy.gold, 7600); // Already owned; switching is free.
+    assert.equal(equipmentPurchaseCost(hero.equipment, 'weapons', POKER_WEAPONS[2]), 3200);
     assert.deepEqual(hero.equipment.ownedWeapons, [0, 5, 1]);
     assert.equal(sim.buyPokerWeapon(1, 5), false);
 });
@@ -60,7 +61,8 @@ test('only three purchased runes can be active, and swapping changes combat effe
     assert.equal(traitMultiplier({ traits: ['armored'] }, hero.combatModifiers), 1.15);
     assert.equal(traitMultiplier({ traits: ['boss'] }, hero.combatModifiers), 1);
     assert.equal(sim.toggleSymbolRune(1, 'star'), false);
-    assert.equal(sim.economy.gold, 560);
+    assert.equal(sim.economy.gold, 4064);
+    assert.equal(equipmentPurchaseCost(hero.equipment, 'runes', SYMBOL_RUNES[1]), 5249);
     assert.deepEqual(counts(), { saves: 6, renders: 6 });
     const second = sim.deployHero(200, 200);
     assert.deepEqual(second.equipment, { weapon: 0, ownedWeapons: [0], runes: [], activeRunes: [] });
@@ -97,7 +99,7 @@ test('regeneration counter is conditional and previous saves retain purchased eq
     assert.equal(traitMultiplier({ traits: ['normal'] }, hero.combatModifiers), 1);
     assert.equal(equipmentDamageMultiplier(hero.equipment), 1.10);
     assert.equal(sim.buyPokerWeapon(1, 0), true);
-    assert.equal(sim.economy.gold, 1000);
+    assert.equal(sim.economy.gold, 10000);
     const saved = sim.snapshot();
     assert.deepEqual(fixture(saved).hero.equipment, hero.equipment);
     assert.deepEqual(normalizeEquipment({ weapon: 999, runes: ['seven', 'seven', null] }),

@@ -1,9 +1,9 @@
 import { GEAR_MAX_TIER, POKER_WEAPONS, SYMBOL_RUNES } from './equipment.js';
 
-// Earned chests only. A first clear of wave 15, 30, ... grants all 13 items.
+// Earned chests only. A first clear of wave 15, 30, ... grants seven items.
 // Identical items merge 2:1; there is no failure chance or extra currency.
-export const GEAR_RULES = Object.freeze({ chestEvery: 15, weaponsPerChest: 3,
-    runesPerChest: 10, mergeCount: 2, maxTier: GEAR_MAX_TIER, farmRewardMultiplier: .72 });
+export const GEAR_RULES = Object.freeze({ chestEvery: 15, weaponsPerChest: 2,
+    runesPerChest: 5, mergeCount: 2, maxTier: GEAR_MAX_TIER, farmRewardMultiplier: .72 });
 const categories = { weapons: POKER_WEAPONS.slice(1), runes: SYMBOL_RUNES };
 const validCounts = raw => Array.from({ length: GEAR_MAX_TIER }, (_, i) =>
     Number.isSafeInteger(raw?.[i]) && raw[i] > 0 ? Math.min(99999, raw[i]) : 0);
@@ -17,7 +17,7 @@ export function normalizeGearInventory(raw) {
     if (inventory.claimedWaves.includes(raw?.lastChest?.wave)) {
         const weapons = Array.isArray(raw.lastChest.weapons) ? raw.lastChest.weapons.filter(id => categories.weapons.some(item => item.id === id)) : [];
         const runes = Array.isArray(raw.lastChest.runes) ? raw.lastChest.runes.filter(id => categories.runes.some(item => item.id === id)) : [];
-        if (weapons?.length === GEAR_RULES.weaponsPerChest && runes?.length === GEAR_RULES.runesPerChest)
+        if (weapons.length > 0 && weapons.length <= 3 && runes.length > 0 && runes.length <= 10)
             inventory.lastChest = { wave: raw.lastChest.wave, weapons, runes };
     }
     return inventory;
@@ -137,7 +137,7 @@ export function installGearProgression(scene) {
             const random = () => { seed = (Math.imul(seed, 1664525) + 1013904223) >>> 0; return seed / 4294967296; };
             const drops = grantChest(sim.gearInventory, wave, random);
             if (drops) {
-                refreshAll(); sim.notify(`Wave ${wave} chest! 3 Tier 1 weapons and 10 Tier 1 runes added to Gear.`);
+                refreshAll(); sim.notify(`Wave ${wave} chest! ${GEAR_RULES.weaponsPerChest} Tier 1 weapons and ${GEAR_RULES.runesPerChest} Tier 1 runes added to Gear.`);
                 sim.emit('gearChest', { wave, drops }); scene.persist?.(); scene.ui?.render();
             }
         }

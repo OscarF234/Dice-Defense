@@ -75,7 +75,8 @@ export function installEnemySystem(scene) {
         const source = sim.towers.find(hero => hero.id === context.sourceHeroId);
         const result = resolveDamage(enemy, amount, context, source);
         if (!result.hit) return result;
-        sim.emit('hit', { x: enemy.x, y: enemy.y, amount: result.applied + result.absorbed, absorbed: result.absorbed });
+        sim.emit('hit', { x: enemy.x, y: enemy.y, amount: result.applied + result.absorbed,
+            absorbed: result.absorbed, critical: !!context.critical });
         enemyDamaged(sim, enemy, result);
         if (enemy.hp > 0) {
             const modifiers = [...(source?.definition.combatModifiers ?? []), ...(source?.combatModifiers ?? []), ...(context.modifiers ?? [])];
@@ -96,8 +97,10 @@ export function installEnemySystem(scene) {
         if (!target.alive) return { hit: false };
         if (dodgeProjectile(sim, target)) { projectile.evaded = true; return { hit: false, evaded: true }; }
         const { x, y } = target;
+        const source = sim.towers.find(hero => hero.id === projectile.sourceHeroId);
         const context = { ...sim.damageContext, sourceHeroId: projectile.sourceHeroId,
-            damageType: projectile.damageType ?? stats.damageType ?? 'magical', kind: 'projectile' };
+            damageType: projectile.damageType ?? stats.damageType ?? 'magical', kind: 'projectile',
+            critical: projectile.rouletteFace === 0 || source?.definition.id === 'luck' && burst };
         sim.damage(target, stats.damage * (burst ? stats.burstMultiplier : 1), context);
         if (burst) {
             for (const enemy of [...sim.enemies]) if (enemy !== target && enemy.alive && Math.hypot(enemy.x - x, enemy.y - y) <= stats.splashRadius) {

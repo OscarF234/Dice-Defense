@@ -20,7 +20,7 @@
     "dev-nolog": "vite --config vite/config.dev.mjs",
     "build-nolog": "vite build --config vite/config.prod.mjs --outDir production",
     "preview": "vite preview --outDir production --host 127.0.0.1",
-    "test": "node --test tests/*.test.js solarSkills.test.js heroAttackAnimation.test.js heroEnemyRendering.test.js scrollProgression.test.js meadowPresentation.test.js enemySystem.test.js backgroundProgress.test.js battlefieldLayout.test.js chessGrid.test.js src/casino/*.test.js",
+    "test": "node --test --test-concurrency=1 tests/*.test.js solarSkills.test.js heroAttackAnimation.test.js heroEnemyRendering.test.js scrollProgression.test.js meadowPresentation.test.js enemySystem.test.js backgroundProgress.test.js battlefieldLayout.test.js chessGrid.test.js src/casino/*.test.js",
     "map:export": "node scripts/export-meadow.mjs"
   },
   "devDependencies": {

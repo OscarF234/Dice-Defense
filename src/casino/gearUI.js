@@ -20,7 +20,7 @@ export function installGearUI(scene) {
     panel.setAttribute('aria-label', 'Gear');
     panel.innerHTML = '<header><div><small>DICE LOADOUT</small><h2>Gear</h2><p class="casino-gear-progress"></p></div>'
         + '<button type="button" class="casino-gear-close" aria-label="Close Gear">×</button></header>'
-        + '<div class="casino-gear-intro"><strong>Earned chests</strong><span>Every 15th wave first clear gives 3 random Tier 1 weapons and 10 random Tier 1 runes. Every item within its category has an equal chance. Reruns give chips, but no chest.</span></div>'
+        + `<div class="casino-gear-intro"><strong>Earned chests</strong><span>Every ${GEAR_RULES.chestEvery}th wave first clear gives ${GEAR_RULES.weaponsPerChest} random Tier 1 weapons and ${GEAR_RULES.runesPerChest} random Tier 1 runes. Every item within its category has an equal chance. Reruns give chips, but no chest.</span></div>`
         + '<div class="casino-gear-reveal" hidden></div>'
         + '<div class="casino-gear-tabs"><button type="button" data-tab="weapons">WEAPONS</button><button type="button" data-tab="runes">RUNES</button></div>'
         + '<div class="casino-gear-context"></div><div class="casino-gear-items"></div>'

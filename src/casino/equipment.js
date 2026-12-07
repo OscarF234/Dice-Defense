@@ -1,40 +1,42 @@
 // A die equips one poker hand and three of the six available symbols.
 // All paid hands and symbols share a small base bonus; their main value is situational.
 export const ACTIVE_RUNE_LIMIT = 3;
+export const EQUIPMENT_PRICE_RULES = Object.freeze({ weaponBase: 800, runeBase: 500,
+    weaponGrowth: 2, runeGrowth: 1.8, maxCost: 1e250 });
 export const POKER_WEAPONS = Object.freeze([
     { id: 'high-card', name: 'High Card', cost: 0, baseDamage: 0, description: 'No specialty.' },
-    { id: 'pair', name: 'Pair', cost: 150, baseDamage: .04, description: '20% faster against fast or swarm enemies.',
+    { id: 'pair', name: 'Pair', cost: EQUIPMENT_PRICE_RULES.weaponBase, baseDamage: .04, description: '20% faster against fast or swarm enemies.',
         modifier: { traits: ['fast', 'swarm'], attackSpeedBonus: .20 } },
-    { id: 'two-pair', name: 'Two Pair', cost: 150, baseDamage: .04, description: '30% more shield damage against shielded enemies.',
+    { id: 'two-pair', name: 'Two Pair', cost: EQUIPMENT_PRICE_RULES.weaponBase, baseDamage: .04, description: '30% more shield damage against shielded enemies.',
         modifier: { traits: ['shielded'], shieldDamageBonus: .30 } },
-    { id: 'three-kind', name: 'Three of a Kind', cost: 150, baseDamage: .04, description: '25% more damage and 25% armor pierce against armored enemies.',
+    { id: 'three-kind', name: 'Three of a Kind', cost: EQUIPMENT_PRICE_RULES.weaponBase, baseDamage: .04, description: '25% more damage and 25% armor pierce against armored enemies.',
         modifier: { traits: ['armored'], damageBonus: .25, armorPiercing: .25 } },
-    { id: 'straight', name: 'Straight', cost: 150, baseDamage: .04, description: '25% more direct damage in the final third of the path.',
+    { id: 'straight', name: 'Straight', cost: EQUIPMENT_PRICE_RULES.weaponBase, baseDamage: .04, description: '25% more direct damage in the final third of the path.',
         direct: 'late', directBonus: .25 },
-    { id: 'flush', name: 'Flush', cost: 150, baseDamage: .04, description: '25% more damage against flying or ethereal enemies.',
+    { id: 'flush', name: 'Flush', cost: EQUIPMENT_PRICE_RULES.weaponBase, baseDamage: .04, description: '25% more damage against flying or ethereal enemies.',
         modifier: { traits: ['flying', 'ethereal'], damageBonus: .25 } },
-    { id: 'full-house', name: 'Full House', cost: 150, baseDamage: .04, description: '25% more damage against support or summoner enemies.',
+    { id: 'full-house', name: 'Full House', cost: EQUIPMENT_PRICE_RULES.weaponBase, baseDamage: .04, description: '25% more damage against support or summoner enemies.',
         modifier: { traits: ['support', 'summoner'], damageBonus: .25 } },
-    { id: 'four-kind', name: 'Four of a Kind', cost: 150, baseDamage: .04, description: '25% more damage against bosses.',
+    { id: 'four-kind', name: 'Four of a Kind', cost: EQUIPMENT_PRICE_RULES.weaponBase, baseDamage: .04, description: '25% more damage against bosses.',
         modifier: { traits: ['boss'], damageBonus: .25 } },
-    { id: 'straight-flush', name: 'Straight Flush', cost: 150, baseDamage: .04, description: '25% more damage against regenerating or undead enemies.',
+    { id: 'straight-flush', name: 'Straight Flush', cost: EQUIPMENT_PRICE_RULES.weaponBase, baseDamage: .04, description: '25% more damage against regenerating or undead enemies.',
         modifier: { traits: ['regenerating', 'undead'], damageBonus: .25 } },
-    { id: 'royal-flush', name: 'Royal Flush', cost: 150, baseDamage: .04, description: '16% more damage and 8% faster attacks against magical enemies.',
+    { id: 'royal-flush', name: 'Royal Flush', cost: EQUIPMENT_PRICE_RULES.weaponBase, baseDamage: .04, description: '16% more damage and 8% faster attacks against magical enemies.',
         modifier: { traits: ['magical'], damageBonus: .16, attackSpeedBonus: .08 } }
 ]);
 
 export const SYMBOL_RUNES = Object.freeze([
-    { id: 'cherry', name: 'Cherry', cost: 110, baseDamage: .02, description: '15% faster against fast or swarm enemies.',
+    { id: 'cherry', name: 'Cherry', cost: EQUIPMENT_PRICE_RULES.runeBase, baseDamage: .02, description: '15% faster against fast or swarm enemies.',
         modifier: { traits: ['fast', 'swarm'], attackSpeedBonus: .15 } },
-    { id: 'lemon', name: 'Lemon', cost: 110, baseDamage: .02, description: '12% more damage and 1.5s healing suppression against regenerating enemies.',
+    { id: 'lemon', name: 'Lemon', cost: EQUIPMENT_PRICE_RULES.runeBase, baseDamage: .02, description: '12% more damage and 1.5s healing suppression against regenerating enemies.',
         modifier: { traits: ['regenerating'], damageBonus: .12, onHitStatus: { burning: true, name: 'Lemon scorch', remaining: 1.5 } } },
-    { id: 'bell', name: 'Bell', cost: 110, baseDamage: .02, description: '25% more shield damage against shielded enemies.',
+    { id: 'bell', name: 'Bell', cost: EQUIPMENT_PRICE_RULES.runeBase, baseDamage: .02, description: '25% more shield damage against shielded enemies.',
         modifier: { traits: ['shielded'], shieldDamageBonus: .25 } },
-    { id: 'star', name: 'Star', cost: 110, baseDamage: .02, description: '18% more damage against bosses.',
+    { id: 'star', name: 'Star', cost: EQUIPMENT_PRICE_RULES.runeBase, baseDamage: .02, description: '18% more damage against bosses.',
         modifier: { traits: ['boss'], damageBonus: .18 } },
-    { id: 'diamond', name: 'Diamond', cost: 110, baseDamage: .02, description: '15% more damage and 25% armor pierce against armored enemies.',
+    { id: 'diamond', name: 'Diamond', cost: EQUIPMENT_PRICE_RULES.runeBase, baseDamage: .02, description: '15% more damage and 25% armor pierce against armored enemies.',
         modifier: { traits: ['armored'], damageBonus: .15, armorPiercing: .25 } },
-    { id: 'seven', name: 'Seven', cost: 110, baseDamage: .02, description: '20% more direct damage below 35% enemy HP.',
+    { id: 'seven', name: 'Seven', cost: EQUIPMENT_PRICE_RULES.runeBase, baseDamage: .02, description: '20% more direct damage below 35% enemy HP.',
         direct: 'execute', directBonus: .20 }
 ]);
 const runeById = new Map(SYMBOL_RUNES.map(rune => [rune.id, rune]));
@@ -64,6 +66,12 @@ export function normalizeEquipment(raw) {
         if (Object.keys(tiers).length) result.runeTiers = tiers;
     }
     return result;
+}
+export function equipmentPurchaseCost(raw, category, item) {
+    const loadout = normalizeEquipment(raw);
+    const count = category === 'weapons' ? Math.max(0, loadout.ownedWeapons.length - 1) : loadout.runes.length;
+    const growth = category === 'weapons' ? EQUIPMENT_PRICE_RULES.weaponGrowth : EQUIPMENT_PRICE_RULES.runeGrowth;
+    return Math.round(Math.min(EQUIPMENT_PRICE_RULES.maxCost, item.cost * growth ** count));
 }
 
 export function equipmentDamageMultiplier(raw) {
@@ -140,7 +148,7 @@ export function installCasinoEquipment(scene) {
         const weapon = POKER_WEAPONS[choice];
         if (!weapon || choice === hero.equipment.weapon) return false;
         if (!hero.equipment.ownedWeapons.includes(choice)) {
-            if (!sim.economy.spend(weapon.cost)) return false;
+            if (!sim.economy.spend(equipmentPurchaseCost(hero.equipment, 'weapons', weapon))) return false;
             hero.equipment.ownedWeapons.push(choice);
         }
         hero.equipment.weapon = choice;
@@ -152,7 +160,7 @@ export function installCasinoEquipment(scene) {
     sim.buySymbolRune = (id, symbolId) => {
         const hero = equipped(id), rune = runeById.get(symbolId);
         if (!hero || !rune || hero.equipment.runes.includes(symbolId) || hero.equipment.runes.length >= 6
-            || !sim.economy.spend(rune.cost)) return false;
+            || !sim.economy.spend(equipmentPurchaseCost(hero.equipment, 'runes', rune))) return false;
         hero.equipment.runes.push(symbolId);
         if (hero.equipment.activeRunes.length < ACTIVE_RUNE_LIMIT) hero.equipment.activeRunes.push(symbolId);
         refresh(hero);

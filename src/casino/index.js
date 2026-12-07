@@ -1,9 +1,10 @@
-import { CASINO_ART, CASINO_STYLE as C } from './config.js';
+import { CASINO_ART, CASINO_STYLE as C, CHIP_SYMBOL } from './config.js';
 import { registerCasinoFrames, paintDice, paintEnemies, paintProjectiles, paintCasinoSkills, enemySize } from './actors.js';
 import { drawCasinoMap, redrawCasinoRoute, paintCasinoFloor } from './board.js';
 import { installCasinoUI } from './ui.js';
 import { HERO_ART } from '../game/art/heroArt.js';
 import { createCasinoEffects } from './effects.js';
+import { formatNumber } from '../game/utils/format.js';
 import './casino.css';
 
 export function installCasinoPresentation(scene) {
@@ -63,16 +64,26 @@ export function installCasinoPresentation(scene) {
         if (!this.casinoDice) return;
         paintDice(this, time); paintEnemies(this, time); paintProjectiles(this);
     };
+    let pendingHits = [], balanceAnimation;
     scene.float = function casinoPopup(x, y, text, color) {
+        const reward = text.startsWith('+');
+        const damage = !reward && !text.includes('HP');
+        const critical = damage ? !!pendingHits.shift() : false;
         if (this.activeLabels >= 20) return;
         this.activeLabels++;
-        const label = this.add.text(x, y, text, { fontFamily: 'Arial', fontSize: text.startsWith('+') ? 15 : 12,
-            fontStyle: 'bold', color: text.startsWith('+') ? '#f0ecee' : '#ffffff', stroke: '#160f12', strokeThickness: 4, resolution: 2 }).setOrigin(.5).setDepth(30);
-        this.tweens.add({ targets: label, y: y - (this.reducedMotion ? 0 : 28), alpha: 0, duration: 620,
+        const label = this.add.text(x, y, reward ? `${CHIP_SYMBOL} ${text}` : text, {
+            fontFamily: 'Arial', fontSize: critical ? 25 : reward ? 17 : damage ? 17 : 13,
+            fontStyle: 'bold', color: critical ? '#ffe45c' : reward ? '#f04b5a' : damage ? '#ffffff' : color,
+            stroke: '#160f12', strokeThickness: critical ? 5 : 4, resolution: 2
+        }).setOrigin(.5).setDepth(30);
+        this.tweens.add({ targets: label, y: y - (this.reducedMotion ? 0 : critical ? 45 : 34), alpha: 0,
+            duration: this.reducedMotion ? 260 : critical ? 900 : 720,
             onComplete: () => { label.destroy(); this.activeLabels--; } });
     };
     const handle = scene.handleEvents.bind(scene);
     scene.handleEvents = function casinoEvents() {
+        pendingHits = this.sim.events.filter(event => event.type === 'hit').map(event => !!event.critical);
+        const earned = this.sim.events.some(event => event.type === 'kill' && event.reward > 0);
         for (const event of this.sim.events) {
             this.casinoEffects?.onEvent(event);
             if (event.type === 'dicePulse') this.ring(event.x, event.y, event.radius, event.color, 300);
@@ -85,6 +96,18 @@ export function installCasinoPresentation(scene) {
             }
         }
         handle();
+        pendingHits.length = 0;
+        if (earned) {
+            const readout = this.ui?.root?.querySelector('#gold');
+            if (readout) {
+                readout.textContent = formatNumber(this.sim.economy.gold);
+                balanceAnimation?.cancel();
+                if (!this.reducedMotion) balanceAnimation = readout.animate([
+                    { transform: 'scale(1)' }, { transform: 'scale(1.35)', color: '#f04b5a', offset: .42 },
+                    { transform: 'scale(1)' }
+                ], { duration: 440, easing: 'ease-out' });
+            }
+        }
     };
     const update = scene.update.bind(scene);
     scene.update = function updateCasino(time, delta) {

@@ -63,5 +63,5 @@ test('dice and projectile visuals preserve coordinates, levels, targeting and at
     assert.deepEqual(projectile, { x: 20, y: 30, target: { x: 50, y: 60 }, burst: true });
     assert.deepEqual(diePose(0, 1, 0, true), diePose(2500, 1, 0, true));
     assert.notDeepEqual(diePose(0, 1), diePose(900, 1));
-    assert.equal(casinoText('Hyperion · Solar Shot · 100 gold'), 'Fire Die · Fire Shot · 100 chips');
+    assert.equal(casinoText('Hyperion · Solar Shot · 100 gold'), 'Fire Die · Fire Shot · ◉ 100');
 });

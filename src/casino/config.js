@@ -7,8 +7,10 @@ export const CASINO_ART = Object.freeze({
 export const CASINO_STYLE = {
     ink: 0x100d0f, backdrop: 0x100d0f, felt: 0x292528, gold: 0xe24851,
     mint: 0xe8e6e7, pink: 0xd9434d, blue: 0xbfc0c3, route: 0xe4e1e2,
-    dieSize: 57, enemySize: 37, bossSize: 67, maxParticles: 64
+    dieSize: 57, enemySize: 37, bossSize: 67, maxParticles: 128
 };
+export const CHIP_SYMBOL = '◉';
+export const chipPrice = amount => `${CHIP_SYMBOL} ${amount}`;
 export const DICE_LOOKS = [
     { id: 'fire', name: 'Fire Die', type: 'BURN / AREA', color: '#ff9755', rarity: 'STARTER', frame: 0, heroId: 'hyperion' },
     { id: 'ice', name: 'Ice Die', type: 'FREEZE', color: '#5ae5ff', rarity: 'SUMMONABLE', frame: 1, heroId: 'ice' },
@@ -51,6 +53,8 @@ export const CASINO_WORDS = [
 export function casinoText(text) {
     let result = String(text);
     for (const [from, to] of CASINO_WORDS) result = result.replaceAll(from, to);
+    result = result.replace(/\b(\d[\d,.]*(?:e[+-]?\d+)?(?:Qa|Qi|Sx|Sp|Oc|No|[KMBT])?)\s+chips\b/gi,
+        (_, amount) => chipPrice(amount));
     return result.replaceAll('Â·', '·').replaceAll('Ã—', '×').replaceAll('â†’', '→').replaceAll('â€”', '—');
 }
 export function diePortrait(look = DICE_LOOKS[0], extra = '') {

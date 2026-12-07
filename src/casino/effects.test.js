@@ -21,8 +21,11 @@ test('rapid monster deaths shake at a controlled cadence and keep particle count
     const s = scene(), effects = createCasinoEffects(s);
     for (let i = 0; i < 30; i++) effects.onEvent({ type: 'kill', x: i * 2, y: 100, reward: 0 });
     assert.equal(s.shakes.length, 1);
-    assert.ok(s.shakes[0][0] >= 120 && s.shakes[0][1] >= .004, 'death shake is plainly visible');
+    assert.ok(s.shakes[0][0] >= 180 && s.shakes[0][1] >= .012, 'death shake moves the battlefield visibly');
     assert.ok(effects.particleCount > 0 && effects.particleCount <= CASINO_EFFECTS.maxParticles);
+    effects.update(.016);
+    assert.ok(s.graphics[1].draws.some(([kind, , , radius]) => kind === 'fillCircle' && radius >= 5),
+        'death pieces remain visible at gameplay scale');
     effects.update(.1); effects.update(.1); effects.onEvent({ type: 'kill', x: 10, y: 10 });
     assert.equal(s.shakes.length, 1);
     effects.update(.1); effects.onEvent({ type: 'kill', x: 10, y: 10 });

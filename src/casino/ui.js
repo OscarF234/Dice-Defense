@@ -1,7 +1,8 @@
-import { CASINO_ART, DICE_LOOKS, casinoText, diePortrait, ENEMY_NAMES } from './config.js';
+import { CASINO_ART, DICE_LOOKS, casinoText, chipPrice, diePortrait, ENEMY_NAMES } from './config.js';
 import { DICE_SKILLS, DICE_SPECIALTIES } from './diceDefinitions.js';
 import { holdUpgrade } from './holdUpgrade.js';
 import { CASINO_BALANCE } from './balance.js';
+import { formatNumber } from '../game/utils/format.js';
 
 export function installCasinoUI(scene) {
     const ui = scene.ui, root = ui.root;
@@ -45,6 +46,23 @@ export function installCasinoUI(scene) {
     zoom.innerHTML = '<button type="button" aria-label="Zoom in on selected die or slot" title="Focus on selected die or slot">+</button><button type="button" aria-label="Show entire board" title="Show entire board">↺</button>';
     zoom.children[0].onclick = () => scene.focusCasinoBoard?.();
     zoom.children[1].onclick = () => { scene.casinoZoom = 1; scene.fitBattlefield(); };
+    const fxKey = 'dice-defense.reduced-effects.v1';
+    try { scene.reducedMotion = localStorage.getItem(fxKey) === 'true'; }
+    catch { scene.reducedMotion = false; }
+    const fx = document.createElement('button');
+    fx.type = 'button'; fx.className = 'casino-fx-toggle';
+    const showFxState = () => {
+        fx.textContent = scene.reducedMotion ? 'FX OFF' : 'FX ON';
+        fx.classList.toggle('off', scene.reducedMotion);
+        fx.setAttribute('aria-label', scene.reducedMotion ? 'Turn on combat effects' : 'Turn off combat effects');
+        fx.setAttribute('aria-pressed', String(!scene.reducedMotion));
+    };
+    fx.onclick = () => {
+        scene.reducedMotion = !scene.reducedMotion;
+        try { localStorage.setItem(fxKey, String(scene.reducedMotion)); } catch { /* Optional preference. */ }
+        showFxState();
+    };
+    showFxState(); zoom.append(fx);
     root.querySelector('.world-stage').append(zoom);
     const detail = root.querySelector('.new-hero-dock');
     const levelBadge = detail.querySelector('#new-hero-level');
@@ -148,7 +166,7 @@ export function installCasinoUI(scene) {
             abilities.querySelector('header p').textContent = `${DICE_SPECIALTIES[abilityHero.definition.id]?.label}. Spend chips on each upgrade in order.`;
             abilities.querySelector('h2').textContent = `${abilityHero.definition.name} · Abilities`;
             const nodes = DICE_SKILLS[abilityHero.definition.id], t = abilityHero.diceSkills?.tier ?? 0;
-            abilities.querySelector('.casino-ability-nodes').innerHTML = nodes.map((node, i) => `<button type="button" data-tier="${i}" class="casino-ability-node ${i < t ? 'unlocked' : i === t ? 'available' : 'locked'}" ${i !== t || scene.sim.economy.gold < node.cost ? 'disabled' : ''}><span>${diePortrait(DICE_LOOKS.find(d => d.heroId === abilityHero.definition.id) ?? DICE_LOOKS[0])}</span><span><strong>${node.name}</strong><small>${node.description}</small><em>${i ? `Requires ${nodes[i - 1].name}` : 'Innate attack unlocked'}</em></span><b>${i < t ? 'UNLOCKED' : `${node.cost} CHIPS`}</b></button>`).join('');
+            abilities.querySelector('.casino-ability-nodes').innerHTML = nodes.map((node, i) => `<button type="button" data-tier="${i}" class="casino-ability-node ${i < t ? 'unlocked' : i === t ? 'available' : 'locked'}" ${i !== t || scene.sim.economy.gold < node.cost ? 'disabled' : ''}><span>${diePortrait(DICE_LOOKS.find(d => d.heroId === abilityHero.definition.id) ?? DICE_LOOKS[0])}</span><span><strong>${node.name}</strong><small>${node.description}</small><em>${i ? `Requires ${nodes[i - 1].name}` : 'Innate attack unlocked'}</em></span><b>${i < t ? 'UNLOCKED' : chipPrice(formatNumber(node.cost))}</b></button>`).join('');
             abilities.querySelector('.casino-ability-respec').disabled = !t || !['ready', 'intermission'].includes(scene.sim.phase);
         }
         const inspected = scene.sim.enemies.find(e => e.id === ui.selectedEnemyId);

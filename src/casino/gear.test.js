@@ -34,14 +34,14 @@ test('each die has one bounded specialty and multi-trait foes match it once', ()
     }
 });
 
-test('chests contain exactly 3 weapons and 10 runes and only first milestone clears grant them', () => {
+test('chests contain balanced gear quantities and only first milestone clears grant them', () => {
     assert.equal(chestDrops(14), null);
     const { sim, saves } = fixture();
     sim.finishWave();
     const inventory = sim.gearInventory;
     assert.equal(inventory.claimedWaves[0], 15);
-    assert.equal(Object.values(inventory.weapons).reduce((sum, tiers) => sum + tiers[0], 0), 3);
-    assert.equal(Object.values(inventory.runes).reduce((sum, tiers) => sum + tiers[0], 0), 10);
+    assert.equal(Object.values(inventory.weapons).reduce((sum, tiers) => sum + tiers[0], 0), GEAR_RULES.weaponsPerChest);
+    assert.equal(Object.values(inventory.runes).reduce((sum, tiers) => sum + tiers[0], 0), GEAR_RULES.runesPerChest);
     assert.equal(sim.events.filter(event => event.type === 'gearChest').length, 1);
     assert.equal(saves(), 1);
     sim.finishWave();
@@ -77,7 +77,7 @@ test('two identical tier 1 items merge to tier 2, strengthen equipment, and surv
 
 test('claimed chest state and invalid merge requests are safe', () => {
     const inventory = normalizeGearInventory();
-    assert.equal(grantChest(inventory, 15, () => 0)?.weapons.length, 3);
+    assert.equal(grantChest(inventory, 15, () => 0)?.weapons.length, GEAR_RULES.weaponsPerChest);
     assert.equal(grantChest(inventory, 15, () => 0), null);
     assert.equal(mergeGear(inventory, 'weapons', 'unknown', 1), false);
     assert.equal(mergeGear(inventory, 'weapons', 'pair', 6), false);
