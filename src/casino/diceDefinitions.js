@@ -9,7 +9,11 @@ export const DICE_EFFECTS = {
     luck: { rewardBonus: .2, improvedBonus: .35, finalBonus: .5, finalCritical: 3 },
     support: { radius: 130, haste: 1.18, finalHaste: 1.3, power: 1.12, extraRange: 20 },
     blast: { extraRadius: 20, armorPiercing: .4, shockEvery: 4, shockRadius: 90, shockDamage: .7 },
-    prism: { strength: .6, improvedStrength: .8, range: 150, improvedRange: 260 }
+    prism: { strength: .6, improvedStrength: .8, range: 150, improvedRange: 260 },
+    magnet: { pull: 28, improvedPull: 40, bossFactor: .25, cooldown: 2.5, slow: .72, slowDuration: 1.4, groupRadius: 48 },
+    shatter: { shieldBonus: 1.25, improvedShieldBonus: 2, armorPiercing: .25, mark: .12, improvedMark: .2, markDuration: 2.5, groupRadius: 50 },
+    echo: { radius: 90, improvedRadius: 130, ratio: .65, improvedRatio: .85, finalJumps: 2 },
+    roulette: { critical: 2, improvedCritical: 2.7, slow: .68, slowDuration: 1.6, areaRadius: 48, areaRatio: .65, chainRatio: .8 }
 };
 const node = (name, description, cost) => ({ name, description, cost });
 export const DICE_SKILLS = {
@@ -19,19 +23,25 @@ export const DICE_SKILLS = {
     luck: [node('Chip Collector', 'Credited kills grant 35% bonus chips.', 75), node('Lucky Streak', 'Critical shots occur every fourth attack.', 145), node('Jackpot', 'Critical shots deal triple damage; credited kills grant 50% bonus chips.', 260)],
     support: [node('Heart of Gold', 'Nearby allies gain 12% attack damage.', 75), node('Good Company', 'Nearby allies gain 20 range.', 145), node('Full Hearts', 'Nearby allies attack 30% faster. Strongest Heart aura wins.', 260)],
     blast: [node('Wider Blast', 'Explosion radius increases by 20.', 75), node('Crack the Vault', 'Ignore 40 percentage points of physical armor reduction.', 145), node('Aftershock', 'Every fourth shot adds a second, 70%-damage shockwave.', 260)],
-    prism: [node('Brighter Echo', 'Copied elemental effects increase to 80% strength.', 75), node('Wide Spectrum', 'Can copy allies within 260 range.', 145), node('Double Refraction', 'Every fourth shot copies two different nearby elemental dice.', 260)]
+    prism: [node('Brighter Echo', 'Copied elemental effects increase to 80% strength.', 75), node('Wide Spectrum', 'Can copy allies within 260 range.', 150), node('Double Refraction', 'Every fourth shot copies two different nearby elemental dice.', 300)],
+    magnet: [node('Tighter Grip', 'Pulled enemies are slowed briefly.', 75), node('Magnetic Field', 'Pull nearby enemies with the target.', 150), node('Polarity Surge', 'Increase pull distance and field radius.', 300)],
+    shatter: [node('Piercing Edge', 'Shots ignore 25% of physical armor.', 75), node('Deep Fracture', 'Fractured enemies take 20% more damage from all dice.', 150), node('Chain Fracture', 'Fracture nearby enemies when a shot lands.', 300)],
+    echo: [node('Clear Echo', 'Echo shots deal 85% damage.', 75), node('Long Echo', 'Increase echo range to 130.', 150), node('Double Echo', 'Burst shots jump to two other enemies.', 300)],
+    roulette: [node('Loaded Wheel', 'Critical face deals 2.7× damage.', 75), node('Wide Bet', 'Area face reaches farther and slows last longer.', 150), node('Full Spin', 'Every fourth face chains to two enemies.', 300)]
 };
 const stats = {
     ice: [13, .85, 168, 4, 1.2, 'magical'], storm: [12, 1, 155, 5, 1.2, 'magical'],
     venom: [10, .95, 160, 5, 1.4, 'magical'], luck: [17, .8, 165, 5, 2.4, 'physical'],
-    support: [8, .6, 145, 6, 1.2, 'magical'], blast: [32, .5, 155, 1, 1, 'physical'], prism: [17, .8, 160, 4, 1.2, 'magical']
+    support: [8, .6, 145, 6, 1.2, 'magical'], blast: [32, .5, 155, 1, 1, 'physical'], prism: [17, .8, 160, 4, 1.2, 'magical'],
+    magnet: [12, .8, 160, 1000000, 1, 'magical'], shatter: [15, .75, 155, 1000000, 1, 'physical'],
+    echo: [13, .85, 160, 4, 1, 'magical'], roulette: [16, .9, 155, 1000000, 1, 'magical']
 };
 export const DICE_CATALOG = DICE_LOOKS.slice(1).map((look, i) => {
     const [damage, attacksPerSecond, range, burstEvery, burstMultiplier, damageType] = stats[look.id];
     return { id: look.id, name: look.name, title: look.type, portrait: CASINO_ART.dice.url,
-        scrollCost: [1, 2, 2, 3, 2, 3, 4][i], art: { ...CASINO_ART.dice, frame: look.frame },
+        scrollCost: [1, 2, 2, 3, 2, 3, 4, 3, 3, 3, 4][i], art: { ...CASINO_ART[look.atlas ?? 'dice'], frame: look.frame },
         definition: { ...HYPERION, id: look.id, name: look.name, title: look.type, damage, attacksPerSecond,
             range, burstEvery, burstMultiplier, damageType, splashRadius: look.id === 'blast' ? 65 : 0,
             splashRatio: look.id === 'blast' ? .65 : 0,
-            upgrade: { ...HYPERION.upgrade, damageGrowth: 1.3, speedGrowth: 1.045, rangePerLevel: 3, burstPerLevel: 0, splashPerLevel: 0 } } };
+            upgrade: { ...HYPERION.upgrade, damageGrowth: 1.32, speedGrowth: 1.045, rangePerLevel: 3, burstPerLevel: 0, splashPerLevel: 0 } } };
 });

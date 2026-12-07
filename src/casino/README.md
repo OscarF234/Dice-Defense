@@ -1,4 +1,4 @@
-# Lucky Circuit presentation
+# Dice Defense presentation
 
 The active casino direction is installed last in `src/game/main.js`.
 Combat, scaling, Push/Farm, ownership, slot purchases, the ability tree, currency
@@ -11,6 +11,7 @@ as **Fire Die**, gold as **chips**, and scrolls as **summon tickets**.
 | --- | --- |
 | `config.js` | Palette, sprite sizes, particle cap, dice names and display-name translations |
 | `diceDefinitions.js` | Dice statistics, innate effects, ability upgrade costs and effect values |
+| `balance.js` | Exponential reward, upgrade, skill and slot cost growth factors |
 | `diceAbilities.js` | Dice combat effects, aura cleanup, ability purchase and persistence |
 | `equipment.js` | Poker weapon specialties, symbol rune effects, active-slot rules and save data |
 | `equipmentUI.js`, `equipment.css` | Selected-die loadout controls and symbol artwork |
@@ -23,17 +24,24 @@ as **Fire Die**, gold as **chips**, and scrolls as **summon tickets**.
 | `assets/ticket-icon.svg` | Original summon ticket artwork used in the HUD and draw panel |
 | `index.js` | Installation, preload, attack effects, chip particles and reward popups |
 | `assets/dice-atlas-flat.png` | Eight flat rounded tile dice, four columns by two rows |
+| `assets/dice-extra-atlas.png` | Four new dice, two columns by two rows; regenerate with `python src/casino/createDiceAtlas.py` |
 | `assets/enemies-atlas.png` | Original twenty enemy designs, five columns by four rows |
 | `assets/enemies-extra-atlas.png` | Four additional isolated enemy sprites, two columns by two rows |
 | `art-prompts.json` | Exact built-in image generation prompts for both atlases |
 
 The artwork uses rounded tile silhouettes, bold navy contours and large face symbols.
 Native canvas/CSS materials keep the board and UI sharp and lightweight.
-Fire Die remains the starter. Earned tickets draw one of the seven unowned dice
+Fire Die remains the starter. Earned tickets draw one of the eleven unowned dice
 with equal visible odds. Every draw unlocks a new die, and the draw closes when
-all seven are collected. Tickets are earned only through first wave clears.
+all eleven are collected. Tickets are earned only through first wave clears.
 Each die has its own attack effect and three chip ability upgrades. Fire Die
 keeps its existing projectile, burst, normal upgrades and three specializations.
+Magnet pulls enemies back with a per-target cooldown. Shatter breaks shields
+and marks enemies for allied damage. Echo attacks nearby second targets.
+Roulette rotates predictably through critical, slow, area and chain faces.
+Enemy HP, chip rewards, die damage, upgrade costs, skill costs and slot costs
+compound exponentially. Enemy count and movement speed keep their existing
+caps so high waves remain playable and performant.
 
 Select a deployed die and open Weapon or Runes separately from the bottom bar. Each die equips
 one poker weapon and up to three of its six purchased symbol runes. All paid

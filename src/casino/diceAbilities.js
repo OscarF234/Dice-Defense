@@ -12,7 +12,7 @@ export function installDiceAbilities(scene) {
         if (!hero || prepared.has(hero)) return hero;
         prepared.add(hero);
         if (DICE_SKILLS[hero.definition.id]) hero.diceSkills = { tier: validTier(saved.get(hero.id)?.tier) };
-        const stats = hero.stats.bind(hero);
+        const stats = hero.stats.bind(hero), update = hero.update.bind(hero);
         hero.stats = level => {
             const s = stats(level), id = hero.definition.id, t = tier(hero);
             s.damage *= strongestStatus(hero, 'dicePower', 1, 'max');
@@ -22,6 +22,15 @@ export function installDiceAbilities(scene) {
             if (id === 'blast' && t >= 1) s.splashRadius += E.blast.extraRadius;
             return s;
         };
+        if (hero.definition.id === 'roulette') hero.update = (dt, enemies, fire) => update(dt, enemies, (source, target, attack, burst) => {
+            const before = sim.projectiles.length;
+            fire(source, target, attack, burst);
+            const projectile = sim.projectiles.length > before ? sim.projectiles.at(-1) : null;
+            if (!projectile) return;
+            projectile.rouletteFace = (hero.attacks - 1) % 4;
+            if (projectile.rouletteFace === 0) projectile.stats = { ...projectile.stats,
+                damage: projectile.stats.damage * (tier(hero) >= 1 ? E.roulette.improvedCritical : E.roulette.critical) };
+        });
         return hero;
     }
     sim.towers.forEach(prepare);
@@ -31,6 +40,7 @@ export function installDiceAbilities(scene) {
     function clearSource(id) {
         for (const entity of [...sim.enemies, ...sim.towers]) {
             entity.dicePoisons?.delete(id);
+            entity.diceMagnetCooldowns?.delete(id);
             for (const [key, status] of entity.statuses ?? []) if (status.diceSource === id) entity.statuses.delete(key);
         }
     }
@@ -38,8 +48,14 @@ export function installDiceAbilities(scene) {
     sim.damage = (enemy, amount, context = {}) => {
         context = { ...sim.damageContext, ...context };
         const hero = sim.towers.find(h => h.id === context.sourceHeroId), id = hero?.definition.id;
+        context.abilityMultiplier = (context.abilityMultiplier ?? 1) *
+            (1 + strongestStatus(enemy, 'shatterVulnerability', 0, 'max'));
         if (id === 'blast' && tier(hero) >= 2) context.armorPiercing = Math.max(context.armorPiercing ?? 0, E.blast.armorPiercing);
         if (id === 'storm' && tier(hero) >= 2) context.modifiers = [...(context.modifiers ?? []), { id: 'storm-shields', shieldDamageBonus: E.storm.shieldBonus }];
+        if (id === 'shatter') {
+            context.modifiers = [...(context.modifiers ?? []), { id: 'shatter-shields', shieldDamageBonus: tier(hero) >= 1 ? E.shatter.improvedShieldBonus : E.shatter.shieldBonus }];
+            if (tier(hero) >= 1) context.armorPiercing = Math.max(context.armorPiercing ?? 0, E.shatter.armorPiercing);
+        }
         const firstEvent = sim.events.length, result = damage(enemy, amount, context);
         if (id === 'luck') for (const event of sim.events.slice(firstEvent)) {
             // Only an economy-credited kill earns a bonus. Summons, splits and
@@ -102,6 +118,52 @@ export function installDiceAbilities(scene) {
             sim.emit('dicePulse', { x: target.x, y: target.y, radius: 24, color: 0xff9755 });
         }
     }
+    function magnetize(hero, target) {
+        if (!target.alive) return;
+        const c = E.magnet, now = sim.enemyTime;
+        target.diceMagnetCooldowns ??= new Map();
+        if ((target.diceMagnetCooldowns.get(hero.id) ?? -1) > now) return;
+        target.diceMagnetCooldowns.set(hero.id, now + c.cooldown);
+        const pull = (tier(hero) >= 3 ? c.improvedPull : c.pull) * (target.traits?.includes('boss') ? c.bossFactor : 1);
+        target.progress = Math.max(0, target.progress - pull);
+        Object.assign(target, sim.path.at(target.progress));
+        if (tier(hero) >= 1) addStatus(target, `dice:${hero.id}:magnet`, {
+            diceSource: hero.id, name: 'Magnetized', moveSpeedMultiplier: c.slow, remaining: c.slowDuration });
+        sim.emit('dicePulse', { x: target.x, y: target.y, radius: 23, color: 0x57ddd5 });
+    }
+    function fracture(hero, target) {
+        if (!target.alive) return;
+        addStatus(target, `dice:${hero.id}:fracture`, { diceSource: hero.id, name: 'Fractured',
+            shatterVulnerability: tier(hero) >= 2 ? E.shatter.improvedMark : E.shatter.mark,
+            remaining: E.shatter.markDuration });
+    }
+    function echo(hero, target, jumps = 1, ratio = E.echo.ratio) {
+        const visited = new Set([target.id]), points = [{ x: target.x, y: target.y }];
+        let last = target;
+        for (let i = 0; i < jumps; i++) {
+            const next = sim.enemies.filter(e => e.alive && !visited.has(e.id) && distance(e, last) <= (tier(hero) >= 2 ? E.echo.improvedRadius : E.echo.radius))
+                .sort((a, b) => distance(a, last) - distance(b, last) || a.id - b.id)[0];
+            if (!next) break;
+            visited.add(next.id); points.push({ x: next.x, y: next.y });
+            hit(hero, next, hero.stats().damage * ratio ** (i + 1), 'echo'); last = next;
+        }
+        if (points.length > 1) sim.emit('diceChain', { points, color: 0xba90ff });
+    }
+    function roulette(hero, target, face) {
+        const c = E.roulette, t = tier(hero);
+        sim.emit('dicePulse', { x: target.x, y: target.y, radius: 22,
+            color: [0xffdf7d, 0x7ff0d2, 0xff6d91, 0xba90ff][face] });
+        if (face === 1 && target.alive) addStatus(target, `dice:${hero.id}:roulette`, {
+            diceSource: hero.id, name: 'Roulette slow', moveSpeedMultiplier: c.slow,
+            remaining: c.slowDuration * (t >= 2 ? 1.5 : 1) });
+        if (face === 2) {
+            const radius = c.areaRadius * (t >= 2 ? 1.4 : 1);
+            for (const e of [...sim.enemies]) if (e !== target && e.alive && distance(e, target) <= radius)
+                hit(hero, e, hero.stats().damage * c.areaRatio, 'roulette-area');
+            sim.emit('dicePulse', { x: target.x, y: target.y, radius, color: 0xff6d91 });
+        }
+        if (face === 3) echo(hero, target, t >= 3 ? 2 : 1, c.chainRatio);
+    }
     const impact = sim.impact.bind(sim);
     sim.impact = p => {
         const result = impact(p), hero = sim.towers.find(h => h.id === p.sourceHeroId);
@@ -113,7 +175,18 @@ export function installDiceAbilities(scene) {
                 && distance(h, hero) <= (t >= 2 ? c.improvedRange : c.range))
                 .sort((a, b) => distance(a, hero) - distance(b, hero) || a.id - b.id);
             for (const ally of allies.slice(0, t >= 3 && p.burst ? 2 : 1)) elemental(hero, p.target, ally.definition.id, p.burst, t >= 1 ? c.improvedStrength : c.strength, true);
-        } else elemental(hero, p.target, id, p.burst);
+        } else if (id === 'magnet') {
+            const targetX = p.target.x, targetY = p.target.y;
+            const nearby = tier(hero) >= 2 ? sim.enemies.filter(e => e !== p.target && e.alive
+                && Math.hypot(e.x - targetX, e.y - targetY) <= E.magnet.groupRadius * (tier(hero) >= 3 ? 1.4 : 1)) : [];
+            magnetize(hero, p.target); for (const e of nearby) magnetize(hero, e);
+        } else if (id === 'shatter') {
+            fracture(hero, p.target);
+            if (tier(hero) >= 3) for (const e of sim.enemies) if (e !== p.target && e.alive && distance(e, p.target) <= E.shatter.groupRadius) fracture(hero, e);
+        } else if (id === 'echo') echo(hero, p.target, tier(hero) >= 3 && p.burst ? E.echo.finalJumps : 1,
+            tier(hero) >= 1 ? E.echo.improvedRatio : E.echo.ratio);
+        else if (id === 'roulette') roulette(hero, p.target, p.rouletteFace ?? 0);
+        else elemental(hero, p.target, id, p.burst);
         return result;
     };
     function auras() {
@@ -134,6 +207,7 @@ export function installDiceAbilities(scene) {
         for (const entity of [...sim.enemies, ...sim.towers]) {
             for (const [key, s] of entity.statuses ?? []) if (s.diceSource != null && !live.has(s.diceSource)) entity.statuses.delete(key);
             for (const id of entity.dicePoisons?.keys() ?? []) if (!live.has(id)) entity.dicePoisons.delete(id);
+            for (const id of entity.diceMagnetCooldowns?.keys() ?? []) if (!live.has(id)) entity.diceMagnetCooldowns.delete(id);
         }
         if (sim.phase === 'combat') {
             auras();

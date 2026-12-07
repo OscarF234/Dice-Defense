@@ -9,10 +9,10 @@ export const CASINO_EFFECTS = Object.freeze({
 });
 
 const palette = {
-    death: [0xff85ad, 0xffd677, 0x8de7e6, 0xc69aff],
-    upgrade: [0xffed9a, 0xffbd65, 0xffffff, 0x8ff4d5],
-    unlock: [0x7ef5d3, 0xffffff, 0xffda80, 0x65b8ef],
-    hit: [0xffffff, 0xffdc83, 0x92e8f1]
+    death: [0xe24851, 0xffffff, 0xaaa6a8, 0x74252c],
+    upgrade: [0xfffafa, 0xe24851, 0xffffff, 0xbdbabd],
+    unlock: [0xe24851, 0xffffff, 0xaaa6a8, 0x74252c],
+    hit: [0xffffff, 0xe9e6e7, 0xd5424b]
 };
 
 export function createCasinoEffects(scene) {
@@ -48,7 +48,7 @@ export function createCasinoEffects(scene) {
         if (!Number.isFinite(event.x) || !Number.isFinite(event.y)) return;
         if (event.type === 'kill') {
             burst(event.x, event.y, 'death', CASINO_EFFECTS.deathPieces, 93);
-            ring(event.x, event.y, 0xffd47e, 6, 36, .32);
+            ring(event.x, event.y, 0xe24851, 6, 36, .32);
             if (!scene.reducedMotion && elapsedMs >= nextShakeMs) {
                 scene.cameras.main.shake(CASINO_EFFECTS.deathShakeDurationMs, CASINO_EFFECTS.deathShakeIntensity);
                 nextShakeMs = elapsedMs + CASINO_EFFECTS.deathShakeIntervalMs;

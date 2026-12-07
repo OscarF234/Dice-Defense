@@ -375,13 +375,13 @@ function installAltarRendering(scene) {
         for (const altar of sim.altars) {
             const focused = uiFocus(this.ui, altar.id) || this.previewPoint && sim.path.spotAt(this.previewPoint.x, this.previewPoint.y)?.id === altar.id;
             if (!focused) continue;
-            g.lineStyle(2, 0xffdf98, .85).strokeEllipse(altar.x, altar.y, 70, 49);
+            g.lineStyle(2, 0xe24851, .9).strokeEllipse(altar.x, altar.y, 70, 49);
         }
         if (this.placement === 'build-altar' && this.previewPoint) {
             const { x, y } = this.previewPoint;
             const valid = sim.canBuildAltar(Math.round(x), Math.round(y)) && sim.economy.gold >= ALTAR_RULES.cost;
-            g.fillStyle(valid ? 0xffd47b : 0xe3897d, .14).fillCircle(x, y, ALTAR_RULES.radius);
-            g.lineStyle(2, valid ? 0xffd47b : 0xe3897d, .9).strokeCircle(x, y, ALTAR_RULES.radius);
+            g.fillStyle(valid ? 0xe24851 : 0x8c8588, .14).fillCircle(x, y, ALTAR_RULES.radius);
+            g.lineStyle(2, valid ? 0xe24851 : 0xaaa4a7, .9).strokeCircle(x, y, ALTAR_RULES.radius);
             this.heroPreview?.setVisible(false);
         }
     };

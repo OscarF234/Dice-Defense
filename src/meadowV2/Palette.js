@@ -1,7 +1,8 @@
-// Cool marble, slate and restrained antique gold throughout the citadel.
+// Red, black and white citadel palette. Stone texture remains neutral; key route
+// edges and selection feedback carry the restrained crimson accent.
 export const MEADOW_STYLE = Object.freeze({
-    backdrop: '#666b73', shadow: 0x202939,
-    verge: '#303a4b', vergeLight: '#c2bdae',
-    roadLip: '#a28e60', roadEdge: '#78818a',
-    stone: '#c5c4bb', gold: 0xd3bc82, available: 0x9aafc5
+    backdrop: '#171416', shadow: 0x100d0f,
+    verge: '#151214', vergeLight: '#74242b',
+    roadLip: '#e1dee0', roadEdge: '#858084',
+    stone: '#c9c6c8', gold: 0xe24851, available: 0xe8e6e7
 });

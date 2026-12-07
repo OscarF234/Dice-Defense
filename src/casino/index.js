@@ -67,7 +67,7 @@ export function installCasinoPresentation(scene) {
         if (this.activeLabels >= 20) return;
         this.activeLabels++;
         const label = this.add.text(x, y, text, { fontFamily: 'Arial', fontSize: text.startsWith('+') ? 15 : 12,
-            fontStyle: 'bold', color: text.startsWith('+') ? '#ffde79' : '#ffffff', stroke: '#182340', strokeThickness: 4, resolution: 2 }).setOrigin(.5).setDepth(30);
+            fontStyle: 'bold', color: text.startsWith('+') ? '#f0ecee' : '#ffffff', stroke: '#160f12', strokeThickness: 4, resolution: 2 }).setOrigin(.5).setDepth(30);
         this.tweens.add({ targets: label, y: y - (this.reducedMotion ? 0 : 28), alpha: 0, duration: 620,
             onComplete: () => { label.destroy(); this.activeLabels--; } });
     };

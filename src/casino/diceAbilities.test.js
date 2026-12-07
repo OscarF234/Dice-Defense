@@ -45,37 +45,37 @@ function strike(sim, hero, enemy, burst = false) {
 }
 
 test('earned-ticket draw has transparent equal odds, no duplicates and no extra charge after completion', () => {
-    const { sim } = setup(); sim.summonScrolls = 8;
+    const { sim } = setup(); sim.summonScrolls = DICE_CATALOG.length + 1;
     const seen = [];
     for (let i = 0; i < DICE_CATALOG.length; i++) seen.push(sim.summonRandomHero(() => i % 2 ? .999 : 0).id);
-    assert.equal(new Set(seen).size, 7);
+    assert.equal(new Set(seen).size, DICE_CATALOG.length);
     assert.deepEqual(new Set(seen), new Set(DICE_CATALOG.map(d => d.id)));
     assert.equal(sim.summonScrolls, 1);
     assert.equal(sim.summonRandomHero(() => 0), null);
     assert.equal(sim.summonScrolls, 1);
 });
 
-test('seven dice deploy once each and their abilities, chips and roster survive reload', () => {
+test('all summonable dice deploy once each and their abilities, chips and roster survive reload', () => {
     const values = new Map(), { sim, scene } = setup(values);
-    sim.economy.gold = 100000; sim.summonScrolls = 7;
+    sim.economy.gold = 100000; sim.summonScrolls = DICE_CATALOG.length;
     for (const die of DICE_CATALOG) assert.ok(sim.summonRandomHero(() => 0));
     const heroes = DICE_CATALOG.map(die => deploy(sim, die.id));
-    assert.equal(new Set(heroes.map(h => h.definition.id)).size, 7);
+    assert.equal(new Set(heroes.map(h => h.definition.id)).size, DICE_CATALOG.length);
     assert.equal(sim.deployHero(heroes[0].x, heroes[0].y, heroes[0].definition.id), null);
     const ice = heroes.find(h => h.definition.id === 'ice');
     assert.equal(scene.diceAbilities.buy(ice), true); assert.equal(scene.diceAbilities.buy(ice), true);
     scene.persist();
     const restored = setup(values);
-    assert.equal(restored.sim.towers.length, 7);
+    assert.equal(restored.sim.towers.length, DICE_CATALOG.length);
     assert.equal(restored.sim.towers.find(h => h.definition.id === 'ice').diceSkills.tier, 2);
-    assert.equal(restored.sim.summonedHeroIds.length, 7);
+    assert.equal(restored.sim.summonedHeroIds.length, DICE_CATALOG.length);
     assert.equal(restored.sim.summonScrolls, 0);
 });
 
 test('ice, storm and venom effects use the combat pipeline and expire or chain correctly', () => {
     const { sim } = setup(); sim.economy.gold = 100000; sim.summonedHeroIds = ['ice', 'storm', 'venom'];
     const ice = deploy(sim, 'ice'), storm = deploy(sim, 'storm'), venom = deploy(sim, 'venom');
-    const a = foe(sim, 350, 350), b = foe(sim, 380, 350), c = foe(sim, 410, 350);
+    const a = foe(sim, 350, 350), b = foe(sim, 380, 350), c = foe(sim, 390, 350);
     assert.equal(strike(sim, ice, a).hit, true);
     assert.ok(a.statuses.size);
     assert.ok(a.hp < a.maxHP);
@@ -103,6 +103,47 @@ test('heart aura refreshes without stacking and can be refunded between pushes',
     assert.equal(sim.economy.gold, before + 75);
     Object.assign(heart, { x: 1000, y: 300 }); sim.phase = 'combat'; sim.step(.05);
     assert.equal(ice.stats().attacksPerSecond, base);
+});
+
+test('Magnet pulls once per cooldown and Shatter exposes enemies to allied damage', () => {
+    const { sim, scene } = setup(); sim.economy.gold = 100000;
+    sim.summonedHeroIds = ['magnet', 'shatter', 'ice'];
+    const magnet = deploy(sim, 'magnet'), shatter = deploy(sim, 'shatter'), ice = deploy(sim, 'ice');
+    const target = foe(sim);
+    target.progress = sim.path.length / 2; Object.assign(target, sim.path.at(target.progress));
+    sim.enemyTime = 10;
+    const start = target.progress;
+    strike(sim, magnet, target); assert.ok(target.progress < start);
+    const pulled = target.progress;
+    strike(sim, magnet, target); assert.equal(target.progress, pulled, 'same enemy is not pulled every shot');
+    sim.enemyTime += 3; strike(sim, magnet, target); assert.ok(target.progress < pulled);
+    assert.equal(scene.diceAbilities.buy(magnet), true);
+    sim.enemyTime += 3; strike(sim, magnet, target);
+    assert.ok([...target.statuses.values()].some(s => s.name === 'Magnetized'));
+
+    strike(sim, shatter, target);
+    assert.ok([...target.statuses.values()].some(s => s.name === 'Fractured'));
+    const before = target.hp;
+    sim.damage(target, 100, { sourceHeroId: ice.id, damageType: 'magical' });
+    assert.ok(before - target.hp > 100, 'allied damage benefits from one fracture modifier');
+});
+
+test('Echo jumps to another enemy and Roulette cycles through four attack faces', () => {
+    const { sim } = setup(); sim.economy.gold = 100000;
+    sim.summonedHeroIds = ['echo', 'roulette'];
+    const echo = deploy(sim, 'echo'), roulette = deploy(sim, 'roulette');
+    const a = foe(sim, 350, 350), b = foe(sim, 380, 350), c = foe(sim, 390, 350);
+    strike(sim, echo, a);
+    assert.ok(b.hp < b.maxHP, 'Echo uses a second combat hit');
+    const shot = face => sim.impact({ sourceHeroId: roulette.id, damageType: 'magical',
+        target: a, stats: roulette.stats(), burst: false, rouletteFace: face });
+    shot(1); assert.ok([...a.statuses.values()].some(s => s.name === 'Roulette slow'));
+    const previous = c.hp; shot(2); assert.ok(c.hp < previous, 'area face reaches grouped enemies');
+    const chained = b.hp; shot(3); assert.ok(b.hp < chained, 'chain face reaches another enemy');
+    roulette.x = a.x; roulette.y = a.y;
+    roulette.update(.1, [a], (_hero, _target, stats) => sim.projectiles.push({ stats }));
+    assert.equal(sim.projectiles.at(-1).rouletteFace, 0);
+    assert.ok(sim.projectiles.at(-1).stats.damage > roulette.stats().damage);
 });
 
 test('route edging stays a constant distance from the existing centerline', () => {

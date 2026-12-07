@@ -1,0 +1,158 @@
+/* Unified red, black and white presentation palette. Combat art keeps its own identity. */
+.mythbound-game.casino-game {
+    --ink:#100d0f; --panel:#201b1e; --line:#50464a; --muted:#b3afb1;
+    --gold:#e24851; --mint:#e8e6e7; color:#f1eff0; background:#100d0f;
+}
+.casino-game .world-stage { background:#100d0f; }
+.casino-game button:focus-visible,.casino-game select:focus-visible { outline-color:#f3eff0; }
+.casino-brand { filter:grayscale(.72); }
+.casino-brand em { color:#e24851; }
+.casino-brand small,.casino-game .world-status { color:#aaa4a7; }
+.casino-game .hud-left,.casino-game .wave-readout {
+    background:#191619ed; border-color:#5a292f; box-shadow:0 3px 12px #0008,inset 0 1px #ffffff0b;
+}
+.casino-game .gold-readout,.casino-game .gold-readout strong { color:#f1edef; }
+.casino-game .base-readout,.casino-game #wave { color:#f4f1f2; }
+.casino-game .base-readout svg { color:#e24851; }
+.casino-game #hp-fill { background:#e24851; }
+.casino-game .mode-badge { background:#4b1e24; color:#f1dfe1; }
+.casino-game .mode-badge.farming { background:#343033; color:#e0dcde; }
+.casino-game .wave-track { background:#342d30; }
+.casino-game .wave-track i { background:#d63b46; box-shadow:0 0 6px #d63b4655; }
+.casino-game .hud-actions button,.casino-game .farm-control select {
+    color:#e9e6e7; background:#211c1f; border-color:#55474b; box-shadow:0 2px #0b090a;
+}
+.casino-game .hud-actions .summoning-open {
+    color:#fff; background:linear-gradient(#d8424d,#a92530); border-color:#f0737a; box-shadow:0 3px #641c24;
+}
+.casino-game .summoning-nav-count { background:#f0ecee; color:#251d20; }
+.casino-game .hud-farm-control.open .farm-control { background:#1d191b; border-color:#59474b; }
+.casino-game .farm-control label,.casino-game .farm-control select { color:#ece9ea; }
+.casino-game .game-notice { color:#f1edef; background:#21191cec; border-color:#e24851; }
+.casino-game .wave-announcement { color:#fff; text-shadow:0 2px #4e1118,0 0 18px #e2485180; }
+.mythbound-game.casino-game .management-dock {
+    background:linear-gradient(180deg,#201b1e,#141113); border-top-color:#8f3038;
+    box-shadow:0 -8px 28px #080708aa,inset 0 1px #ffffff12;
+}
+.casino-game .casino-deck-label>b,.casino-game .new-picker-title strong { color:#f4f1f2; }
+.casino-game .casino-deck-label>span,.casino-game .new-picker-title>span { color:#aaa4a7; }
+.casino-game .casino-deck-label { border-left-color:#a93640; }
+.casino-game .casino-deck-card {
+    color:#f4f1f2; background:linear-gradient(155deg,#302a2d,#211c1f);
+    border-color:#51474a; box-shadow:0 3px #0b090a;
+}
+.casino-game .casino-deck-card.starter { background:linear-gradient(150deg,#612b31,#302326); border-color:#d74a54; }
+.casino-game .casino-deck-card.owned { border-color:#c4bfc1; box-shadow:0 3px #0b090a,0 0 0 1px #ffffff20; }
+.casino-game .casino-deck-card small,.casino-game .casino-deck-card.owned small { color:#ccc6c8; }
+.casino-game .dock-wave-action {
+    color:#fff; background:linear-gradient(#d8424d,#a92530); border-color:#f0737a;
+    box-shadow:0 4px #641c24,inset 0 1px #ffffff35;
+}
+.casino-game .dock-wave-action.stop { color:#e5e1e2; background:#302a2d; border-color:#665b5f; box-shadow:0 3px #111; }
+.casino-game .dock-wave-action:hover:enabled,.casino-game .new-big-button:hover:enabled { filter:brightness(1.12); }
+.casino-game .new-picker-title small { color:#e25861; }
+.casino-game .new-square-portrait,.casino-game .new-hero-choice .new-square-portrait {
+    background:#201a1d; border-color:#7e3a42; box-shadow:inset 0 0 0 2px #100d0f;
+}
+.casino-game .new-hero-choice { color:#fff; background:linear-gradient(135deg,#40272a,#211c1f); border-color:#984149; box-shadow:0 4px #100c0e; }
+.casino-game .new-hero-choice strong { color:#f6f2f3; }
+.casino-game .new-hero-choice small { color:#bcb5b8; }
+.casino-game .new-hero-choice b { color:#f07980; }
+.casino-game .new-hero-choice:hover:enabled { background:#4a2a2f; border-color:#df5861; }
+.casino-game .new-dock-card { color:#eee; background:linear-gradient(155deg,#292326,#1d191b); border-color:#51464a; }
+.casino-game .hero-identity { border-left-color:#9e343d; border-right-color:#40383b; }
+.casino-game .hero-identity>div:first-child>small,.casino-game .new-hero-stats small { color:#a8a2a5; }
+.casino-game .hero-identity>div:first-child strong,.casino-game .new-hero-stats b { color:#f2eff0; }
+.mythbound-game.casino-game #new-hero-level { color:#fff; background:#772a31; border-color:#e25760; }
+.casino-game .new-big-button {
+    color:#fff; background:linear-gradient(#d8424d,#a92530); border-color:#f0737a;
+    box-shadow:0 3px #641c24,inset 0 1px #ffffff38;
+}
+.casino-game .new-big-button small,.casino-game .new-big-button span { color:#f1dfe1; }
+.casino-game .new-big-button strong,.casino-game .new-big-button b { color:#fff; }
+.casino-game .new-big-button.skill-button {
+    background:linear-gradient(#393336,#252023); border-color:#82777b; box-shadow:0 3px #111;
+}
+.casino-game .new-big-button.skill-button small,.casino-game .new-big-button.skill-button span { color:#c8c2c5; }
+.casino-game .casino-loadout-rail { background:#171315; border-color:#514448; }
+.casino-game .casino-loadout-label,.casino-game .casino-loadout-open span { color:#aaa3a6; }
+.mythbound-game.casino-game .casino-loadout-open {
+    color:#eee; background:#282225; border-color:#5b4b4f;
+}
+.mythbound-game.casino-game .casino-loadout-open strong { color:#f1edef; }
+.mythbound-game.casino-game .casino-loadout-open:hover:enabled { background:#3b292d; border-color:#ce4650; }
+.casino-game .casino-reposition,.casino-game .dock-close {
+    color:#ddd8da; background:#201b1e; border-color:#5b4d50;
+}
+.casino-game .tile-unlock-button { background:linear-gradient(#d8424d,#a92530); }
+
+/* Collection, abilities, equipment and wave details use the same restrained materials. */
+.casino-game .summoning-backdrop { background:#080708d9; }
+.casino-game .summoning-panel,.casino-game .solar-tree-panel,.casino-game .casino-ability-panel,
+.casino-game .enemy-inspector,.casino-game .enemy-preview-content {
+    color:#f1edef; background:linear-gradient(#241e21,#151214); border-color:#754047;
+    box-shadow:0 0 0 100vmax #050405c9,0 10px 0 #0a0809,0 22px 60px #000b;
+}
+.casino-game .summoning-heading,.casino-game .solar-tree-heading,.casino-game .casino-ability-panel header {
+    color:#fff; background:linear-gradient(110deg,#51272c,#292225); border-color:#6b343b;
+}
+.casino-game .summoning-heading small,.casino-game .solar-tree-heading small,
+.casino-game .casino-ability-panel header small { color:#ef9aa0; }
+.casino-game .summoning-heading h2,.casino-game .solar-tree-heading h2,.casino-game .casino-ability-panel h2 { color:#fff; }
+.casino-game .summoning-heading p,.casino-game .solar-tree-heading p,.casino-game .casino-ability-panel p { color:#c2bbbe; }
+.casino-game .summoning-close,.casino-game .solar-tree-close,.casino-game .casino-ability-close {
+    color:#fff; background:#211b1e; border-color:#795057;
+}
+.casino-game .summoning-scroll-balance,.casino-game .casino-ability-node,
+.casino-game .solar-tree-node,.casino-game .casino-future-grid article {
+    color:#eee; background:linear-gradient(#2a2427,#1c181a); border-color:#51464a;
+}
+.casino-game .summoning-scroll-balance strong,.casino-game .casino-ability-node b,
+.casino-game .solar-node-meta b { color:#f27c83; }
+.casino-game .summoning-scroll-balance p,.casino-game .summoning-empty,
+.casino-game .casino-ability-node small,.casino-game .solar-node-copy>span { color:#bdb7ba; }
+.casino-game .summoning-hero,.casino-game .solar-tree-node[data-state=available],
+.casino-game .casino-ability-node.available { background:#352326; border-color:#dc4b55; }
+.casino-game .summoning-hero-copy strong,.casino-game .casino-future-grid strong { color:#fff; }
+.casino-game .summoning-hero-copy small,.casino-game .summoning-hero>b { color:#f08087; }
+.casino-game .solar-tree-node[data-state=unlocked],.casino-game .casino-ability-node.unlocked { background:#302629; border-color:#ddd8da; }
+.casino-game .solar-tree-node[data-state=locked],.casino-game .solar-tree-node[data-state=incompatible] { opacity:.58; }
+.casino-game .solar-node-icon { color:#f07980; background:#231d20; border-color:#61565a; }
+.casino-game .solar-tree-branch h3,.casino-game .solar-tree-branch[data-branch=dawn] h3,
+.casino-game .solar-tree-branch[data-branch=chariot] h3 { color:#eee; border-color:#a43b44; }
+.casino-game .solar-tree-footer,.casino-game .casino-ability-panel footer { color:#bdb7ba; border-color:#51464a; }
+.casino-game .solar-respec,.casino-game .casino-ability-respec { color:#eee; background:#35272b; border-color:#754047; }
+.casino-game .casino-future-grid small { color:#f08187; }
+.casino-game .enemy-trait { color:#eee; background:#302629; border-color:#684147; }
+.casino-game .enemy-inspector h3,.casino-game .enemy-inspector p,.casino-game .enemy-inspector li,
+.casino-game .enemy-preview-entry p { color:#e5e0e2; }
+.casino-game .enemy-wave-preview summary { color:#eee; background:#201b1eee; border-color:#5b4145; }
+.casino-game .enemy-wave-preview summary b { color:#f08087; }
+.casino-game .casino-loadout-panel {
+    color:#f1edef; background:linear-gradient(#241e21,#151214); border-color:#754047;
+    box-shadow:0 0 0 100vmax #050405c9,0 10px 0 #0a0809,0 22px 60px #000b;
+}
+.casino-game .casino-loadout-panel header { color:#fff; background:linear-gradient(110deg,#51272c,#292225); border-color:#6b343b; }
+.casino-game .casino-loadout-panel header small,.casino-game .casino-loadout-panel h3 { color:#ef9aa0; }
+.casino-game .casino-loadout-panel h2,.casino-game .casino-weapon-list button strong,
+.casino-game .casino-rune-list button strong { color:#f5f1f2; }
+.casino-game .casino-loadout-panel p,.casino-game .casino-loadout-panel footer span,
+.casino-game .casino-weapon-list button em,.casino-game .casino-rune-list button small { color:#bdb7ba; }
+.casino-game .casino-loadout-panel .casino-loadout-close { color:#fff; background:#211b1e; border-color:#795057; }
+.casino-game .casino-weapon-list button,.casino-game .casino-rune-list button {
+    color:#eee; background:#292326; border-color:#51464a;
+}
+.casino-game .casino-weapon-list button.equipped,.casino-game .casino-rune-list button.equipped { background:#3c272b; border-color:#dc4b55; }
+.casino-game .casino-weapon-list button small,.casino-game .casino-rune-list button b { color:#f08087; }
+.casino-game .casino-weapon-list button:enabled,.casino-game .casino-rune-list button:enabled { border-color:#bf5a62; }
+.casino-game .casino-loadout-panel footer { background:#171315; border-color:#51464a; }
+.casino-game .casino-loadout-panel footer strong { color:#f08087; }
+.casino-game .casino-ticket-draw { color:#f4f1f2; background:linear-gradient(115deg,#50272c,#292225 68%,#201b1e); border-color:#9c424a; box-shadow:0 4px #100c0e,inset 0 1px #fff2; }
+.casino-game .casino-ticket-draw strong { color:#fff; text-shadow:0 2px #2c0e12; }
+.casino-game .casino-ticket-draw p,.casino-game .casino-ticket-draw small { color:#d1c9cb; }
+.casino-game .casino-ticket-draw .casino-draw-button { color:#fff; background:linear-gradient(#d8424d,#a92530); border-color:#f0737a; box-shadow:0 3px #641c24; }
+.casino-game .casino-draw-result { color:#f3eff0; }
+
+@media (max-width:600px) {
+    .casino-game .casino-deck-card.starter { border-color:#d94b55; }
+}

@@ -78,7 +78,7 @@
 .casino-deck-card small { font-size:7px; color:#a7b7d4; letter-spacing:1px; }
 .casino-deck-card.starter small { color:#ffce84; }
 .casino-game .casino-deck-card.future { opacity:.40; filter:saturate(.40); }
-.casino-die-art { display:block; width:70px; height:70px; background-image:var(--casino-dice-atlas); background-size:400% 200%;
+.casino-die-art { display:block; width:70px; height:70px; background-image:var(--die-atlas,var(--casino-dice-atlas)); background-size:var(--die-size,400% 200%);
     background-position:var(--die-x,0%) var(--die-y,0%); background-repeat:no-repeat; }
 .casino-portrait { position:relative; overflow:hidden; }
 .casino-portrait>img { visibility:hidden; }

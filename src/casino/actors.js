@@ -21,8 +21,8 @@ export function paintDice(scene, time) {
         let display = scene.casinoDice.get(hero.id);
         const look = DICE_LOOKS.find(die => die.heroId === hero.definition.id) ?? DICE_LOOKS[0];
         if (!display) {
-            display = { sprite: scene.add.image(hero.x, hero.y, CASINO_ART.dice.key, String(look.frame)).setDepth(11),
-                level: scene.add.text(hero.x, hero.y, '', { fontFamily: 'Arial', fontSize: '10px', fontStyle: 'bold', color: '#fff3ba', resolution: 2 }).setOrigin(.5).setDepth(16), born: time };
+            display = { sprite: scene.add.image(hero.x, hero.y, CASINO_ART[look.atlas ?? 'dice'].key, String(look.frame)).setDepth(11),
+                level: scene.add.text(hero.x, hero.y, '', { fontFamily: 'Arial', fontSize: '10px', fontStyle: 'bold', color: '#ffffff', resolution: 2 }).setOrigin(.5).setDepth(16), born: time };
             scene.casinoDice.set(hero.id, display);
         }
         const pulse = scene.shotPulses.get(hero.id) ?? 0;
@@ -30,8 +30,8 @@ export function paintDice(scene, time) {
         const intro = scene.reducedMotion ? 1 : Math.min(1, (time - display.born) / 340);
         const bounce = 1 + 2.70158 * (intro - 1) ** 3 + 1.70158 * (intro - 1) ** 2;
         display.sprite.setPosition(hero.x, hero.y - 7 - pose.lift).setDisplaySize(C.dieSize * pose.scaleX * bounce, C.dieSize * pose.scaleY * bounce)
-            .setRotation(pose.angle + (1 - intro) * .45).setTint(pulse > .7 ? 0xfff4d3 : 0xffffff);
-        g.fillStyle(0x06182d, .35).fillEllipse(hero.x, hero.y + 18, 42, 12);
+            .setRotation(pose.angle + (1 - intro) * .45).setTint(pulse > .7 ? 0xf4edef : 0xffffff);
+        g.fillStyle(0x100d0f, .5).fillEllipse(hero.x, hero.y + 18, 42, 12);
         if (scene.ui.selectedId === hero.id) g.lineStyle(2, C.gold).strokeEllipse(hero.x, hero.y + 18, 48, 17);
         g.fillStyle(C.ink).fillCircle(hero.x + 19, hero.y + 17, 9);
         g.lineStyle(1.5, C.gold).strokeCircle(hero.x + 19, hero.y + 17, 9);
@@ -77,6 +77,10 @@ export function paintEnemies(scene, time) {
         }
         if (enemy.solarIllumination?.size) g.lineStyle(1.6, C.gold).strokeCircle(enemy.x + 7, barY - 7, 3);
         if (enemy.dicePoisons?.size) g.fillStyle(0xc1f550).fillCircle(enemy.x + 9, barY - 6, 3);
+        if ([...(enemy.statuses?.values() ?? [])].some(status => status.remaining > 0 && status.shatterVulnerability)) {
+            g.lineStyle(2, 0xffbf68, .9).strokeCircle(enemy.x - 10, barY - 7, 4);
+            g.lineStyle(1.5, 0xfff1c4).lineBetween(enemy.x - 13, barY - 10, enemy.x - 7, barY - 4);
+        }
     }
     for (const [id, sprite] of scene.casinoEnemies) if (!live.has(id)) { sprite.destroy(); scene.casinoEnemies.delete(id); }
 }

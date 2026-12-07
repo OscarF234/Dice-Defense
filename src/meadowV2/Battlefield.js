@@ -110,22 +110,22 @@ export function drawMeadowLife(scene, time) {
         const x = spot.x + Math.sin(phase * .47) * (39 + i % 3 * 11);
         const y = spot.y + Math.cos(phase * .61) * 22 - 24;
         const alpha = .15 + (Math.sin(phase * 2 + i) + 1) * .15;
-        g.fillStyle(0xfff0b5, alpha * .13).fillCircle(x, y, 5);
-        g.fillStyle(0xfff3bf, alpha).fillCircle(x, y, 1.1);
+        g.fillStyle(0xe24851, alpha * .13).fillCircle(x, y, 5);
+        g.fillStyle(0xf4f1f2, alpha).fillCircle(x, y, 1.1);
     }
     const { x, y } = MAP.portal;
     const openingX = x + MEADOW_LANDMARKS.portal.xOffset;
-    g.fillStyle(0xb990e4, .025 + (Math.sin(time / 850) + 1) * .015).fillEllipse(openingX, y - 28, 21, 66);
+    g.fillStyle(0x9b2731, .04 + (Math.sin(time / 850) + 1) * .02).fillEllipse(openingX, y - 28, 21, 66);
     for (let i = 0; i < 5; i++) {
         const t = time / 1700 + i * Math.PI * .4;
-        g.fillStyle(0xc2ace2, .25).fillCircle(openingX + Math.cos(t) * 9, y - 28 + Math.sin(t) * 32, .9);
+        g.fillStyle(0xf2edef, .3).fillCircle(openingX + Math.cos(t) * 9, y - 28 + Math.sin(t) * 32, .9);
     }
     if (!MAP.hideSanctuary) {
         const sanctuary = MAP.sanctuary;
-        g.fillStyle(0xffe9a6, .04 + (Math.sin(time / 1100) + 1) * .018).fillCircle(sanctuary.x, sanctuary.y - 7, 14);
+        g.fillStyle(0xe24851, .035 + (Math.sin(time / 1100) + 1) * .018).fillCircle(sanctuary.x, sanctuary.y - 7, 14);
         for (let i = 0; i < 3; i++) {
             const t = time / 2100 + i * Math.PI * .72;
-            g.fillStyle(0xffe9b2, .24).fillCircle(sanctuary.x + Math.sin(t) * 29, sanctuary.y - 26 + Math.cos(t) * 15, 1);
+            g.fillStyle(0xf4f1f2, .24).fillCircle(sanctuary.x + Math.sin(t) * 29, sanctuary.y - 26 + Math.cos(t) * 15, 1);
         }
     }
 }

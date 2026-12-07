@@ -41,12 +41,12 @@ test('the illustrated road mask encloses the entire enemy movement centerline', 
 test('assembled art leaves every summoning center and both landmark anchors at their gameplay positions', () => {
     const images = [];
     const context = new Proxy({}, { get(target, key) {
-        if (key === 'createRadialGradient') return () => ({ addColorStop() {} });
+        if (key === 'createRadialGradient' || key === 'createLinearGradient') return () => ({ addColorStop() {} });
         return target[key] ?? (() => {});
     } });
     const texture = { has: () => false, add() {}, getContext: () => context, refresh() {}, getSourceImage: () => ({}) };
     const scene = {
-        sim: { path: new Path(MAP) },
+        sim: { path: new Path(MAP), gridTiles: [] },
         cameras: { main: { setBackgroundColor() {} } },
         textures: { exists: () => false, get: () => texture, createCanvas: () => texture },
         add: {

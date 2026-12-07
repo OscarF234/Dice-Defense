@@ -26,9 +26,9 @@ function sceneMock() {
         sim: { towers: [], enemies: [], projectiles: [] }, ui: {}, shotPulses: new Map(), casinoDice: new Map(), casinoEnemies: new Map() };
 }
 
-test('casino atlases cover eight playable dice and twenty-four distinct enemies', () => {
+test('casino atlases cover twelve playable dice and twenty-four distinct enemies', () => {
     const scene = sceneMock(); registerCasinoFrames(scene);
-    assert.equal(DICE_LOOKS.length, 8); assert.equal(DICE_LOOKS.filter(d => d.heroId).length, 8);
+    assert.equal(DICE_LOOKS.length, 12); assert.equal(DICE_LOOKS.filter(d => d.heroId).length, 12);
     for (const art of Object.values(CASINO_ART)) {
         const texture = scene.textures.get(art.key);
         assert.equal(texture.frames.size, art.columns * art.rows);

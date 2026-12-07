@@ -1,6 +1,7 @@
 import { ACTIVE_RUNE_LIMIT, POKER_WEAPONS, SYMBOL_RUNES, equipmentDamageMultiplier } from './equipment.js';
 import { DICE_LOOKS } from './config.js';
 import './equipment.css';
+import './theme.css';
 
 const symbols = {
     cherry: '<path d="M16 12c0-5 4-8 9-8M16 12C12 5 8 5 6 6" fill="none" stroke="#a4e3a4" stroke-width="2"/><circle cx="10" cy="22" r="6" fill="#ff637a"/><circle cx="23" cy="22" r="6" fill="#eb446c"/><path d="M20 7c3-4 6-4 8-2-2 4-5 5-8 2" fill="#a4e3a4"/>',

@@ -1,11 +1,12 @@
 export const CASINO_ART = Object.freeze({
     dice: { key: 'casino-dice', url: new URL('./assets/dice-atlas-flat.png', import.meta.url).href, columns: 4, rows: 2 },
+    diceExtra: { key: 'casino-dice-extra', url: new URL('./assets/dice-extra-atlas.png', import.meta.url).href, columns: 2, rows: 2 },
     enemies: { key: 'casino-enemies', url: new URL('./assets/enemies-atlas.png', import.meta.url).href, columns: 5, rows: 4 },
     enemiesExtra: { key: 'casino-enemies-extra', url: new URL('./assets/enemies-extra-atlas.png', import.meta.url).href, columns: 2, rows: 2 }
 });
 export const CASINO_STYLE = {
-    ink: 0x10182f, backdrop: 0x10152e, felt: 0x185865, gold: 0xffd166,
-    mint: 0x49ebc0, pink: 0xff5d99, blue: 0x6d9eff, route: 0xeee9dd,
+    ink: 0x100d0f, backdrop: 0x100d0f, felt: 0x292528, gold: 0xe24851,
+    mint: 0xe8e6e7, pink: 0xd9434d, blue: 0xbfc0c3, route: 0xe4e1e2,
     dieSize: 57, enemySize: 37, bossSize: 67, maxParticles: 64
 };
 export const DICE_LOOKS = [
@@ -16,7 +17,11 @@ export const DICE_LOOKS = [
     { id: 'luck', name: 'Lucky Die', type: 'LUCK', color: '#ff7cc9', rarity: 'SUMMONABLE', frame: 4, heroId: 'luck' },
     { id: 'support', name: 'Heart Die', type: 'SUPPORT', color: '#5ff2c5', rarity: 'SUMMONABLE', frame: 5, heroId: 'support' },
     { id: 'blast', name: 'Blast Die', type: 'EXPLOSIVE', color: '#ff7886', rarity: 'SUMMONABLE', frame: 6, heroId: 'blast' },
-    { id: 'prism', name: 'Prism Die', type: 'SPECIAL', color: '#c797ff', rarity: 'SUMMONABLE', frame: 7, heroId: 'prism' }
+    { id: 'prism', name: 'Prism Die', type: 'SPECIAL', color: '#c797ff', rarity: 'SUMMONABLE', frame: 7, heroId: 'prism' },
+    { id: 'magnet', name: 'Magnet Die', type: 'PATH CONTROL', color: '#57ddd5', rarity: 'SUMMONABLE', frame: 0, atlas: 'diceExtra', heroId: 'magnet' },
+    { id: 'shatter', name: 'Shatter Die', type: 'SHIELD BREAK', color: '#ffbf68', rarity: 'SUMMONABLE', frame: 1, atlas: 'diceExtra', heroId: 'shatter' },
+    { id: 'echo', name: 'Echo Die', type: 'MULTI TARGET', color: '#ba90ff', rarity: 'SUMMONABLE', frame: 2, atlas: 'diceExtra', heroId: 'echo' },
+    { id: 'roulette', name: 'Roulette Die', type: 'ROTATING EFFECT', color: '#ff6d91', rarity: 'SUMMONABLE', frame: 3, atlas: 'diceExtra', heroId: 'roulette' }
 ];
 export const ENEMY_NAMES = {
     slime: 'Chip Slime', satyr: 'Speed Imp', stoneGolem: 'Vault Guard', goblin: 'Chip Goblin', troll: 'Troll',
@@ -48,8 +53,10 @@ export function casinoText(text) {
     for (const [from, to] of CASINO_WORDS) result = result.replaceAll(from, to);
     return result.replaceAll('Â·', '·').replaceAll('Ã—', '×').replaceAll('â†’', '→').replaceAll('â€”', '—');
 }
-export function diePortrait(frame = 0, extra = '') {
-    return `<span class="casino-die-art ${extra}" style="--die-x:${frame % 4 * 100 / 3}%;--die-y:${Math.floor(frame / 4) * 100}%" aria-hidden="true"></span>`;
+export function diePortrait(look = DICE_LOOKS[0], extra = '') {
+    if (typeof look === 'number') look = { frame: look };
+    const art = CASINO_ART[look.atlas ?? 'dice'], frame = look.frame ?? 0;
+    return `<span class="casino-die-art ${extra}" style="--die-atlas:url('${art.url}');--die-size:${art.columns * 100}% ${art.rows * 100}%;--die-x:${frame % art.columns * 100 / (art.columns - 1)}%;--die-y:${Math.floor(frame / art.columns) * 100 / (art.rows - 1)}%" aria-hidden="true"></span>`;
 }
 export function diePose(time, id, pulse = 0, reducedMotion = false) {
     const idle = reducedMotion ? 0 : Math.sin(time / 460 + id * 1.7);

@@ -52,9 +52,9 @@ test('main battlefield has a flat wall portal without freestanding props or a gr
         Object.assign(MAP, mapForBattlefieldLayout(layout(1920, 790)));
         MAP.chessGrid = true;
         const images = [], graphics = () => { const g = new Proxy({}, { get: (o, key) => o[key] ?? (() => g) }); return g; };
-        const context = new Proxy({}, { get: (_, key) => key === 'createRadialGradient' ? () => ({ addColorStop() {} }) : () => {} });
+        const context = new Proxy({}, { get: (_, key) => key === 'createRadialGradient' || key === 'createLinearGradient' ? () => ({ addColorStop() {} }) : () => {} });
         const texture = { has: () => false, add() {}, getContext: () => context, refresh() {}, getSourceImage: () => ({}) };
-        const scene = { sim: { path: new Path(MAP) }, cameras: { main: { setBackgroundColor() {} } },
+        const scene = { sim: { path: new Path(MAP), gridTiles: [] }, cameras: { main: { setBackgroundColor() {} } },
             textures: { exists: () => false, get: () => texture, createCanvas: () => texture },
             add: { graphics, image(x, y, key, frame) {
                 const image = { x, y, key, frame, visible: true };

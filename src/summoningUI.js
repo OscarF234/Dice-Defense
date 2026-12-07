@@ -1,6 +1,7 @@
 import { HYPERION } from './game/config.js';
 import { HERO_ART } from './game/art/heroArt.js';
 import { DEFAULT_SUMMON_COST, SUMMONABLE_HEROES } from './scrollProgression.js';
+import { DICE_LOOKS, diePortrait } from './casino/config.js';
 import './summoningUI.css';
 
 const scrollIcon = `<svg viewBox="0 0 32 32" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M8 5h15a3 3 0 0 1 3 3v17H11a4 4 0 0 1-4-4V8a3 3 0 0 1 3-3Zm3 20a4 4 0 0 0-4 4h17a3 3 0 0 0 3-3v-1"/><path d="M16 10v10m-4-5h8M4 8h3"/></svg>`;
@@ -96,11 +97,7 @@ export function installSummoningUI(scene, catalog = SUMMONABLE_HEROES) {
         drawResult.textContent = 'Drawing…'; sync();
         window.setTimeout(() => {
             revealing = false; drawArea.classList.remove('drawing');
-            const portrait = document.createElement('span');
-            portrait.className = 'casino-die-art';
-            portrait.style.setProperty('--die-x', `${(hero.art?.frame ?? 0) % 4 * 100 / 3}%`);
-            portrait.style.setProperty('--die-y', `${Math.floor((hero.art?.frame ?? 0) / 4) * 100}%`);
-            drawResult.replaceChildren(portrait, document.createTextNode(`${hero.name} unlocked!`));
+            drawResult.innerHTML = diePortrait(DICE_LOOKS.find(die => die.heroId === hero.id)) + `${hero.name} unlocked!`;
             ui.render();
         }, 650);
     });
