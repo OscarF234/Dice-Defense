@@ -1,0 +1,179 @@
+import { DICE_EFFECTS as E, DICE_SKILLS } from './diceDefinitions.js';
+import { addStatus, strongestStatus } from '../game/combat/statuses.js';
+
+const distance = (a, b) => Math.hypot(a.x - b.x, a.y - b.y);
+const tier = hero => hero?.diceSkills?.tier ?? 0;
+const validTier = value => Number.isInteger(value) ? Math.max(0, Math.min(3, value)) : 0;
+
+export function installDiceAbilities(scene) {
+    const sim = scene.sim, prepared = new WeakSet();
+    const saved = new Map((scene.restoredProgress?.towers ?? []).map(h => [h.id, h.diceSkills]));
+    function prepare(hero) {
+        if (!hero || prepared.has(hero)) return hero;
+        prepared.add(hero);
+        if (DICE_SKILLS[hero.definition.id]) hero.diceSkills = { tier: validTier(saved.get(hero.id)?.tier) };
+        const stats = hero.stats.bind(hero);
+        hero.stats = level => {
+            const s = stats(level), id = hero.definition.id, t = tier(hero);
+            s.damage *= strongestStatus(hero, 'dicePower', 1, 'max');
+            s.attacksPerSecond *= strongestStatus(hero, 'diceHaste', 1, 'max');
+            s.range += strongestStatus(hero, 'diceRange', 0, 'max');
+            if (id === 'luck') { if (t >= 2) s.burstEvery = 4; if (t >= 3) s.burstMultiplier = E.luck.finalCritical; }
+            if (id === 'blast' && t >= 1) s.splashRadius += E.blast.extraRadius;
+            return s;
+        };
+        return hero;
+    }
+    sim.towers.forEach(prepare);
+    for (const method of ['place', 'deployHero']) if (sim[method]) {
+        const previous = sim[method].bind(sim); sim[method] = (...args) => prepare(previous(...args));
+    }
+    function clearSource(id) {
+        for (const entity of [...sim.enemies, ...sim.towers]) {
+            entity.dicePoisons?.delete(id);
+            for (const [key, status] of entity.statuses ?? []) if (status.diceSource === id) entity.statuses.delete(key);
+        }
+    }
+    const damage = sim.damage.bind(sim);
+    sim.damage = (enemy, amount, context = {}) => {
+        context = { ...sim.damageContext, ...context };
+        const hero = sim.towers.find(h => h.id === context.sourceHeroId), id = hero?.definition.id;
+        if (id === 'blast' && tier(hero) >= 2) context.armorPiercing = Math.max(context.armorPiercing ?? 0, E.blast.armorPiercing);
+        if (id === 'storm' && tier(hero) >= 2) context.modifiers = [...(context.modifiers ?? []), { id: 'storm-shields', shieldDamageBonus: E.storm.shieldBonus }];
+        const firstEvent = sim.events.length, result = damage(enemy, amount, context);
+        if (id === 'luck') for (const event of sim.events.slice(firstEvent)) {
+            // Only an economy-credited kill earns a bonus. Summons, splits and
+            // replayed failed-wave slots have zero reward and cannot mint chips.
+            if (event.type !== 'kill' || !event.reward) continue;
+            const bonus = Math.floor(event.reward * (tier(hero) >= 3 ? E.luck.finalBonus : tier(hero) >= 1 ? E.luck.improvedBonus : E.luck.rewardBonus));
+            sim.economy.gold += bonus; event.reward += bonus;
+        }
+        return result;
+    };
+    function hit(hero, enemy, amount, kind, damageType = 'magical') {
+        return sim.damage(enemy, amount, { sourceHeroId: hero.id, kind, damageType });
+    }
+    function chill(hero, enemy, burst, strength = 1) {
+        if (!enemy.alive) return;
+        const c = E.ice, t = tier(hero), boss = enemy.traits?.includes('boss');
+        let multiplier = 1 - (1 - (t >= 2 ? c.improvedSlow : c.slow)) * strength;
+        if (burst) multiplier = boss ? c.bossMinimumSpeed : strength >= 1 ? 0 : multiplier;
+        if (boss) multiplier = Math.max(c.bossMinimumSpeed, multiplier);
+        addStatus(enemy, `dice:${hero.id}:${burst ? 'freeze' : 'chill'}`, {
+            diceSource: hero.id, name: burst ? 'Frozen' : 'Chilled', moveSpeedMultiplier: multiplier,
+            remaining: burst ? c.freeze : t >= 1 ? c.improvedDuration : c.duration });
+    }
+    function poison(hero, enemy, strength = 1) {
+        if (!enemy.alive) return;
+        const c = E.venom, t = tier(hero), cap = t >= 3 ? c.finalStacks : c.stacks + (t >= 1 ? 1 : 0);
+        enemy.dicePoisons ??= new Map();
+        const previous = enemy.dicePoisons.get(hero.id);
+        enemy.dicePoisons.set(hero.id, { remaining: t >= 3 ? c.finalDuration : c.duration,
+            elapsed: previous?.elapsed ?? 0, stacks: Math.min(cap, (previous?.stacks ?? 0) + 1), strength });
+    }
+    function elemental(hero, target, element, burst, strength = 1, copied = false) {
+        const t = copied ? 0 : tier(hero), base = hero.stats().damage * strength;
+        if (element === 'ice') {
+            chill(hero, target, burst, strength);
+            if (burst && t >= 3) for (const e of sim.enemies) if (e !== target && e.alive && distance(e, target) <= E.ice.blizzardRadius) chill(hero, e, true, strength);
+            if (burst) sim.emit('dicePulse', { x: target.x, y: target.y, radius: t >= 3 ? E.ice.blizzardRadius : 22, color: 0x5ae5ff });
+        } else if (element === 'storm') {
+            let last = target;
+            const visited = new Set([target.id]), points = [{ x: target.x, y: target.y }];
+            for (let i = 0; i < E.storm.jumps + (t >= 1 ? 1 : 0) + (t >= 3 ? 1 : 0); i++) {
+                const next = sim.enemies.filter(e => e.alive && !visited.has(e.id) && distance(e, last) <= (t >= 3 ? E.storm.finalRadius : E.storm.radius))
+                    .sort((a, b) => distance(a, last) - distance(b, last) || a.id - b.id)[0];
+                if (!next) break;
+                visited.add(next.id); points.push({ x: next.x, y: next.y });
+                hit(hero, next, base * E.storm.falloff ** (i + 1), 'chain'); last = next;
+            }
+            if (points.length > 1) sim.emit('diceChain', { points, color: 0x73a0ff });
+        } else if (element === 'venom') {
+            poison(hero, target, strength);
+            if (t >= 2) for (const e of sim.enemies) if (e !== target && e.alive && distance(e, target) <= E.venom.spreadRadius) poison(hero, e, strength);
+        } else if (element === 'blast' && (copied || t >= 3 && hero.attacks % E.blast.shockEvery === 0)) {
+            const radius = copied ? 65 : E.blast.shockRadius;
+            for (const e of [...sim.enemies]) if (e.alive && distance(e, target) <= radius) hit(hero, e, base * (copied ? .65 : E.blast.shockDamage), 'aftershock', 'physical');
+            sim.emit('dicePulse', { x: target.x, y: target.y, radius, color: 0xff7886 });
+        } else if (element === 'hyperion') {
+            // A Prism echo is a secondary fire packet, never a recursive shot
+            // or a duplicate of Fire Die's purchased evolution effects.
+            if (target.alive) hit(hero, target, base, 'echo', 'fire');
+            sim.emit('dicePulse', { x: target.x, y: target.y, radius: 24, color: 0xff9755 });
+        }
+    }
+    const impact = sim.impact.bind(sim);
+    sim.impact = p => {
+        const result = impact(p), hero = sim.towers.find(h => h.id === p.sourceHeroId);
+        if (!hero || !DICE_SKILLS[hero.definition.id] || !result?.hit || result.evaded) return result;
+        const id = hero.definition.id;
+        if (id === 'prism') {
+            const c = E.prism, t = tier(hero);
+            const allies = sim.towers.filter(h => h !== hero && ['hyperion', 'ice', 'storm', 'venom', 'blast'].includes(h.definition.id)
+                && distance(h, hero) <= (t >= 2 ? c.improvedRange : c.range))
+                .sort((a, b) => distance(a, hero) - distance(b, hero) || a.id - b.id);
+            for (const ally of allies.slice(0, t >= 3 && p.burst ? 2 : 1)) elemental(hero, p.target, ally.definition.id, p.burst, t >= 1 ? c.improvedStrength : c.strength, true);
+        } else elemental(hero, p.target, id, p.burst);
+        return result;
+    };
+    function auras() {
+        // Rebuild source-keyed proximity buffs every step; moving/selling a
+        // source removes them immediately, and strongest values never multiply.
+        for (const h of sim.towers) for (const [key, s] of h.statuses ?? []) if (s.diceAura) h.statuses.delete(key);
+        for (const hero of sim.towers) if (hero.definition.id === 'support') {
+            const c = E.support, t = tier(hero);
+            for (const ally of sim.towers) if (ally !== hero && distance(ally, hero) <= c.radius) addStatus(ally, `dice:${hero.id}:heart`, {
+                diceAura: true, diceSource: hero.id, name: 'Heart aura', remaining: .2,
+                diceHaste: t >= 3 ? c.finalHaste : c.haste, dicePower: t >= 1 ? c.power : 1, diceRange: t >= 2 ? c.extraRange : 0 });
+        }
+    }
+    const step = sim.step.bind(sim);
+    sim.step = dt => {
+        sim.towers.forEach(prepare);
+        const live = new Set(sim.towers.map(h => h.id));
+        for (const entity of [...sim.enemies, ...sim.towers]) {
+            for (const [key, s] of entity.statuses ?? []) if (s.diceSource != null && !live.has(s.diceSource)) entity.statuses.delete(key);
+            for (const id of entity.dicePoisons?.keys() ?? []) if (!live.has(id)) entity.dicePoisons.delete(id);
+        }
+        if (sim.phase === 'combat') {
+            auras();
+            for (const enemy of [...sim.enemies]) for (const [id, p] of enemy.dicePoisons ?? []) {
+                if (!enemy.alive) { enemy.dicePoisons.clear(); break; }
+                const active = Math.min(dt, p.remaining); p.elapsed += active; p.remaining -= dt;
+                if (p.elapsed >= E.venom.tick || p.remaining <= 0) {
+                    const hero = sim.towers.find(h => h.id === id);
+                    if (hero) hit(hero, enemy, hero.stats().damage * E.venom.dpsRatio * p.stacks * p.strength * p.elapsed, 'poison');
+                    p.elapsed = 0;
+                }
+                if (p.remaining <= 0) enemy.dicePoisons.delete(id);
+            }
+        }
+        return step(dt);
+    };
+    for (const method of ['resetBattle', 'startWave', 'finishWave']) {
+        const previous = sim[method].bind(sim);
+        sim[method] = (...args) => { for (const h of sim.towers) clearSource(h.id); return previous(...args); };
+    }
+    const snapshot = sim.snapshot.bind(sim);
+    sim.snapshot = () => {
+        const save = snapshot();
+        for (const raw of save.towers) {
+            const hero = sim.towers.find(h => h.id === raw.id);
+            if (hero?.diceSkills) raw.diceSkills = { ...hero.diceSkills };
+        }
+        return save;
+    };
+    return scene.diceAbilities = {
+        buy(hero) {
+            const nodes = DICE_SKILLS[hero?.definition.id], t = tier(hero);
+            if (!sim.towers.includes(hero) || !nodes?.[t] || !sim.economy.spend(nodes[t].cost)) return false;
+            hero.diceSkills.tier++; clearSource(hero.id);
+            sim.emit('upgrade', { x: hero.x, y: hero.y }); scene.persist?.(); scene.ui?.render(); return true;
+        },
+        respec(hero) {
+            if (!sim.towers.includes(hero) || !hero.diceSkills || !tier(hero) || !['ready', 'intermission'].includes(sim.phase)) return false;
+            sim.economy.gold += DICE_SKILLS[hero.definition.id].slice(0, tier(hero)).reduce((sum, n) => sum + n.cost, 0);
+            hero.diceSkills.tier = 0; clearSource(hero.id); scene.persist?.(); scene.ui?.render(); return true;
+        }
+    };
+}

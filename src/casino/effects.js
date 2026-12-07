@@ -1,0 +1,128 @@
+import { CASINO_STYLE, DICE_LOOKS } from './config.js';
+
+// Visual timing and density are kept here, away from combat and wave balance.
+export const CASINO_EFFECTS = Object.freeze({
+    maxParticles: CASINO_STYLE.maxParticles,
+    trailSpacing: 11, maxTrailSpawnsPerFrame: 20,
+    deathShakeIntervalMs: 210, deathShakeDurationMs: 130, deathShakeIntensity: .005,
+    deathPieces: 10, upgradePieces: 12, unlockPieces: 16
+});
+
+const palette = {
+    death: [0xff85ad, 0xffd677, 0x8de7e6, 0xc69aff],
+    upgrade: [0xffed9a, 0xffbd65, 0xffffff, 0x8ff4d5],
+    unlock: [0x7ef5d3, 0xffffff, 0xffda80, 0x65b8ef],
+    hit: [0xffffff, 0xffdc83, 0x92e8f1]
+};
+
+export function createCasinoEffects(scene) {
+    const trailLayer = scene.add.graphics().setDepth(10.5);
+    const burstLayer = scene.add.graphics().setDepth(21);
+    const particles = [], rings = [], lastProjectiles = new Map();
+    let elapsedMs = 0, nextShakeMs = 0;
+
+    function addParticle(p, important = false) {
+        if (scene.reducedMotion) return;
+        if (particles.length >= CASINO_EFFECTS.maxParticles) {
+            if (!important) return;
+            const disposable = particles.findIndex(particle => particle.kind === 'trail' || particle.kind === 'hit');
+            particles.splice(disposable < 0 ? 0 : disposable, 1);
+        }
+        particles.push(p);
+    }
+    function burst(x, y, kind, count, speed = 70) {
+        if (scene.reducedMotion) return;
+        const colors = palette[kind], rotation = elapsedMs * .006;
+        for (let i = 0; i < count; i++) {
+            const angle = rotation + i * Math.PI * 2 / count;
+            const velocity = speed * (.72 + i % 4 * .13);
+            addParticle({ kind, x, y, vx: Math.cos(angle) * velocity, vy: Math.sin(angle) * velocity - 16,
+                age: 0, life: .32 + i % 3 * .07, size: kind === 'hit' ? 2 : 2.4 + i % 3,
+                color: colors[i % colors.length], diamond: i % 3 === 0, gravity: kind === 'death' ? 90 : 40 }, kind !== 'hit');
+        }
+    }
+    function ring(x, y, color, from, to, life = .36) {
+        if (!scene.reducedMotion && rings.length < 12) rings.push({ x, y, color, from, to, life, age: 0 });
+    }
+    function onEvent(event) {
+        if (!Number.isFinite(event.x) || !Number.isFinite(event.y)) return;
+        if (event.type === 'kill') {
+            burst(event.x, event.y, 'death', CASINO_EFFECTS.deathPieces, 93);
+            ring(event.x, event.y, 0xffd47e, 6, 36, .32);
+            if (!scene.reducedMotion && elapsedMs >= nextShakeMs) {
+                scene.cameras.main.shake(CASINO_EFFECTS.deathShakeDurationMs, CASINO_EFFECTS.deathShakeIntensity);
+                nextShakeMs = elapsedMs + CASINO_EFFECTS.deathShakeIntervalMs;
+            }
+        } else if (event.type === 'hit') {
+            burst(event.x, event.y, 'hit', 3, 35);
+        } else if (event.type === 'upgrade') {
+            burst(event.x, event.y - 7, 'upgrade', CASINO_EFFECTS.upgradePieces, 82);
+            ring(event.x, event.y, CASINO_STYLE.gold, 10, 52, .4);
+        } else if (event.type === 'tileUnlocked') {
+            // The glow starts at the four corners of the purchased tile.
+            for (const [dx, dy] of [[-24, -24], [24, -24], [24, 24], [-24, 24]])
+                burst(event.x + dx, event.y + dy, 'unlock', CASINO_EFFECTS.unlockPieces / 4, 45);
+            ring(event.x, event.y, CASINO_STYLE.mint, 12, 43, .48);
+        } else if (event.type === 'placed') {
+            burst(event.x, event.y, 'unlock', 7, 52);
+        }
+    }
+    function trail() {
+        const active = new Set(), heroes = new Map(scene.sim.towers.map(hero => [hero.id, hero]));
+        let budget = CASINO_EFFECTS.maxTrailSpawnsPerFrame;
+        for (const projectile of scene.sim.projectiles) {
+            if (!projectile.alive || !projectile.target) continue;
+            active.add(projectile.id);
+            const before = lastProjectiles.get(projectile.id) ?? { x: projectile.x, y: projectile.y, distance: 0 };
+            const dx = projectile.x - before.x, dy = projectile.y - before.y, length = Math.hypot(dx, dy);
+            const look = DICE_LOOKS.find(die => die.heroId === heroes.get(projectile.sourceHeroId)?.definition.id);
+            const color = Number.parseInt((look?.color ?? '#ff9755').slice(1), 16);
+            let traveled = before.distance + length;
+            if (!lastProjectiles.has(projectile.id)) traveled = CASINO_EFFECTS.trailSpacing;
+            while (traveled >= CASINO_EFFECTS.trailSpacing && budget > 0) {
+                const overshoot = traveled - CASINO_EFFECTS.trailSpacing;
+                const fraction = length ? Math.max(0, Math.min(1, 1 - overshoot / length)) : 1;
+                addParticle({ kind: 'trail', x: before.x + dx * fraction, y: before.y + dy * fraction,
+                    vx: 0, vy: 0, age: 0, life: .19, size: projectile.burst ? 3.3 : 2.5,
+                    color, gravity: 0 }, false);
+                traveled -= CASINO_EFFECTS.trailSpacing; budget--;
+            }
+            lastProjectiles.set(projectile.id, { x: projectile.x, y: projectile.y,
+                distance: Math.min(CASINO_EFFECTS.trailSpacing - 1, traveled) });
+        }
+        for (const id of lastProjectiles.keys()) if (!active.has(id)) lastProjectiles.delete(id);
+    }
+    function drawParticle(graphics, particle) {
+        const progress = particle.age / particle.life, fade = (1 - progress) ** 1.5;
+        const x = particle.x + particle.vx * particle.age;
+        const y = particle.y + particle.vy * particle.age + .5 * particle.gravity * particle.age ** 2;
+        const size = particle.size * (particle.kind === 'trail' ? 1 - progress * .5 : 1 - progress * .25);
+        graphics.fillStyle(particle.color, fade * (particle.kind === 'trail' ? .68 : .95));
+        if (particle.diamond) graphics.fillPoints([
+            { x, y: y - size * 1.6 }, { x: x + size, y }, { x, y: y + size * 1.6 }, { x: x - size, y }
+        ], true);
+        else graphics.fillCircle(x, y, size);
+    }
+    function update(dt) {
+        dt = Math.min(.1, Math.max(0, dt || 0)); elapsedMs += dt * 1000;
+        if (!scene.reducedMotion) trail();
+        else lastProjectiles.clear();
+        trailLayer.clear(); burstLayer.clear();
+        for (let i = particles.length - 1; i >= 0; i--) {
+            const particle = particles[i]; particle.age += dt;
+            if (particle.age >= particle.life) { particles.splice(i, 1); continue; }
+            drawParticle(particle.kind === 'trail' ? trailLayer : burstLayer, particle);
+        }
+        for (let i = rings.length - 1; i >= 0; i--) {
+            const circle = rings[i]; circle.age += dt;
+            if (circle.age >= circle.life) { rings.splice(i, 1); continue; }
+            const progress = circle.age / circle.life;
+            burstLayer.lineStyle(2.5 - progress, circle.color, .8 * (1 - progress))
+                .strokeCircle(circle.x, circle.y, circle.from + (circle.to - circle.from) * progress);
+        }
+    }
+    return { onEvent, update,
+        get particleCount() { return particles.length; },
+        destroy() { particles.length = 0; rings.length = 0; lastProjectiles.clear(); trailLayer.destroy(); burstLayer.destroy(); }
+    };
+}

@@ -1,0 +1,33 @@
+{
+  "name": "mythbound",
+  "description": "A mythological idle tower defense prototype, built with Phaser and Vite.",
+  "version": "1.4.0",
+  "type": "module",
+  "repository": {
+    "type": "git",
+    "url": "git+https://github.com/phaserjs/template-vite.git"
+  },
+  "author": "Phaser Studio <support@phaser.io> (https://phaser.io/)",
+  "license": "MIT",
+  "licenseUrl": "http://www.opensource.org/licenses/mit-license.php",
+  "bugs": {
+    "url": "https://github.com/phaserjs/template-vite/issues"
+  },
+  "homepage": "https://github.com/phaserjs/template-vite#readme",
+  "scripts": {
+    "dev": "vite --config vite/config.dev.mjs",
+    "build": "vite build --config vite/config.prod.mjs --outDir production",
+    "dev-nolog": "vite --config vite/config.dev.mjs",
+    "build-nolog": "vite build --config vite/config.prod.mjs --outDir production",
+    "preview": "vite preview --outDir production --host 127.0.0.1",
+    "test": "node --test tests/*.test.js solarSkills.test.js heroAttackAnimation.test.js heroEnemyRendering.test.js scrollProgression.test.js meadowPresentation.test.js enemySystem.test.js backgroundProgress.test.js battlefieldLayout.test.js chessGrid.test.js src/casino/*.test.js",
+    "map:export": "node scripts/export-meadow.mjs"
+  },
+  "devDependencies": {
+    "terser": "^5.39.0",
+    "vite": "^6.3.1"
+  },
+  "dependencies": {
+    "phaser": "3.90.0"
+  }
+}

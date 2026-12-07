@@ -1,0 +1,67 @@
+import test from 'node:test';
+import assert from 'node:assert/strict';
+import { readFileSync } from 'node:fs';
+import { CASINO_ART, DICE_LOOKS, casinoText, diePose } from './config.js';
+import { registerCasinoFrames, paintDice, paintEnemies, paintProjectiles } from './actors.js';
+import { ENEMY_ARCHETYPES } from '../game/enemies/archetypes.js';
+
+function sceneMock() {
+    const textures = new Map(), images = [];
+    for (const [name, art] of Object.entries(CASINO_ART)) {
+        const png = readFileSync(new URL(art.url));
+        assert.equal(png[25], 6, `${name} retains RGBA transparency`);
+        const source = { width: png.readUInt32BE(16), height: png.readUInt32BE(20) }, frames = new Map();
+        textures.set(art.key, { source, frames, getSourceImage: () => source, has: key => frames.has(key), add: (key, ...bounds) => frames.set(key, bounds) });
+    }
+    const g = new Proxy({}, { get: () => () => g });
+    function image(x, y, key, frame) {
+        const sprite = { x, y, key, frame };
+        for (const method of ['setOrigin', 'setDepth', 'setDisplaySize', 'setRotation', 'setTint', 'setAlpha']) sprite[method] = () => sprite;
+        sprite.setPosition = (x, y) => { Object.assign(sprite, { x, y }); return sprite; };
+        sprite.setText = text => { sprite.text = text; return sprite; };
+        sprite.destroy = () => { sprite.destroyed = true; };
+        images.push(sprite); return sprite;
+    }
+    return { units: g, images, textures: { get: key => textures.get(key) }, add: { image, text: (x, y, text) => image(x, y, 'text', text) },
+        sim: { towers: [], enemies: [], projectiles: [] }, ui: {}, shotPulses: new Map(), casinoDice: new Map(), casinoEnemies: new Map() };
+}
+
+test('casino atlases cover eight playable dice and twenty-four distinct enemies', () => {
+    const scene = sceneMock(); registerCasinoFrames(scene);
+    assert.equal(DICE_LOOKS.length, 8); assert.equal(DICE_LOOKS.filter(d => d.heroId).length, 8);
+    for (const art of Object.values(CASINO_ART)) {
+        const texture = scene.textures.get(art.key);
+        assert.equal(texture.frames.size, art.columns * art.rows);
+        for (const [, [, x, y, w, h]] of texture.frames) assert.ok(w > 0 && h > 0 && x >= 0 && y >= 0 && x + w <= texture.source.width && y + h <= texture.source.height);
+    }
+});
+
+test('all twenty-four enemy renderings preserve combat state and release sprites when removed', () => {
+    const scene = sceneMock();
+    scene.sim.enemies = Object.values(ENEMY_ARCHETYPES).map((definition, i) => ({ id: i + 1, definition, x: i * 30, y: 200,
+        alive: true, traits: [...definition.traits], hp: 40, maxHP: 100, shieldMax: i === 6 ? 30 : 0, shield: i === 6 ? 15 : 0,
+        phase: 1, statuses: new Map(), progress: i * 15 }));
+    const before = structuredClone(scene.sim.enemies); paintEnemies(scene, 1000);
+    assert.equal(scene.casinoEnemies.size, 24);
+    assert.equal(new Set([...scene.casinoEnemies.values()].map(sprite => `${sprite.key}:${sprite.frame}`)).size, 24);
+    for (const enemy of scene.sim.enemies.filter(e => e.definition.art.atlas === 'extra'))
+        assert.equal(scene.casinoEnemies.get(enemy.id).key, CASINO_ART.enemiesExtra.key);
+    assert.deepEqual(scene.sim.enemies, before);
+    const sprites = [...scene.casinoEnemies.values()]; scene.sim.enemies = []; paintEnemies(scene, 1100);
+    assert.equal(scene.casinoEnemies.size, 0); assert.ok(sprites.every(sprite => sprite.destroyed));
+});
+
+test('dice and projectile visuals preserve coordinates, levels, targeting and attack state', () => {
+    const scene = sceneMock(), hero = { id: 1, x: 320, y: 288, level: 8, attacks: 4, definition: { id: 'hyperion' }, statuses: new Map() };
+    scene.sim.towers = [hero]; scene.shotPulses.set(1, .7); paintDice(scene, 1000); paintDice(scene, 1500);
+    assert.deepEqual([hero.x, hero.y, hero.level, hero.attacks], [320, 288, 8, 4]);
+    assert.equal(scene.casinoDice.get(1).sprite.key, CASINO_ART.dice.key); assert.equal(scene.casinoDice.get(1).level.text, '8');
+    const display = scene.casinoDice.get(1); scene.sim.towers = []; paintDice(scene, 1700);
+    assert.equal(scene.casinoDice.size, 0); assert.ok(display.sprite.destroyed && display.level.destroyed);
+    const projectile = { x: 20, y: 30, target: { x: 50, y: 60 }, burst: true };
+    scene.sim.projectiles = [projectile]; paintProjectiles(scene);
+    assert.deepEqual(projectile, { x: 20, y: 30, target: { x: 50, y: 60 }, burst: true });
+    assert.deepEqual(diePose(0, 1, 0, true), diePose(2500, 1, 0, true));
+    assert.notDeepEqual(diePose(0, 1), diePose(900, 1));
+    assert.equal(casinoText('Hyperion · Solar Shot · 100 gold'), 'Fire Die · Fire Shot · 100 chips');
+});

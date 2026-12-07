@@ -1,0 +1,41 @@
+{
+  "tool": "Built-in image_gen image generation and reference editing; no external API or new dependencies.",
+  "references": "Existing terrain, road, portal, sanctuary, altar and tree PNGs. The current assembled game was inspected in Chrome. The Kingdom Rush attachment was not available in this session.",
+  "palette": {
+    "ground": [
+      "#365648",
+      "#496850",
+      "#62764f"
+    ],
+    "shadows": "#102d29",
+    "road": [
+      "#a38e6c",
+      "#b39d79",
+      "#807456"
+    ],
+    "ui": [
+      "#172c26",
+      "#ddc592"
+    ]
+  },
+  "principles": [
+    "One slightly angled top-down camera; upper-left daylight; soft lower-right shadows.",
+    "Quiet central turf and sparse road texture; dark framing vegetation.",
+    "All eight prop types generated together, sharing outline weight, stone, moss and highlights.",
+    "Heroes retain existing art and animations; no changes to combat or progression."
+  ],
+  "assets": [
+    {
+      "file": "assets/terrain-v3.png",
+      "prompt": "Use case: precise-object-edit. Asset: wide 16:9 raster ground layer for a professional 2D fantasy tower defense game. Redesign this excessively yellow and noisy grass image into a cohesive calm forest meadow floor. Keep the same slightly angled top-down camera. Art direction: original hand-painted cartoon fantasy game background, broad carefully shaped brush planes, controlled dark forest green and muted emerald and moss greens, gentle teal-green shadows, sparse warm sage highlights. Base greens approximately #365648, #496850, #62764f; very limited yellow. The large middle 75 percent is quiet playable turf: smooth low-frequency variations, very occasional short brush tufts, absolutely no repetitive wallpaper grass marks, no high-contrast patterns, no random dirt blobs in the combat area. Richer illustrated ferns, low bushes, smooth stones and a FEW tiny dusty lavender flowers form loose dark framing clusters only along the outermost 12 percent and corners. Left upper soft daylight, soft lower-right ambient shadows. Darker near boundaries, softly lighter central turf, restrained contrast so bright heroes dominate. NO road, NO trail, NO summoning spots, NO platforms, NO structures, NO portal, NO sanctuary, NO characters, NO UI. No photorealism, no 3D render, no neon, no excessive microdetail, no yellow-green field. This is actual usable terrain artwork, not a concept art poster. The whole image is ground plane, no horizon or sky."
+    },
+    {
+      "file": "assets/road-surface-v3.png",
+      "prompt": "Use case: precise-object-edit. Asset: wide 16:9 illustrated soil surface used inside an exact path mask in a 2D fantasy tower defense game. Repaint the attached vivid orange soil into natural muted warm taupe-brown worn earth, colors around #a38e6c, #b39d79 and #807456. Strongly REDUCE orange saturation, contrast, number and size of pebbles and texture marks. Mostly broad calm soft earthen paint shapes with a few very small embedded pale stones and faint worn patches. Three-quarter top-down fantasy cartoon game brush style with clean deliberate shading, left upper soft daylight. Seamless-looking unbroken ground fills the whole rectangle. The game supplies path boundaries, so NO road shape, NO perspective vanishing point, NO grass, NO decorations, NO brick grid, NO big rocks or slabs, NO ground cracks everywhere, no footprints, no text, no UI. Readable understated supporting surface, not the focal artwork."
+    },
+    {
+      "file": "assets/meadow-props-v3.png",
+      "prompt": "Use case: style-transfer. Asset: ONE cohesive transparent 2D fantasy tower defense environment atlas, EXACTLY 8 separate objects in a strict 4 COLUMNS by 2 ROWS grid with equal square cells, wide landscape overall. The first four input images are identity references for the current portal, sanctuary, altar and sacred tree; the fifth is the NEW meadow palette to match. Repaint all objects in ONE consistent professional cartoon hand-painted game style: three-quarter overhead camera looking down 50 degrees, upper-left soft daylight, low-right soft shadows, dark muted pine-brown contours, broad deliberate shaded color masses, very restrained small highlights, medium detail rather than micro-engraving. Must look made by the SAME artist on the SAME day. Muted emerald/moss/teal vegetation matching input5; weathered warm gray/limestone stone, aged brass accents, no lime-green, no shiny polished gold, no all-over yellow highlights. ORIGINAL Greek-inspired fantasy visual language. Exact cells reading left-to-right: TOP ROW 1) the reference sacred tree simplified into broad layered dark emerald foliage, gnarled rooted trunk; 2) low lush moss-green bush with a few tiny dusty-lavender flowers; 3) compact weathered broken Greek columns with a few stone fragments and moss; 4) small tranquil teal pond with irregular mossy rocky bank. BOTTOM ROW 5) low EMPTY circular sacred summoning altar, ellipse in this camera angle, aged limestone slabs, simple faint engraved rune, no pillars, subtle brass only; 6) slightly rarer EMPTY circular altar, same size and perspective but modest laurel/brass ring; 7) the reference ancient portal arch, limestone less ornate, dark violet interior with one restrained teal magical seam, firmly planted mossy base; 8) the reference Greek sanctuary with classical columns, muted terracotta roof, ivory stone and aged gold sun emblem, a small warm amber doorway. Each object fully contained in its own cell with 8 percent TRANSPARENT padding on every side, NO overlapping neighboring cells. Roots and moss tufts sit immediately at each object's base, no broad green ground disks or rectangular scenery backdrops. Objects are separate transparent cutouts on ACTUAL alpha transparency, no painted checkerboard. No captions, no frames, no dividers, no characters, no heroes, no enemies, no towers on altars, no UI. Reduce the ornamental detail and contrast of the references so gameplay sprites will dominate. This is a reusable in-game asset sheet, NOT a concept art landscape or eight scenes."
+    }
+  ]
+}

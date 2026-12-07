@@ -1,0 +1,25 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="96" height="256" viewBox="0 0 96 256">
+  <defs>
+    <linearGradient id="stone" x2="1" y2=".3">
+      <stop stop-color="#c6c0b2"/><stop offset=".6" stop-color="#d5cfc0"/><stop offset="1" stop-color="#aaa99f"/>
+    </linearGradient>
+    <radialGradient id="rift" cx=".72" cy=".48" r=".85">
+      <stop stop-color="#563176"/><stop offset=".52" stop-color="#321f48"/><stop offset="1" stop-color="#181622"/>
+    </radialGradient>
+    <clipPath id="opening"><path d="M13 249V56Q13 17 48 11Q83 17 83 56V249Z"/></clipPath>
+    <clipPath id="frame"><path d="M3 253V55Q3 8 48 2Q93 8 93 55V253Z"/></clipPath>
+  </defs>
+  <!-- A thin, coplanar wall surround: no side faces, pillars, base or shadow. -->
+  <path d="M3 253V55Q3 8 48 2Q93 8 93 55V253Z" fill="url(#stone)" stroke="#77786f" stroke-width="1.5"/>
+  <g clip-path="url(#frame)" fill="none" stroke="#8d8b83" stroke-width=".7" opacity=".45">
+    <path d="M-2 76L18 62 27 30 52 11M74 4L66 28 89 41M1 136L14 128M82 112L98 103M-4 201L17 180M79 221L98 204"/>
+    <path d="M0 57H19M78 57H96M0 111H17M80 116H96M0 169H17M79 174H96M0 224H17M79 230H96"/>
+  </g>
+  <path d="M13 249V56Q13 17 48 11Q83 17 83 56V249Z" fill="url(#rift)" stroke="#464048" stroke-width="3"/>
+  <g clip-path="url(#opening)" fill="none">
+    <path d="M66 6C34 48 89 72 49 110S16 160 57 181S88 231 44 263" stroke="#b780d5" stroke-width="2" opacity=".36"/>
+    <path d="M18 2C55 41 4 67 35 103S81 140 49 172S11 220 32 257" stroke="#8b60ae" stroke-width="7" opacity=".13"/>
+    <path d="M80 12C52 67 84 95 65 129S45 192 70 252" stroke="#d4aceb" stroke-width=".8" opacity=".29"/>
+    <path d="M14 247V57Q14 19 48 13Q82 19 82 57V247" stroke="#b493cf" stroke-width="1.4" opacity=".7"/>
+  </g>
+</svg>

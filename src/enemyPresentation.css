@@ -1,0 +1,26 @@
+.enemy-wave-preview,.enemy-inspector{position:absolute;z-index:24;color:#e9e2c9;background:linear-gradient(135deg,rgba(30,49,39,.97),rgba(15,31,29,.97));border:1px solid #9b885b;box-shadow:0 6px 22px #071b1955;border-radius:5px;font-family:Georgia,serif}
+.enemy-wave-preview{top:82px;left:26px;width:245px;font-size:12px}
+.enemy-wave-preview summary{cursor:pointer;padding:10px 13px;display:flex;align-items:center;justify-content:space-between;gap:12px;font-family:'Segoe UI',sans-serif;font-size:10px;letter-spacing:1.2px}
+.enemy-wave-preview summary:before{content:'◇';color:#dfc17d;font-size:17px}
+.enemy-wave-preview summary b{font-size:10px;color:#d8bb7c}
+.enemy-wave-preview[open]{width:285px}
+.enemy-preview-content{padding:0 13px 8px;max-height:50vh;overflow:auto}
+.enemy-preview-content>small{display:block;color:#c1c5aa;margin:2px 0 9px;font-style:italic}
+.enemy-preview-entry{border-top:1px solid #ccb26e30;padding:9px 0 4px}
+.enemy-preview-entry>b{display:flex;justify-content:space-between;font-size:14px;color:#f0deb0}
+.enemy-preview-entry em{font-size:11px;font-weight:normal;font-family:'Segoe UI',sans-serif;color:#c4cfb3}
+.enemy-preview-entry p{font-size:11px;color:#c5cdb7;margin:5px 0}
+.enemy-trait{display:inline-block;padding:2px 5px;margin:4px 3px 0 0;border:1px solid #b3b68b55;border-radius:3px;font:9px 'Segoe UI',sans-serif;letter-spacing:.3px;color:#e0d4a7}
+.enemy-inspector{top:82px;right:26px;width:290px;max-height:65vh;overflow:auto;padding:18px;font-size:12px;line-height:1.45}
+.enemy-inspector[hidden]{display:none}
+.enemy-inspector>small{font:9px 'Segoe UI',sans-serif;letter-spacing:1.8px;color:#c4b47e}
+.enemy-inspector h3{font-size:21px;font-weight:normal;margin:4px 0 12px;color:#f4deb0}
+.enemy-inspector-close{position:absolute;right:9px;top:6px;border:0;background:transparent;color:#ead6ac;font-size:22px;cursor:pointer}
+.enemy-inspector-stats{display:grid;gap:4px;padding:8px 0;border-top:1px solid #ceb57444;border-bottom:1px solid #ceb57444;font:11px 'Segoe UI',sans-serif}
+.enemy-inspector-stats span{display:flex;justify-content:space-between;gap:10px}
+.enemy-inspector-stats b{font-weight:500;color:#e3eacb}
+.enemy-inspector-abilities{padding-left:15px;margin:12px 0;color:#cdd3c0}
+.enemy-inspector-abilities li{margin-bottom:8px}
+.enemy-inspector-abilities b{font-weight:normal;color:#ead8a3}
+.enemy-inspector-status,.enemy-inspector-resistance{font:10px/1.5 'Segoe UI',sans-serif;color:#bfcdb6;border-top:1px solid #ceb57433;padding-top:8px;margin:8px 0 0}
+@media(max-width:650px){.enemy-wave-preview{top:114px;left:12px;width:205px}.enemy-inspector{top:155px;right:12px;width:min(280px,calc(100vw - 28px));max-height:52vh}.enemy-wave-preview[open]{width:255px}}

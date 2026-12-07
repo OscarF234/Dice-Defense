@@ -1,0 +1,160 @@
+// A die equips one poker hand and three of the six available symbols.
+// All paid hands and symbols share a small base bonus; their main value is situational.
+export const ACTIVE_RUNE_LIMIT = 3;
+export const POKER_WEAPONS = Object.freeze([
+    { id: 'high-card', name: 'High Card', cost: 0, baseDamage: 0, description: 'No specialty.' },
+    { id: 'pair', name: 'Pair', cost: 150, baseDamage: .04, description: '20% faster against fast or swarm enemies.',
+        modifier: { traits: ['fast', 'swarm'], attackSpeedBonus: .20 } },
+    { id: 'two-pair', name: 'Two Pair', cost: 150, baseDamage: .04, description: '30% more shield damage against shielded enemies.',
+        modifier: { traits: ['shielded'], shieldDamageBonus: .30 } },
+    { id: 'three-kind', name: 'Three of a Kind', cost: 150, baseDamage: .04, description: '25% more damage and 25% armor pierce against armored enemies.',
+        modifier: { traits: ['armored'], damageBonus: .25, armorPiercing: .25 } },
+    { id: 'straight', name: 'Straight', cost: 150, baseDamage: .04, description: '25% more direct damage in the final third of the path.',
+        direct: 'late', directBonus: .25 },
+    { id: 'flush', name: 'Flush', cost: 150, baseDamage: .04, description: '25% more damage against flying or ethereal enemies.',
+        modifier: { traits: ['flying', 'ethereal'], damageBonus: .25 } },
+    { id: 'full-house', name: 'Full House', cost: 150, baseDamage: .04, description: '25% more damage against support or summoner enemies.',
+        modifier: { traits: ['support', 'summoner'], damageBonus: .25 } },
+    { id: 'four-kind', name: 'Four of a Kind', cost: 150, baseDamage: .04, description: '25% more damage against bosses.',
+        modifier: { traits: ['boss'], damageBonus: .25 } },
+    { id: 'straight-flush', name: 'Straight Flush', cost: 150, baseDamage: .04, description: '25% more damage against regenerating or undead enemies.',
+        modifier: { traits: ['regenerating', 'undead'], damageBonus: .25 } },
+    { id: 'royal-flush', name: 'Royal Flush', cost: 150, baseDamage: .04, description: '16% more damage and 8% faster attacks against magical enemies.',
+        modifier: { traits: ['magical'], damageBonus: .16, attackSpeedBonus: .08 } }
+]);
+
+export const SYMBOL_RUNES = Object.freeze([
+    { id: 'cherry', name: 'Cherry', cost: 110, baseDamage: .02, description: '15% faster against fast or swarm enemies.',
+        modifier: { traits: ['fast', 'swarm'], attackSpeedBonus: .15 } },
+    { id: 'lemon', name: 'Lemon', cost: 110, baseDamage: .02, description: '12% more damage and 1.5s healing suppression against regenerating enemies.',
+        modifier: { traits: ['regenerating'], damageBonus: .12, onHitStatus: { burning: true, name: 'Lemon scorch', remaining: 1.5 } } },
+    { id: 'bell', name: 'Bell', cost: 110, baseDamage: .02, description: '25% more shield damage against shielded enemies.',
+        modifier: { traits: ['shielded'], shieldDamageBonus: .25 } },
+    { id: 'star', name: 'Star', cost: 110, baseDamage: .02, description: '18% more damage against bosses.',
+        modifier: { traits: ['boss'], damageBonus: .18 } },
+    { id: 'diamond', name: 'Diamond', cost: 110, baseDamage: .02, description: '15% more damage and 25% armor pierce against armored enemies.',
+        modifier: { traits: ['armored'], damageBonus: .15, armorPiercing: .25 } },
+    { id: 'seven', name: 'Seven', cost: 110, baseDamage: .02, description: '20% more direct damage below 35% enemy HP.',
+        direct: 'execute', directBonus: .20 }
+]);
+const runeById = new Map(SYMBOL_RUNES.map(rune => [rune.id, rune]));
+
+export function normalizeEquipment(raw) {
+    const weapon = Number.isInteger(raw?.weapon) && raw.weapon >= 0 && raw.weapon < POKER_WEAPONS.length ? raw.weapon : 0;
+    // Old saves bought weapons in order. Preserve everything they already paid for.
+    const ownedWeapons = Array.isArray(raw?.ownedWeapons)
+        ? [...new Set([0, ...raw.ownedWeapons.filter(i => Number.isInteger(i) && i >= 0 && i < POKER_WEAPONS.length), weapon])]
+        : Array.from({ length: weapon + 1 }, (_, i) => i);
+    const runes = Array.isArray(raw?.runes)
+        ? [...new Set(raw.runes.filter(id => typeof id === 'string' && runeById.has(id)))].slice(0, 6) : [];
+    const activeRunes = Array.isArray(raw?.activeRunes)
+        ? [...new Set(raw.activeRunes.filter(id => runes.includes(id)))].slice(0, ACTIVE_RUNE_LIMIT)
+        : runes.slice(0, ACTIVE_RUNE_LIMIT);
+    return { weapon, ownedWeapons, runes, activeRunes };
+}
+
+export function equipmentDamageMultiplier(raw) {
+    const loadout = normalizeEquipment(raw);
+    return 1 + POKER_WEAPONS[loadout.weapon].baseDamage
+        + loadout.activeRunes.reduce((sum, id) => sum + runeById.get(id).baseDamage, 0);
+}
+
+export function equipmentModifiers(raw) {
+    const loadout = normalizeEquipment(raw), weapon = POKER_WEAPONS[loadout.weapon];
+    return [
+        ...(weapon.modifier ? [{ id: 'poker:' + weapon.id, ...weapon.modifier }] : []),
+        ...loadout.activeRunes.flatMap(id => runeById.get(id).modifier
+            ? [{ id: 'symbol:' + id, ...runeById.get(id).modifier }] : [])
+    ];
+}
+
+export function equipmentDirectMultiplier(raw, enemy, pathLength, kind = 'projectile') {
+    if (['burn', 'trail', 'poison'].includes(kind)) return 1;
+    const loadout = normalizeEquipment(raw), weapon = POKER_WEAPONS[loadout.weapon];
+    let bonus = weapon.direct === 'late' && pathLength > 0 && enemy.progress >= pathLength * 2 / 3
+        ? weapon.directBonus : 0;
+    if (loadout.activeRunes.includes('seven') && enemy.maxHP > 0 && enemy.hp / enemy.maxHP <= .35) bonus += .20;
+    return 1 + bonus;
+}
+
+export function installCasinoEquipment(scene) {
+    const sim = scene.sim, prepared = new WeakSet(), innateModifiers = new WeakMap();
+    const saved = new Map((scene.restoredProgress?.towers ?? []).map(tower => [tower.id, tower.equipment]));
+    const refresh = hero => {
+        hero.combatModifiers = [...(innateModifiers.get(hero) ?? []), ...equipmentModifiers(hero.equipment)];
+    };
+    const prepare = hero => {
+        if (!hero || prepared.has(hero)) return hero;
+        prepared.add(hero);
+        innateModifiers.set(hero, [...(hero.combatModifiers ?? [])]);
+        hero.equipment = normalizeEquipment(saved.get(hero.id) ?? hero.equipment);
+        const stats = hero.stats.bind(hero);
+        hero.stats = level => {
+            const current = stats(level);
+            current.damage *= equipmentDamageMultiplier(hero.equipment);
+            return current;
+        };
+        refresh(hero);
+        return hero;
+    };
+    sim.towers.forEach(prepare);
+    for (const name of ['place', 'deployHero']) if (sim[name]) {
+        const previous = sim[name].bind(sim);
+        sim[name] = (...args) => prepare(previous(...args));
+    }
+    const damage = sim.damage.bind(sim);
+    sim.damage = (enemy, amount, context = {}) => {
+        const merged = { ...sim.damageContext, ...context };
+        const source = sim.towers.find(hero => hero.id === merged.sourceHeroId);
+        const multiplier = source ? equipmentDirectMultiplier(source.equipment, enemy, sim.path?.length ?? 0, merged.kind) : 1;
+        return damage(enemy, amount * multiplier, context);
+    };
+    const snapshot = sim.snapshot.bind(sim);
+    sim.snapshot = () => {
+        const data = snapshot();
+        return { ...data, towers: data.towers.map(tower => ({
+            ...tower, equipment: normalizeEquipment(sim.towers.find(hero => hero.id === tower.id)?.equipment)
+        })) };
+    };
+    const equipped = id => sim.towers.find(hero => hero.id === id && hero.equipment);
+    sim.buyPokerWeapon = (id, index) => {
+        const hero = equipped(id);
+        if (!hero) return false;
+        const choice = index ?? POKER_WEAPONS.findIndex((_, i) => i > 0 && !hero.equipment.ownedWeapons.includes(i));
+        const weapon = POKER_WEAPONS[choice];
+        if (!weapon || choice === hero.equipment.weapon) return false;
+        if (!hero.equipment.ownedWeapons.includes(choice)) {
+            if (!sim.economy.spend(weapon.cost)) return false;
+            hero.equipment.ownedWeapons.push(choice);
+        }
+        hero.equipment.weapon = choice;
+        refresh(hero);
+        sim.notify(weapon.name + ' equipped. ' + weapon.description);
+        scene.persist?.(); scene.ui?.render();
+        return true;
+    };
+    sim.buySymbolRune = (id, symbolId) => {
+        const hero = equipped(id), rune = runeById.get(symbolId);
+        if (!hero || !rune || hero.equipment.runes.includes(symbolId) || hero.equipment.runes.length >= 6
+            || !sim.economy.spend(rune.cost)) return false;
+        hero.equipment.runes.push(symbolId);
+        if (hero.equipment.activeRunes.length < ACTIVE_RUNE_LIMIT) hero.equipment.activeRunes.push(symbolId);
+        refresh(hero);
+        sim.notify(rune.name + ' acquired. ' + rune.description);
+        scene.persist?.(); scene.ui?.render();
+        return true;
+    };
+    sim.toggleSymbolRune = (id, symbolId) => {
+        const hero = equipped(id);
+        if (!hero || !hero.equipment.runes.includes(symbolId)) return false;
+        const active = hero.equipment.activeRunes;
+        if (active.includes(symbolId)) active.splice(active.indexOf(symbolId), 1);
+        else if (active.length < ACTIVE_RUNE_LIMIT) active.push(symbolId);
+        else return false;
+        refresh(hero);
+        sim.notify(runeById.get(symbolId).name + (active.includes(symbolId) ? ' equipped.' : ' unequipped.'));
+        scene.persist?.(); scene.ui?.render();
+        return true;
+    };
+    return sim;
+}

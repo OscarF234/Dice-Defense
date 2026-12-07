@@ -1,0 +1,73 @@
+import { transformBattlefieldPoint } from './battlefieldLayout.js';
+
+export const GRID_RULES = Object.freeze({ tileSize: 64, unlockCost: 90, unlockCostIncrease: 25, top: 64, roadGap: 6, inset: 1 });
+
+// All purchased squares share one price progression, including restored tiles.
+export const gridUnlockCost = unlockedCount => GRID_RULES.unlockCost + unlockedCount * GRID_RULES.unlockCostIncrease;
+
+function intersectsRectangle(segment, left, top, right, bottom) {
+    const dx = segment.b.x - segment.a.x, dy = segment.b.y - segment.a.y;
+    let enter = 0, leave = 1;
+    for (const [p, q] of [[-dx, segment.a.x - left], [dx, right - segment.a.x], [-dy, segment.a.y - top], [dy, bottom - segment.a.y]]) {
+        if (Math.abs(p) < 1e-10) { if (q < 0) return false; continue; }
+        const t = q / p;
+        if (p < 0) enter = Math.max(enter, t); else leave = Math.min(leave, t);
+        if (enter > leave) return false;
+    }
+    return true;
+}
+
+export function tileTouchesRoad(tile, path) {
+    const half = GRID_RULES.tileSize / 2 + path.config.pathWidth / 2 + GRID_RULES.roadGap;
+    return path.segments.some(segment => intersectsRectangle(segment, tile.x - half, tile.y - half, tile.x + half, tile.y + half));
+}
+
+export function createChessGrid(path) {
+    const size = GRID_RULES.tileSize, columns = Math.floor(path.config.width / size), rows = Math.floor(path.config.height / size);
+    const tiles = [];
+    for (let row = Math.ceil(GRID_RULES.top / size); row < rows; row++) {
+        for (let column = 0; column < columns; column++) {
+            const tile = { id: row * columns + column + 1, row, column,
+                label: `${String.fromCharCode(65 + column)}${row + 1}`, x: (column + .5) * size, y: (row + .5) * size, unlocked: false };
+            if (tileTouchesRoad(tile, path)) continue;
+            if (path.config.blocked.some(block => Math.hypot(tile.x - block.x, tile.y - block.y) < block.radius + size / 2)) continue;
+            tiles.push(tile);
+        }
+    }
+    return tiles;
+}
+
+export const gridTileAt = (tiles, x, y) => Number.isFinite(x) && Number.isFinite(y)
+    ? tiles.find(tile => Math.abs(x - tile.x) < GRID_RULES.tileSize / 2 && Math.abs(y - tile.y) < GRID_RULES.tileSize / 2) ?? null : null;
+
+export function migrateAltarTiles(altars, tiles, oldLayout, layout) {
+    const mapping = new Map(), available = [...tiles];
+    for (const altar of altars) {
+        const desired = transformBattlefieldPoint(altar, oldLayout, layout);
+        available.sort((a, b) => Math.hypot(a.x - desired.x, a.y - desired.y) - Math.hypot(b.x - desired.x, b.y - desired.y));
+        const tile = available.shift();
+        if (!tile) break;
+        tile.unlocked = true; mapping.set(altar.id, tile.id);
+    }
+    return mapping;
+}
+
+export function installGridState(sim, tiles) {
+    sim.gridTiles = tiles;
+    sim.altars = tiles.filter(tile => tile.unlocked); // Legacy skill/UI slot compatibility only.
+    sim.gridRevision = 0;
+    Object.defineProperty(sim, 'tileUnlockCost', { configurable: true, get: () => gridUnlockCost(sim.altars.length) });
+    sim.unlockTile = id => {
+        const tile = tiles.find(tile => tile.id === id);
+        if (!tile || tile.unlocked || !sim.economy.spend(sim.tileUnlockCost)) return false;
+        tile.unlocked = true; sim.altars.push(tile); sim.gridRevision++;
+        sim.emit('tileUnlocked', { id, x: tile.x, y: tile.y });
+        sim.notify(`Tile ${tile.label} unlocked. Choose a hero to place here.`);
+        return true;
+    };
+    sim.path.spotAt = (x, y) => gridTileAt(tiles, x, y);
+    sim.path.canPlace = (x, y, _radius, occupants = sim.towers, excludeId) => {
+        const tile = gridTileAt(tiles, x, y);
+        return !!tile?.unlocked && !occupants.some(hero => hero.id !== excludeId && (hero.slotId === tile.id || hero.x === tile.x && hero.y === tile.y));
+    };
+}

@@ -1,0 +1,12 @@
+{
+  "tool": "Built-in image_gen",
+  "asset": "enemies-v1.png",
+  "columns": 5,
+  "rows": 4,
+  "dimensions": [
+    1402,
+    1122
+  ],
+  "transparent": true,
+  "prompt": "Use case: stylized-concept. Asset type: ONE production sprite atlas for a 2D illustrated Greek mythology tower defense game. Create a perfectly regular 5 COLUMN by 4 ROW grid, 20 separate full-body enemy sprites, each centered in its own equal-size cell, consistent three-quarter overhead front view. Entire atlas 5:4 aspect ratio if possible. TRANSPARENT background, no grid lines, NO labels, no letters, no UI. Each sprite fits inside inner 75% of its cell with generous transparent gutters so game can crop uniform cells without overlap; feet at same baseline 85% of cell height. Painterly fantasy cartoon, muted natural colors with bold readable silhouettes, warm daylight upper left, soft hand-painted shading, restrained dark outlines, same viewing angle throughout. Friendly stylized monsters, no gore. Row 1 left to right: green round Slime; horned goat-legged brown Satyr with short spear; broad gray Stone Golem; small green hooded Goblin carrying dagger; mossy bulky Troll with tusks. Row 2: winged feathered female Harpy; blue steel Shield Guardian with large blue shield; purple-robed skeletal Dark Priest with staff; translucent blue Phantom with trailing cloak; violet floating Cursed Spirit with halo of curse wisps. Row 3: horned bull-headed Minotaur with axe; purple wooden treasure-chest Mimic with eyes and tongue; bronze Aegis Bearer with huge golden shield; indigo Arcane Shapeshifter with crystalline asymmetrical limbs; pale cyan Chrono Wraith carrying floating hourglass. Row 4: black-robed Necromancer with green skull staff; three-headed emerald Hydra with serpentine body; massive one-eyed tan Cyclops with stone club; green snake-haired Medusa with coiled snake tail; three-headed dark russet Cerberus with amber collars. Boss sprites row 4 columns 2-5 occupy more of their own cells, but never cross gutters. Every sprite complete, distinct, coherent game art. No ground plates, no scenery, no map, no hero, no background shadow patches. Actual alpha transparency."
+}

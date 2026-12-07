@@ -1,0 +1,93 @@
+ENEMY SYSTEM CONFIGURATION
+
+Integration
+  src/enemySystem.js installs combat and lifecycle behavior before solar skills.
+  src/enemyPresentation.js installs the enemy atlas, inspection panel and scout
+  preview after the existing meadow presentation. src/game/main.js calls both.
+  No map, hero artwork, placement, progression or save schema is replaced.
+  Existing core modules are retained as compatibility code; the installed game
+  uses the modules in this directory. Hyperion is the only playable god currently
+  registered in this workspace; his existing Sunscorch/branches are preserved.
+
+Enemy data and ability parameters
+  archetypes.js: 20 archetypes, traits, modest HP/speed/gold multipliers, unlock
+  waves, boss multipliers, art frames/heights, ability cooldowns/ranges/strengths.
+  ENEMY_RULES controls speed/defense caps, aura stacking, summon caps and control
+  immunity. Ordinary HP multipliers range from 0.58 to 1.25. Bosses multiply the
+  same reference HP by their archetype factor and the shared boss multiplier.
+  ABILITY_INFO provides compact player-facing descriptions.
+
+Scaling
+  scaling.js: ENEMY_SCALING.baseHP/baseSpeed/baseGold and waveScaling(wave).
+  Reuses WAVES.hpGrowth/rewardGrowth/speedGrowth/maxSpeedMultiplier from the
+  existing game/config.js. Formula:
+    HP = baseHP * hpGrowth^(wave-1) * hpMultiplier * optionalBossMultiplier.
+  Both the exponent and final value are bounded to finite 1e250 for numerical
+  safety at extreme waves. Normal enemies have no individual fixed HP values.
+  Summons and split children inherit a configurable fraction of their parent's
+  already wave-scaled maximum HP and have zero gold reward.
+
+Wave composition
+  compositions.js: WAVE_COMPOSITIONS, COMPOSITION_RULES, enemyWaveDefinition.
+  Earlier enemies remain in the unlocked pool. Themes rotate deterministically;
+  retries use the same archetype at each reward slot. Goblins expand into groups
+  with short intervals. The existing 90 scheduled slot cap keeps saves valid.
+  Bosses rotate every 25 waves after their unlocks. Summoned enemies are capped
+  separately and must die or escape before a wave can finish.
+
+Traits and future god/equipment modifiers
+  traits.js: trait registry, matchingModifiers, TRAIT_RULES.
+  Add combatModifiers to a god definition, hero instance or damage context:
+    { id: 'example-specialist', traits: ['armored', 'boss'], damageBonus: 0.5 }
+  This matches EITHER listed trait and contributes ONCE even when both match.
+  Entries sharing an ID deduplicate across equipment/hero/context sources.
+  Distinct bonuses ADD by default, capped at +300%; set stacking to
+  'multiplicative' in TRAIT_RULES to change this. No current god gains bonuses.
+  Supported optional fields, expressed as additive bonuses (0.5 means +50%):
+    damageBonus, burnBonus, shieldDamageBonus, attackSpeedBonus.
+  armorPiercing ranges from 0 to 1 and affects physical armor only.
+  onHitStatus can specify a data status such as:
+    { name: 'Branded', remaining: 3, burning: true }
+  It refreshes by source/modifier ID and cannot recursively trigger from burn
+  or trail damage. Burning tags suppress regeneration; they do not independently
+  invent damage over time. The existing Sunscorch owns its actual burn ticks.
+
+Combat, targeting and statuses
+  combat/damage.js: resolveDamage and DAMAGE_TYPES (physical, magical, fire, true).
+  Order: base/ability damage, trait bonuses, physical armor/piercing, typed
+  resistance, phase protection, formation protection, shield, remaining HP, then
+  damage reactions/statuses/death. A hit traverses this pipeline exactly once.
+  Magical/fire bypass physical armor, but still encounter shields and other
+  protection. True bypasses typed resistance, but not global protection/shields.
+  Full bypass requires an explicit ignoreDefenses flag.
+  combat/targeting.js: hero.targetMode = first/last/highestHP/lowestHP/fastest/
+  armored/flying/trait; hero.targetTrait selects the trait preference. Preference
+  modes fall back to first along the path. No targeting UI was redesigned.
+  combat/statuses.js: source-keyed refresh/expiry and strongest-value helpers.
+  Aegis auras use strongest protection by default (optional capped additive).
+  Attack slows use the strongest slow, capped so ordinary slows cannot disable
+  a god; petrification is separate and grants temporary control immunity.
+
+Ability implementations
+  abilities.js: ENEMY_ABILITIES registry with tick, damage and death hooks.
+  Add a new behavior here once, then reference its ID in archetype data.
+  Dead enemies never tick. Minions disable their secondary abilities, cannot
+  summon/split, and do not call the gold reward system. Source effects are
+  removed on death/escape and all god debuffs reset between battles.
+
+Rendering and art
+  rendering.js: atlas layout, frame mapping, sprite size, movement, feedback,
+  HP/shield bars, phase/resistance captions and god control indicators.
+  src/enemyArt/enemies-v1.png contains all 20 illustrated base silhouettes.
+  generation.json records the exact built-in image_gen prompt and grid mapping.
+  Movement uses lightweight bob/tilt/hover animation. Hydra's small summoned
+  serpents currently use a simple code-drawn sprite; dedicated minion animation
+  sheets remain a future art improvement. Map and god art are untouched.
+  src/enemyPresentation.css styles the compact, contextual inspector/scout UI.
+
+Verification
+  node --test tests/*.test.js *.test.js
+  npm run build
+  enemySystem.test.js covers all archetypes, ability activation/expiry, scaling,
+  multi-trait modifiers, defense ordering, mixed rosters, targeting, bosses,
+  summons/splits, Solar Burst/Sunscorch integration and repeated farm/save/load.

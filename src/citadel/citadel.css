@@ -1,0 +1,45 @@
+/* Presentation only: existing HUD, deployment and upgrades retain their flow. */
+.mythbound-game.marble-citadel {
+    --ink: #1d2634;
+    --panel: #243041;
+    --line: #626875;
+    --muted: #b1bbc9;
+    --gold: #d6bf88;
+    background: #303a49;
+    color: #ede8db;
+}
+.mythbound-game.cohesive-meadow.marble-citadel .management-dock {
+    background: #202b3b;
+    border-top-color: #a9966e;
+    box-shadow: inset 0 1px #e4d7b520, 0 -3px 12px #18203040;
+}
+.marble-citadel .hud-left,
+.marble-citadel .wave-readout { background: #202c3bea; border-bottom-color: #ad9b724d; }
+.marble-citadel .hud-actions button,
+.marble-citadel .farm-control select { background: #29364a; border-color: #7a80905c; color: #e8dfc9; }
+.marble-citadel .world-status { color: #f1ecdf; text-shadow: 0 1px 3px #182031, 0 0 6px #182031; }
+.marble-citadel .game-notice { background: #263449f0; border-left-color: #c3ad78; color: #eee5d2; }
+.marble-citadel .wave-track { background: #465369; }
+.marble-citadel .wave-track i { background: #bdc5cf; }
+.marble-citadel .mode-badge { color: #e2cf9b; }
+.marble-citadel .new-dock-card { background: #2a3749; border-color: #697181; }
+.marble-citadel .new-hero-choice { background: #2b3a50; border-color: #a9976f; }
+.marble-citadel .new-square-portrait { background: #35435a; border-color: #b8a67d; box-shadow: inset 0 0 0 2px #1d2636; }
+.marble-citadel .new-runes > div span { background: #222d40; border-color: #6b7381; color: #b0bac8; }
+.marble-citadel .new-big-button,
+.marble-citadel .dock-wave-action { background: #3c4b61; border-color: #b8a16b; }
+.marble-citadel .new-big-button.skill-button { background: #444353; }
+.marble-citadel .dock-wave-action.stop { background: #303b4d; border-color: #7f8b9d; }
+.marble-citadel .build-altar-button.active { background: #635941; }
+.marble-citadel .dock-wave-action:hover:enabled,
+.marble-citadel .new-big-button:hover:enabled,
+.marble-citadel .new-hero-choice:hover:enabled { background: #4a5a72; border-color: #d8c28c; }
+.marble-citadel .new-placeholder span,
+.marble-citadel .new-hero-choice small,
+.marble-citadel .new-picker-title > span,
+.marble-citadel .new-hero-stats small { color: #b1bbc8; }
+.marble-citadel .summoning-panel,
+.marble-citadel .solar-tree-panel,
+.marble-citadel .enemy-inspector,
+.marble-citadel .enemy-preview-content { background: #263346; border-color: #a28e67; }
+.marble-citadel .hud-farm-control.open .farm-control { background: #263449; }

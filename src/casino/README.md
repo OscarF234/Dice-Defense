@@ -1,0 +1,65 @@
+# Lucky Circuit presentation
+
+The active casino direction is installed last in `src/game/main.js`.
+Combat, scaling, Push/Farm, ownership, slot purchases, the ability tree, currency
+accounting and saves retain their existing IDs and logic. Hyperion is displayed
+as **Fire Die**, gold as **chips**, and scrolls as **summon tickets**.
+
+## Visual configuration
+
+| File | What to adjust |
+| --- | --- |
+| `config.js` | Palette, sprite sizes, particle cap, dice names and display-name translations |
+| `diceDefinitions.js` | Dice statistics, innate effects, ability upgrade costs and effect values |
+| `diceAbilities.js` | Dice combat effects, aura cleanup, ability purchase and persistence |
+| `equipment.js` | Poker weapon specialties, symbol rune effects, active-slot rules and save data |
+| `equipmentUI.js`, `equipment.css` | Selected-die loadout controls and symbol artwork |
+| `route.js` | Smooth constant-width path edging around the existing route |
+| `board.js` | Board frame, felt, glossy slot materials, locked/unlocked contrast, route and entry chip |
+| `actors.js` | Dice idle/attack motion, summon bounce, hit feedback, health/shield bars, status cues and chip runner |
+| `effects.js` | Death shake cadence, projectile trail spacing, particle colors, counts and effect lifetimes |
+| `casino.css` | HUD, mobile breakpoints, buttons, unit panel, collection and evolution modal |
+| `ui.js` | Deck, ability panel, wording and camera-focus controls |
+| `assets/ticket-icon.svg` | Original summon ticket artwork used in the HUD and draw panel |
+| `index.js` | Installation, preload, attack effects, chip particles and reward popups |
+| `assets/dice-atlas-flat.png` | Eight flat rounded tile dice, four columns by two rows |
+| `assets/enemies-atlas.png` | Original twenty enemy designs, five columns by four rows |
+| `assets/enemies-extra-atlas.png` | Four additional isolated enemy sprites, two columns by two rows |
+| `art-prompts.json` | Exact built-in image generation prompts for both atlases |
+
+The artwork uses rounded tile silhouettes, bold navy contours and large face symbols.
+Native canvas/CSS materials keep the board and UI sharp and lightweight.
+Fire Die remains the starter. Earned tickets draw one of the seven unowned dice
+with equal visible odds. Every draw unlocks a new die, and the draw closes when
+all seven are collected. Tickets are earned only through first wave clears.
+Each die has its own attack effect and three chip ability upgrades. Fire Die
+keeps its existing projectile, burst, normal upgrades and three specializations.
+
+Select a deployed die and open Weapon or Runes separately from the bottom bar. Each die equips
+one poker weapon and up to three of its six purchased symbol runes. All paid
+weapons cost the same and share a small base damage bonus; their main effects
+specialize against speed, shields, armor, flying foes, support units, bosses,
+regeneration, magic, or enemies near the sanctuary. Runes also share one price
+and a small base bonus, with different conditional effects. Owned equipment can
+be swapped without paying again. Purchases and active choices are saved per die.
+The current level is shown beside the selected die and on its deck tile. Hold
+Upgrade to purchase successive affordable levels; releasing stops immediately.
+Coin Scarab, Mirror Wisp, Banner Squire and Rook Sentinel join the existing
+twenty enemies at waves 32, 85, 175 and 290. Their stats and trait combinations
+are configured in `src/game/enemies/archetypes.js`; themed wave groups are in
+`src/game/enemies/compositions.js`.
+
+Particles are capped, removed unit sprites are destroyed, and reduced motion
+disables decorative bobbing, rolling and screen shake. Monster deaths burst into
+short-lived confetti with a brief controlled shake. Projectiles leave color-matched
+trails; hits, upgrades and tile unlocks have separate particle effects. The **+** button focuses the camera on
+the selected die/slot; **↺** restores the whole board. These controls do not alter
+world coordinates or placement hitboxes.
+
+## Release
+
+Run `npm.cmd test`, `node --test src/casino/*.test.js`, then
+`npm.cmd run build`. Release files are in `production/`.
+`npm.cmd run preview -- --port 4173` serves that production build.
+Legacy marble/hero artwork stays in the repository but is not queued by the
+active scene's asset loader.

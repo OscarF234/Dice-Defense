@@ -1,0 +1,161 @@
+import { GAME } from './game/config.js';
+import { Projectile } from './game/entities/Projectile.js';
+import { Enemy } from './game/enemies/Enemy.js';
+import { enemyArchetype, ENEMY_RULES } from './game/enemies/archetypes.js';
+import { EnemyWaveManager } from './game/enemies/compositions.js';
+import { waveScaling } from './game/enemies/scaling.js';
+import { tickEnemyAbilities, enemyDamaged, enemyDefeated, dodgeProjectile } from './game/enemies/abilities.js';
+import { resolveDamage } from './game/combat/damage.js';
+import { addStatus, hasStatus, tickStatuses, strongestStatus, removeSourceEffects } from './game/combat/statuses.js';
+import { selectTarget } from './game/combat/targeting.js';
+import { matchingModifiers, traitMultiplier } from './game/enemies/traits.js';
+
+// Installs before solar skills so every projectile, burn, burst and chariot hit
+// shares the same pipeline. Progression, wave completion and saves stay native.
+export function installEnemySystem(scene) {
+    const sim = scene.sim;
+    if (sim.enemySystemInstalled) return sim;
+    sim.enemySystemInstalled = true;
+    sim.enemyTime = 0;
+    sim.waves = new EnemyWaveManager(); sim.waves.start(sim.wave);
+    const prepared = new WeakSet();
+    function prepareHero(hero) {
+        if (!hero || prepared.has(hero)) return hero;
+        prepared.add(hero);
+        const stats = hero.stats.bind(hero), update = hero.update.bind(hero);
+        hero.stats = level => {
+            const result = stats(level);
+            return { ...result, damageType: result.damageType ?? hero.definition.damageType ?? 'magical',
+                damage: result.damage * strongestStatus(hero, 'damageMultiplier'),
+                attacksPerSecond: result.attacksPerSecond * Math.max(ENEMY_RULES.minAttackSpeedMultiplier, strongestStatus(hero, 'attackSpeedMultiplier')) };
+        };
+        hero.update = (dt, enemies, fire) => {
+            if (hasStatus(hero, 'stunned')) { hero.cooldown = Math.max(0, hero.cooldown - dt); return; }
+            const target = selectTarget(hero, enemies, hero.stats().range);
+            const attacksBefore = hero.attacks;
+            update(dt, target ? [target] : [], (source, victim, attack, burst) => {
+                fire(source, victim, attack, burst);
+                const projectile = sim.projectiles.at(-1);
+                if (projectile) { projectile.sourceHeroId = source.id; projectile.damageType = attack.damageType; }
+                // Base Hero assigns cooldown after firing; its stats supply the
+                // target-specific cadence without a second damage modifier pass.
+            });
+            if (target && hero.attacks > attacksBefore) {
+                hero.cooldown /= traitMultiplier(target, [...(hero.definition.combatModifiers ?? []), ...(hero.combatModifiers ?? [])], 'attackSpeedBonus');
+            }
+        };
+        return hero;
+    }
+    for (const hero of sim.towers) prepareHero(hero);
+    for (const method of ['place', 'deployHero']) if (sim[method]) {
+        const original = sim[method].bind(sim);
+        sim[method] = (...args) => prepareHero(original(...args));
+    }
+
+    sim.spawnEnemy = (type, slot, scaling = waveScaling(sim.wave), options = {}) => {
+        const definition = enemyArchetype(type);
+        if (!definition) throw new Error(`Unknown enemy archetype: ${type}`);
+        const enemy = new Enemy(sim.nextId++, slot, definition.id, definition, scaling, sim.path);
+        Object.assign(enemy, options);
+        if (options.maxHP != null) { enemy.hp = enemy.maxHP; enemy.shieldMax = enemy.maxHP * (definition.abilities.find(a => a.id === 'barrier')?.hpFraction ?? 0); enemy.shield = enemy.shieldMax; }
+        Object.assign(enemy, sim.path.at(enemy.progress));
+        sim.enemies.push(enemy); return enemy;
+    };
+    sim.spawnGenerated = (parent, type, hpFraction, options = {}) => {
+        if (sim.enemies.filter(e => e.alive && e.generated).length >= ENEMY_RULES.maxActiveSummons) return null;
+        return sim.spawnEnemy(type, parent.slot, waveScaling(sim.wave), {
+            ...options, progress: Math.min(sim.path.length - .01, Math.max(0, parent.progress + (options.offset ?? 0))),
+            maxHP: parent.maxHP * hpFraction, generated: true, abilitiesDisabled: true,
+            reward: 0, summonerId: parent.id, radius: parent.radius * (options.sizeMultiplier ?? .65)
+        });
+    };
+
+    sim.damage = (enemy, amount, explicitContext = {}) => {
+        const context = { ...sim.damageContext, ...explicitContext };
+        const source = sim.towers.find(hero => hero.id === context.sourceHeroId);
+        const result = resolveDamage(enemy, amount, context, source);
+        if (!result.hit) return result;
+        sim.emit('hit', { x: enemy.x, y: enemy.y, amount: result.applied + result.absorbed, absorbed: result.absorbed });
+        enemyDamaged(sim, enemy, result);
+        if (enemy.hp > 0) {
+            const modifiers = [...(source?.definition.combatModifiers ?? []), ...(source?.combatModifiers ?? []), ...(context.modifiers ?? [])];
+            for (const modifier of matchingModifiers(enemy, modifiers)) if (modifier.onHitStatus && context.kind !== 'burn' && context.kind !== 'trail') {
+                addStatus(enemy, `trait:${source?.id ?? 'ability'}:${modifier.id}`, { ...modifier.onHitStatus, sourceId: source?.id });
+            }
+        }
+        if (enemy.hp <= 0 && enemy.alive) {
+            enemy.alive = false; sim.kills++;
+            const rewarded = !enemy.generated && sim.economy.reward(sim.wave, enemy.slot, enemy.reward);
+            sim.emit('kill', { x: enemy.x, y: enemy.y, reward: rewarded ? enemy.reward : 0 });
+            enemyDefeated(sim, enemy);
+        }
+        return result;
+    };
+    sim.impact = projectile => {
+        const { target, stats, burst } = projectile;
+        if (!target.alive) return { hit: false };
+        if (dodgeProjectile(sim, target)) { projectile.evaded = true; return { hit: false, evaded: true }; }
+        const { x, y } = target;
+        const context = { ...sim.damageContext, sourceHeroId: projectile.sourceHeroId,
+            damageType: projectile.damageType ?? stats.damageType ?? 'magical', kind: 'projectile' };
+        sim.damage(target, stats.damage * (burst ? stats.burstMultiplier : 1), context);
+        if (burst) {
+            for (const enemy of [...sim.enemies]) if (enemy !== target && enemy.alive && Math.hypot(enemy.x - x, enemy.y - y) <= stats.splashRadius) {
+                sim.damage(enemy, stats.damage * stats.burstMultiplier * stats.splashRatio, { ...context, kind: 'area' });
+            }
+            sim.emit('burst', { x, y, radius: stats.splashRadius });
+        }
+        return { hit: true };
+    };
+
+    const clearBattleEffects = () => {
+        sim.enemyTime = 0;
+        for (const hero of sim.towers) { hero.statuses?.clear(); hero.controlImmunity = 0; }
+    };
+    for (const method of ['startWave', 'resetBattle', 'finishWave']) {
+        const original = sim[method].bind(sim);
+        sim[method] = (...args) => {
+            const result = original(...args); clearBattleEffects();
+            // The buildable-altar UI waits for Start Wave between pushes. Farm
+            // retains the native automatic intermission, including after fallback.
+            if (sim.phase === 'ready' && sim.progression.mode === 'farm' && sim.towers.length) {
+                sim.phase = 'intermission'; sim.countdown = GAME.intermission;
+            }
+            return result;
+        };
+    }
+    sim.step = dt => {
+        for (const hero of sim.towers) prepareHero(hero);
+        if (sim.phase === 'intermission') {
+            sim.countdown -= dt;
+            if (sim.countdown <= 0) sim.startWave();
+            return;
+        }
+        if (sim.phase !== 'combat') return;
+        sim.enemyTime += dt;
+        sim.waves.update(dt, (slot, type, scaling) => sim.spawnEnemy(type, slot, scaling));
+        for (const entity of [...sim.enemies, ...sim.towers]) tickStatuses(entity, dt);
+        for (const enemy of [...sim.enemies]) if (enemy.alive) tickEnemyAbilities(sim, enemy, dt);
+        for (const enemy of sim.enemies) {
+            if (!enemy.alive) continue;
+            enemy.update(dt, sim.path);
+            if (enemy.progress >= sim.path.length) {
+                enemy.alive = false; sim.waves.escaped++; removeSourceEffects(sim, enemy.id);
+                enemy.statuses?.clear(); enemy.solarBurns?.clear(); enemy.solarIllumination?.clear();
+                sim.baseHP = Math.max(0, sim.baseHP - enemy.baseDamage);
+                sim.emit('escape', { damage: enemy.baseDamage });
+                if (!sim.baseHP) { sim.fail(); return; }
+            }
+        }
+        for (const hero of sim.towers) hero.update(dt, sim.enemies, (source, target, stats, burst) => {
+            const projectile = new Projectile(sim.nextId++, source, target, stats, burst);
+            projectile.sourceHeroId = source.id; projectile.damageType = stats.damageType;
+            sim.projectiles.push(projectile); sim.emit('fire', { id: source.id, burst });
+        });
+        for (const projectile of sim.projectiles) if (projectile.alive) projectile.update(dt, p => sim.impact(p));
+        sim.projectiles = sim.projectiles.filter(p => p.alive);
+        sim.enemies = sim.enemies.filter(e => e.alive);
+        if (sim.waves.complete(sim.enemies.length)) sim.finishWave();
+    };
+    return sim;
+}

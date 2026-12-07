@@ -1,0 +1,105 @@
+.mythbound-game.cohesive-meadow.buildable-altars-enabled { --dock-height: 140px; }
+.mythbound-game.cohesive-meadow.buildable-altars-enabled .management-dock {
+    display: block;
+    min-height: 130px;
+    padding: 12px 18px;
+    background: linear-gradient(180deg, #21382b 0%, #172b25 100%);
+    border-top: 2px solid #9d814d;
+}
+.buildable-altars-enabled .management-dock > .hero-roster,
+.buildable-altars-enabled .management-dock > .guardian-detail,
+.buildable-altars-enabled .management-dock > .expedition-controls,
+.buildable-altars-enabled .management-dock > .dock-guidance { display: none !important; }
+.buildable-altars-enabled .management-dock > [hidden] { display: none !important; }
+.buildable-altars-enabled .hud-actions { gap: 7px; }
+.build-altar-button {
+    min-height: 35px; padding: 6px 11px; white-space: nowrap;
+    color: #f8e0a3; background: #314534; border: 1px solid #af9159;
+    font: 700 11px 'Bahnschrift', 'Segoe UI', sans-serif; letter-spacing: .06em;
+}
+.build-altar-button.active { background: #715538; color: #fff0ca; }
+.build-altar-button:disabled { opacity: .46; }
+.hud-farm-control .farm-control { margin: 0; gap: 5px; }
+.farm-menu-toggle { display: none; }
+.hud-farm-control .farm-control label { color: #f1ddb0; }
+.hud-farm-control #farm-wave { width: 51px; flex: none; }
+.new-idle-dock { min-height: 102px; display: flex; align-items: center; justify-content: center; gap: 18px; }
+.dock-wave-action {
+    width: min(220px, 43vw); height: 66px; display: flex; align-items: center; justify-content: center; gap: 10px;
+    border: 1px solid #a78a58; background: linear-gradient(180deg, #395443, #253c32);
+    color: #f4e8c9; font: 700 17px 'Bahnschrift', 'Segoe UI', sans-serif; letter-spacing: .09em;
+    box-shadow: inset 0 1px #ffffff18, 0 5px 10px #0c1c1890;
+}
+.dock-wave-action svg { width: 22px; height: 22px; }
+.dock-wave-action.stop { border-color: #809389; background: linear-gradient(180deg, #344842, #243531); }
+.dock-wave-action:disabled { opacity: .38; box-shadow: none; cursor: default; }
+.new-altar-picker { min-height: 102px; display: flex; align-items: center; gap: 18px; padding-right: 45px; position: relative; }
+.new-picker-title { min-width: 245px; display: flex; flex-direction: column; gap: 3px; }
+.new-picker-title small, .new-dock-card small { color: #d4b777; font: 700 10px 'Bahnschrift', 'Segoe UI', sans-serif; letter-spacing: .13em; }
+.new-picker-title strong { color: #f5ebd0; font: 700 22px 'Bahnschrift', 'Segoe UI', sans-serif; }
+.new-picker-title > span { color: #aebfb4; font-size: 11px; }
+.new-hero-choices { display: flex; gap: 10px; overflow-x: auto; min-width: 0; }
+.new-hero-choice { width: 290px; min-height: 91px; display: flex; gap: 12px; align-items: center; text-align: left; padding: 7px;
+    flex: 0 0 290px; background: #2b4638; color: #f7edd2; border: 1px solid #b4945d; }
+.new-hero-choice > span:last-child { display: flex; flex-direction: column; gap: 3px; }
+.new-hero-choice strong { font: 700 18px 'Bahnschrift', 'Segoe UI', sans-serif; }
+.new-hero-choice small { font-size: 10px; color: #b3c7bc; }
+.new-hero-choice b { font-size: 10px; letter-spacing: .09em; color: #ffdb8b; }
+.new-hero-choice:disabled { opacity: .5; }
+.new-square-portrait { width: 72px; height: 72px; flex: 0 0 72px; display: grid; place-items: center;
+    overflow: hidden; background: radial-gradient(circle at 50% 35%, #7c6538, #263d31 76%); border: 2px solid #d6b46c; box-shadow: inset 0 0 0 2px #182b24; }
+.new-square-portrait img { width: 100%; height: 100%; object-fit: contain; }
+.new-hero-dock { min-height: 102px; display: grid; grid-template-columns: 84px minmax(205px, 1.5fr) minmax(100px, .7fr) minmax(150px, 1fr) minmax(110px, .7fr) minmax(145px, .9fr) minmax(145px, .9fr); gap: 10px; padding-right: 22px; position: relative; }
+.new-dock-card { min-width: 0; min-height: 96px; border: 1px solid #6d7859; background: #263d33; padding: 9px; }
+.hero-image { display: grid; place-items: center; padding: 4px; }
+.hero-image .new-square-portrait { width: 72px; height: 72px; }
+.hero-identity { display: flex; flex-direction: column; justify-content: space-between; }
+.hero-identity > div:first-child { display: flex; flex-direction: column; gap: 2px; }
+.hero-identity > div:first-child strong { color: #fff1cd; font: 700 20px 'Bahnschrift', 'Segoe UI', sans-serif; }
+.new-hero-stats { display: flex; justify-content: space-between; gap: 5px; }
+.new-hero-stats span { display: flex; flex-direction: column; gap: 2px; }
+.new-hero-stats small { color: #aebca9; font-size: 8px; letter-spacing: 0; }
+.new-hero-stats b { color: #f0e4c6; font-size: 13px; }
+.new-placeholder { display: flex; flex-direction: column; gap: 5px; }
+.new-placeholder strong { color: #d9ded1; font-size: 12px; }
+.new-placeholder span { color: #91a799; font-size: 10px; }
+.new-runes > div { display: grid; grid-template-columns: repeat(6, 1fr); gap: 3px; margin-top: 13px; }
+.new-runes > div span { aspect-ratio: 1; min-width: 16px; display: grid; place-items: center; border: 1px solid #697765; background: #172d28; color: #90a796; font-size: 9px; }
+.new-big-button { display: flex; flex-direction: column; justify-content: center; gap: 4px; text-align: left; background: linear-gradient(145deg, #546946, #334c39); color: #fff0c4; border-color: #d4b56d; }
+.new-big-button strong { font: 700 17px 'Bahnschrift', 'Segoe UI', sans-serif; letter-spacing: .06em; }
+.new-big-button span { font-size: 10px; color: #e9ddb6; }
+.new-big-button b { font-size: 11px; color: #ffe18f; }
+.new-big-button.skill-button { background: linear-gradient(145deg, #66553e, #3a4437); }
+.new-big-button:disabled { opacity: .48; }
+.dock-close { position: absolute; right: 0; top: 0; width: 22px; height: 22px; padding: 3px; color: #d1c5a6; background: transparent; border: 0; }
+.dock-close svg { width: 16px; height: 16px; }
+.buildable-altars-enabled .solar-tree-open { display: none !important; }
+.chess-grid-enabled .new-hero-choices[hidden], .chess-grid-enabled .tile-unlock-button[hidden] { display: none !important; }
+.chess-grid-enabled .tile-unlock-button { min-width: 210px; min-height: 92px; padding: 12px 20px; }
+
+@media (max-width: 1120px) {
+    .new-hero-dock { grid-template-columns: 75px minmax(165px, 1.5fr) repeat(3, minmax(82px, .75fr)) repeat(2, minmax(120px, 1fr)); gap: 6px; }
+    .new-dock-card { padding: 6px; }
+    .new-square-portrait { width: 60px; height: 60px; flex-basis: 60px; }
+    .hero-image .new-square-portrait { width: 60px; height: 60px; }
+    .hero-identity > div:first-child strong { font-size: 16px; }
+    .new-hero-stats b { font-size: 11px; }
+    .new-hero-stats small { font-size: 7px; }
+    .new-runes > div { grid-template-columns: repeat(3, 1fr); margin-top: 4px; }
+    .new-big-button strong { font-size: 14px; }
+}
+@media (max-width: 760px) {
+    .mythbound-game.cohesive-meadow.buildable-altars-enabled { --dock-height: 126px; }
+    .buildable-altars-enabled .management-dock { min-height: 111px; padding: 8px; overflow-x: auto; }
+    .new-hero-dock { min-width: 950px; }
+    .new-altar-picker { min-width: 590px; }
+    .new-idle-dock { min-height: 87px; }
+    .dock-wave-action { height: 55px; font-size: 13px; }
+    .hud-farm-control { position: relative; }
+    .farm-menu-toggle { display: block; font-size: 9px; padding: 4px; }
+    .hud-farm-control .farm-control { display: none; position: absolute; right: 0; top: 39px; width: 195px; padding: 8px;
+        background: #1b3229; border: 1px solid #a28b58; box-shadow: 0 8px 18px #091812a8; z-index: 8; }
+    .hud-farm-control.open .farm-control { display: flex; }
+    .build-altar-button { width: 37px; min-width: 37px !important; padding: 4px; font-size: 0 !important; }
+    .build-altar-button::before { content: '+'; font-size: 22px; line-height: 1; }
+}

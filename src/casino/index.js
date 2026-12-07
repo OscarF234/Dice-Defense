@@ -1,0 +1,93 @@
+import { CASINO_ART, CASINO_STYLE as C } from './config.js';
+import { registerCasinoFrames, paintDice, paintEnemies, paintProjectiles, paintCasinoSkills, enemySize } from './actors.js';
+import { drawCasinoMap, redrawCasinoRoute, paintCasinoFloor } from './board.js';
+import { installCasinoUI } from './ui.js';
+import { HERO_ART } from '../game/art/heroArt.js';
+import { createCasinoEffects } from './effects.js';
+import './casino.css';
+
+export function installCasinoPresentation(scene) {
+    installCasinoUI(scene);
+    // Load only the active presentation. Legacy art remains in the repository.
+    scene.preload = function preloadCasino() {
+        for (const art of Object.values(CASINO_ART)) this.load.image(art.key, art.url);
+        this.load.image(HERO_ART.hyperion.texture, CASINO_ART.dice.url); // Invisible legacy preview compatibility.
+    };
+    scene.drawMap = function createCasinoBoard() { registerCasinoFrames(this); drawCasinoMap(this); };
+    const fit = scene.fitBattlefield.bind(scene);
+    scene.fitBattlefield = function fitCasinoBoard() { fit(); this.casinoBaseZoom = this.cameras.main.zoom; redrawCasinoRoute(this); };
+    scene.focusCasinoBoard = function focusCasinoBoard() {
+        const hero = this.sim.towers.find(h => h.id === this.ui.selectedId) ?? this.sim.towers[0];
+        const slot = this.sim.gridTiles.find(t => t.id === this.ui.selectedSpotId);
+        const focus = slot ?? hero ?? { x: 640, y: 320 };
+        this.casinoZoom = Math.min(3, (this.casinoZoom ?? 1) + .65);
+        this.cameras.main.setZoom(this.casinoBaseZoom * this.casinoZoom).centerOn(focus.x, focus.y);
+    };
+    const create = scene.create.bind(scene);
+    scene.create = function createCasinoPresentation() {
+        create(); this.casinoDice = new Map(); this.casinoEnemies = new Map();
+        this.casinoEffects = createCasinoEffects(this);
+        if (!this.casinoUpgradeHooksInstalled) {
+            this.casinoUpgradeHooksInstalled = true;
+            const learned = this.solarSkills.buy.bind(this.solarSkills);
+            this.solarSkills.buy = (hero, id) => {
+                const success = learned(hero, id);
+                if (success) this.sim.emit('upgrade', { x: hero.x, y: hero.y });
+                return success;
+            };
+            for (const name of ['buyPokerWeapon', 'buySymbolRune']) {
+                if (!this.sim[name]) continue;
+                const purchase = this.sim[name].bind(this.sim);
+                this.sim[name] = (...args) => {
+                    const before = this.sim.economy.gold, success = purchase(...args);
+                    const hero = this.sim.towers.find(h => h.id === args[0]);
+                    if (success && hero && this.sim.economy.gold < before)
+                        this.sim.emit('upgrade', { x: hero.x, y: hero.y });
+                    return success;
+                };
+            }
+        }
+        this.events.once('shutdown', () => {
+            this.casinoDice.clear(); this.casinoEnemies.clear(); this.casinoEffects.destroy();
+        });
+    };
+    scene.enemyVisualHeight = enemySize;
+    scene.drawUnits = function drawCasinoUnits(time) {
+        this.units.clear(); this.rangeGraphics.clear(); this.heroPreview.setVisible(false);
+        paintCasinoFloor(this, time);
+        const hero = this.sim.towers.find(h => h.id === this.ui.selectedId);
+        if (hero && !this.placement) {
+            this.rangeGraphics.fillStyle(C.mint, .04).fillCircle(hero.x, hero.y, hero.stats().range);
+            this.rangeGraphics.lineStyle(1.5, C.mint, .35).strokeCircle(hero.x, hero.y, hero.stats().range);
+        }
+        if (!this.casinoDice) return;
+        paintDice(this, time); paintEnemies(this, time); paintProjectiles(this);
+    };
+    scene.float = function casinoPopup(x, y, text, color) {
+        if (this.activeLabels >= 20) return;
+        this.activeLabels++;
+        const label = this.add.text(x, y, text, { fontFamily: 'Arial', fontSize: text.startsWith('+') ? 15 : 12,
+            fontStyle: 'bold', color: text.startsWith('+') ? '#ffde79' : '#ffffff', stroke: '#182340', strokeThickness: 4, resolution: 2 }).setOrigin(.5).setDepth(30);
+        this.tweens.add({ targets: label, y: y - (this.reducedMotion ? 0 : 28), alpha: 0, duration: 620,
+            onComplete: () => { label.destroy(); this.activeLabels--; } });
+    };
+    const handle = scene.handleEvents.bind(scene);
+    scene.handleEvents = function casinoEvents() {
+        for (const event of this.sim.events) {
+            this.casinoEffects?.onEvent(event);
+            if (event.type === 'dicePulse') this.ring(event.x, event.y, event.radius, event.color, 300);
+            if (event.type === 'diceChain' && event.points?.length > 1) {
+                const arc = this.add.graphics().setDepth(22);
+                arc.lineStyle(8, event.color, .16).strokePoints(event.points);
+                arc.lineStyle(3, 0xeefbff, .9).strokePoints(event.points);
+                this.tweens.add({ targets: arc, alpha: 0, duration: this.reducedMotion ? 80 : 250,
+                    onComplete: () => arc.destroy() });
+            }
+        }
+        handle();
+    };
+    const update = scene.update.bind(scene);
+    scene.update = function updateCasino(time, delta) {
+        update(time, delta); paintCasinoSkills(this); this.casinoEffects?.update(delta / 1000);
+    };
+}

@@ -1,0 +1,37 @@
+import { HYPERION } from '../game/config.js';
+import { CASINO_ART, DICE_LOOKS } from './config.js';
+
+// Chip costs and all innate/evolution balance live here. No extra currency.
+export const DICE_EFFECTS = {
+    ice: { slow: .75, improvedSlow: .55, duration: 2, improvedDuration: 3, freeze: .45, bossMinimumSpeed: .65, blizzardRadius: 55 },
+    storm: { jumps: 2, radius: 85, falloff: .7, shieldBonus: .5, finalRadius: 115 },
+    venom: { duration: 3, finalDuration: 6, tick: .5, dpsRatio: .25, stacks: 3, finalStacks: 5, spreadRadius: 42 },
+    luck: { rewardBonus: .2, improvedBonus: .35, finalBonus: .5, finalCritical: 3 },
+    support: { radius: 130, haste: 1.18, finalHaste: 1.3, power: 1.12, extraRange: 20 },
+    blast: { extraRadius: 20, armorPiercing: .4, shockEvery: 4, shockRadius: 90, shockDamage: .7 },
+    prism: { strength: .6, improvedStrength: .8, range: 150, improvedRange: 260 }
+};
+const node = (name, description, cost) => ({ name, description, cost });
+export const DICE_SKILLS = {
+    ice: [node('Deep Chill', 'Slow lasts 3 seconds.', 75), node('Cold Snap', 'Hits slow enemies by 45%. Bosses retain at least 65% speed.', 145), node('Blizzard', 'Every fourth hit freezes and chills a nearby group.', 260)],
+    storm: [node('Forked Lightning', 'Lightning chains to one additional enemy.', 75), node('Overcharge', 'Deal 50% more damage to shields without bypassing them.', 145), node('Thunder Network', 'One more chain jump, with increased jump range.', 260)],
+    venom: [node('Concentrated Venom', 'Poison stacks up to four times.', 75), node('Contagion', 'Direct hits also poison nearby enemies.', 145), node('Toxic Bloom', 'Poison lasts 6 seconds and stacks five times.', 260)],
+    luck: [node('Chip Collector', 'Credited kills grant 35% bonus chips.', 75), node('Lucky Streak', 'Critical shots occur every fourth attack.', 145), node('Jackpot', 'Critical shots deal triple damage; credited kills grant 50% bonus chips.', 260)],
+    support: [node('Heart of Gold', 'Nearby allies gain 12% attack damage.', 75), node('Good Company', 'Nearby allies gain 20 range.', 145), node('Full Hearts', 'Nearby allies attack 30% faster. Strongest Heart aura wins.', 260)],
+    blast: [node('Wider Blast', 'Explosion radius increases by 20.', 75), node('Crack the Vault', 'Ignore 40 percentage points of physical armor reduction.', 145), node('Aftershock', 'Every fourth shot adds a second, 70%-damage shockwave.', 260)],
+    prism: [node('Brighter Echo', 'Copied elemental effects increase to 80% strength.', 75), node('Wide Spectrum', 'Can copy allies within 260 range.', 145), node('Double Refraction', 'Every fourth shot copies two different nearby elemental dice.', 260)]
+};
+const stats = {
+    ice: [13, .85, 168, 4, 1.2, 'magical'], storm: [12, 1, 155, 5, 1.2, 'magical'],
+    venom: [10, .95, 160, 5, 1.4, 'magical'], luck: [17, .8, 165, 5, 2.4, 'physical'],
+    support: [8, .6, 145, 6, 1.2, 'magical'], blast: [32, .5, 155, 1, 1, 'physical'], prism: [17, .8, 160, 4, 1.2, 'magical']
+};
+export const DICE_CATALOG = DICE_LOOKS.slice(1).map((look, i) => {
+    const [damage, attacksPerSecond, range, burstEvery, burstMultiplier, damageType] = stats[look.id];
+    return { id: look.id, name: look.name, title: look.type, portrait: CASINO_ART.dice.url,
+        scrollCost: [1, 2, 2, 3, 2, 3, 4][i], art: { ...CASINO_ART.dice, frame: look.frame },
+        definition: { ...HYPERION, id: look.id, name: look.name, title: look.type, damage, attacksPerSecond,
+            range, burstEvery, burstMultiplier, damageType, splashRadius: look.id === 'blast' ? 65 : 0,
+            splashRatio: look.id === 'blast' ? .65 : 0,
+            upgrade: { ...HYPERION.upgrade, damageGrowth: 1.3, speedGrowth: 1.045, rangePerLevel: 3, burstPerLevel: 0, splashPerLevel: 0 } } };
+});
