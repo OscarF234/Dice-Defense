@@ -20,7 +20,8 @@ test('casino progression compounds HP, chip rewards, upgrades, skills and slots'
     assert.equal(sim.tileUnlockCost, 90);
     sim.altars.push({}); assert.equal(sim.tileUnlockCost, casinoTileUnlockCost(1));
     sim.altars.push({}); assert.ok(sim.tileUnlockCost > casinoTileUnlockCost(1));
-    // The long-run chip curve supports damage growth against the HP curve.
-    assert.ok(CASINO_BALANCE.upgradeDamageGrowth **
-        (Math.log(CASINO_BALANCE.waveRewardGrowth) / Math.log(CASINO_BALANCE.upgradeCostGrowth)) > WAVES.hpGrowth);
+    // A solo die eventually needs a few repeat clears or a new gear tier.
+    const soloGrowth = CASINO_BALANCE.upgradeDamageGrowth **
+        (Math.log(CASINO_BALANCE.waveRewardGrowth) / Math.log(CASINO_BALANCE.upgradeCostGrowth));
+    assert.ok(soloGrowth < WAVES.hpGrowth && soloGrowth > 1.15);
 });

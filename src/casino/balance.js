@@ -4,8 +4,8 @@ import { DICE_CATALOG, DICE_SKILLS } from './diceDefinitions.js';
 // Casino progression: HP, rewards, damage, upgrade costs, skills and slot
 // unlocks all compound. Enemy count and movement speed retain safety caps.
 export const CASINO_BALANCE = Object.freeze({
-    waveRewardGrowth: 1.27,
-    upgradeCostGrowth: 1.36,
+    waveRewardGrowth: 1.26,
+    upgradeCostGrowth: 1.38,
     upgradeDamageGrowth: 1.32,
     tileUnlockBase: 90,
     tileUnlockGrowth: 1.22,

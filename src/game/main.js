@@ -13,6 +13,9 @@ import { installCasinoPresentation } from '../casino/index.js';
 import { installDiceAbilities } from '../casino/diceAbilities.js';
 import { installCasinoEquipment } from '../casino/equipment.js';
 import { installEquipmentUI } from '../casino/equipmentUI.js';
+import { installGearProgression } from '../casino/gear.js';
+import { installGearUI } from '../casino/gearUI.js';
+import { installSaveUI } from '../casino/saveUI.js';
 import { applyCasinoBalance, applyCasinoTileBalance } from '../casino/balance.js';
 
 export default function StartGame() {
@@ -32,7 +35,10 @@ export default function StartGame() {
     installBackgroundProgress(scene);
     installCasinoPresentation(scene);
     installCasinoEquipment(scene);
+    installGearProgression(scene);
     installEquipmentUI(scene);
+    installGearUI(scene);
+    installSaveUI(scene);
     const host = document.getElementById('game-container');
     return new Game({
         type: AUTO, parent: host,

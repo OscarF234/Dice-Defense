@@ -1,4 +1,4 @@
-import { DICE_EFFECTS as E, DICE_SKILLS } from './diceDefinitions.js';
+import { DICE_EFFECTS as E, DICE_SKILLS, DICE_SPECIALTIES } from './diceDefinitions.js';
 import { addStatus, strongestStatus } from '../game/combat/statuses.js';
 
 const distance = (a, b) => Math.hypot(a.x - b.x, a.y - b.y);
@@ -11,6 +11,9 @@ export function installDiceAbilities(scene) {
     function prepare(hero) {
         if (!hero || prepared.has(hero)) return hero;
         prepared.add(hero);
+        const specialty = DICE_SPECIALTIES[hero.definition.id];
+        if (specialty) hero.combatModifiers = [...(hero.combatModifiers ?? []),
+            { id: `die:${hero.definition.id}`, ...specialty }];
         if (DICE_SKILLS[hero.definition.id]) hero.diceSkills = { tier: validTier(saved.get(hero.id)?.tier) };
         const stats = hero.stats.bind(hero), update = hero.update.bind(hero);
         hero.stats = level => {
@@ -72,6 +75,8 @@ export function installDiceAbilities(scene) {
     function chill(hero, enemy, burst, strength = 1) {
         if (!enemy.alive) return;
         const c = E.ice, t = tier(hero), boss = enemy.traits?.includes('boss');
+        if (hero.definition.id === 'ice' && enemy.traits?.some(trait => DICE_SPECIALTIES.ice.traits.includes(trait)))
+            strength *= 1.25;
         let multiplier = 1 - (1 - (t >= 2 ? c.improvedSlow : c.slow)) * strength;
         if (burst) multiplier = boss ? c.bossMinimumSpeed : strength >= 1 ? 0 : multiplier;
         if (boss) multiplier = Math.max(c.bossMinimumSpeed, multiplier);
@@ -84,7 +89,8 @@ export function installDiceAbilities(scene) {
         const c = E.venom, t = tier(hero), cap = t >= 3 ? c.finalStacks : c.stacks + (t >= 1 ? 1 : 0);
         enemy.dicePoisons ??= new Map();
         const previous = enemy.dicePoisons.get(hero.id);
-        enemy.dicePoisons.set(hero.id, { remaining: t >= 3 ? c.finalDuration : c.duration,
+        enemy.dicePoisons.set(hero.id, { remaining: (t >= 3 ? c.finalDuration : c.duration)
+                * (enemy.traits?.some(trait => DICE_SPECIALTIES.venom.traits.includes(trait)) ? 1.35 : 1),
             elapsed: previous?.elapsed ?? 0, stacks: Math.min(cap, (previous?.stacks ?? 0) + 1), strength });
     }
     function elemental(hero, target, element, burst, strength = 1, copied = false) {
@@ -98,7 +104,9 @@ export function installDiceAbilities(scene) {
             const visited = new Set([target.id]), points = [{ x: target.x, y: target.y }];
             for (let i = 0; i < E.storm.jumps + (t >= 1 ? 1 : 0) + (t >= 3 ? 1 : 0); i++) {
                 const next = sim.enemies.filter(e => e.alive && !visited.has(e.id) && distance(e, last) <= (t >= 3 ? E.storm.finalRadius : E.storm.radius))
-                    .sort((a, b) => distance(a, last) - distance(b, last) || a.id - b.id)[0];
+                    .sort((a, b) => Number(b.traits?.some(trait => DICE_SPECIALTIES.storm.traits.includes(trait)))
+                        - Number(a.traits?.some(trait => DICE_SPECIALTIES.storm.traits.includes(trait)))
+                        || distance(a, last) - distance(b, last) || a.id - b.id)[0];
                 if (!next) break;
                 visited.add(next.id); points.push({ x: next.x, y: next.y });
                 hit(hero, next, base * E.storm.falloff ** (i + 1), 'chain'); last = next;
@@ -124,7 +132,9 @@ export function installDiceAbilities(scene) {
         target.diceMagnetCooldowns ??= new Map();
         if ((target.diceMagnetCooldowns.get(hero.id) ?? -1) > now) return;
         target.diceMagnetCooldowns.set(hero.id, now + c.cooldown);
-        const pull = (tier(hero) >= 3 ? c.improvedPull : c.pull) * (target.traits?.includes('boss') ? c.bossFactor : 1);
+        const pull = (tier(hero) >= 3 ? c.improvedPull : c.pull)
+            * (target.traits?.some(trait => DICE_SPECIALTIES.magnet.traits.includes(trait)) ? 1.25 : 1)
+            * (target.traits?.includes('boss') ? c.bossFactor : 1);
         target.progress = Math.max(0, target.progress - pull);
         Object.assign(target, sim.path.at(target.progress));
         if (tier(hero) >= 1) addStatus(target, `dice:${hero.id}:magnet`, {
@@ -142,7 +152,9 @@ export function installDiceAbilities(scene) {
         let last = target;
         for (let i = 0; i < jumps; i++) {
             const next = sim.enemies.filter(e => e.alive && !visited.has(e.id) && distance(e, last) <= (tier(hero) >= 2 ? E.echo.improvedRadius : E.echo.radius))
-                .sort((a, b) => distance(a, last) - distance(b, last) || a.id - b.id)[0];
+                .sort((a, b) => Number(b.traits?.some(trait => DICE_SPECIALTIES.echo.traits.includes(trait)))
+                    - Number(a.traits?.some(trait => DICE_SPECIALTIES.echo.traits.includes(trait)))
+                    || distance(a, last) - distance(b, last) || a.id - b.id)[0];
             if (!next) break;
             visited.add(next.id); points.push({ x: next.x, y: next.y });
             hit(hero, next, hero.stats().damage * ratio ** (i + 1), 'echo'); last = next;

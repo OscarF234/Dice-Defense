@@ -1,5 +1,5 @@
 import { CASINO_ART, DICE_LOOKS, casinoText, diePortrait, ENEMY_NAMES } from './config.js';
-import { DICE_SKILLS } from './diceDefinitions.js';
+import { DICE_SKILLS, DICE_SPECIALTIES } from './diceDefinitions.js';
 import { holdUpgrade } from './holdUpgrade.js';
 import { CASINO_BALANCE } from './balance.js';
 
@@ -28,7 +28,7 @@ export function installCasinoUI(scene) {
     const idle = root.querySelector('.new-idle-dock');
     const deck = document.createElement('div'); deck.className = 'casino-deck casino-static';
     deck.innerHTML = `<div class="casino-deck-label"><b>YOUR DICE</b><span>Pick a slot. Build your streak.</span></div><div class="casino-deck-cards">${DICE_LOOKS.map(die => {
-        return `<button class="casino-deck-card ${die.id === 'fire' ? 'starter' : 'locked'}" data-die-id="${die.heroId}" title="${die.name}">${diePortrait(die)}<strong>${die.name}</strong><small>${die.id === 'fire' ? 'STARTER' : 'DRAW'}</small></button>`;
+        return `<button class="casino-deck-card ${die.id === 'fire' ? 'starter' : 'locked'}" data-die-id="${die.heroId}" title="${die.name}: ${DICE_SPECIALTIES[die.heroId]?.label ?? die.type}">${diePortrait(die)}<strong>${die.name}</strong><small>${die.id === 'fire' ? 'STARTER' : 'DRAW'}</small></button>`;
     }).join('')}</div>`;
     idle.prepend(deck);
     for (const button of deck.querySelectorAll('[data-die-id]')) button.onclick = () => {
@@ -145,6 +145,7 @@ export function installCasinoUI(scene) {
         const abilityHero = currentDie();
         if (!abilities.hidden && !abilityHero) closeAbilities();
         if (abilityHero) {
+            abilities.querySelector('header p').textContent = `${DICE_SPECIALTIES[abilityHero.definition.id]?.label}. Spend chips on each upgrade in order.`;
             abilities.querySelector('h2').textContent = `${abilityHero.definition.name} · Abilities`;
             const nodes = DICE_SKILLS[abilityHero.definition.id], t = abilityHero.diceSkills?.tier ?? 0;
             abilities.querySelector('.casino-ability-nodes').innerHTML = nodes.map((node, i) => `<button type="button" data-tier="${i}" class="casino-ability-node ${i < t ? 'unlocked' : i === t ? 'available' : 'locked'}" ${i !== t || scene.sim.economy.gold < node.cost ? 'disabled' : ''}><span>${diePortrait(DICE_LOOKS.find(d => d.heroId === abilityHero.definition.id) ?? DICE_LOOKS[0])}</span><span><strong>${node.name}</strong><small>${node.description}</small><em>${i ? `Requires ${nodes[i - 1].name}` : 'Innate attack unlocked'}</em></span><b>${i < t ? 'UNLOCKED' : `${node.cost} CHIPS`}</b></button>`).join('');

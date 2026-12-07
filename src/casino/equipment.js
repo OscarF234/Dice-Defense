@@ -38,6 +38,12 @@ export const SYMBOL_RUNES = Object.freeze([
         direct: 'execute', directBonus: .20 }
 ]);
 const runeById = new Map(SYMBOL_RUNES.map(rune => [rune.id, rune]));
+export const GEAR_MAX_TIER = 6;
+export const gearTierFactor = tier => 1.55 ** (Math.max(1, Math.min(GEAR_MAX_TIER, tier || 1)) - 1);
+const scaleModifier = (modifier, tier) => Object.fromEntries(Object.entries(modifier).map(([key, value]) =>
+    [key, ['damageBonus', 'attackSpeedBonus', 'shieldDamageBonus', 'armorPiercing', 'burnBonus'].includes(key)
+        ? value * gearTierFactor(tier) : key === 'onHitStatus' && value?.remaining
+            ? { ...value, remaining: value.remaining * gearTierFactor(tier) } : value]));
 
 export function normalizeEquipment(raw) {
     const weapon = Number.isInteger(raw?.weapon) && raw.weapon >= 0 && raw.weapon < POKER_WEAPONS.length ? raw.weapon : 0;
@@ -50,21 +56,29 @@ export function normalizeEquipment(raw) {
     const activeRunes = Array.isArray(raw?.activeRunes)
         ? [...new Set(raw.activeRunes.filter(id => runes.includes(id)))].slice(0, ACTIVE_RUNE_LIMIT)
         : runes.slice(0, ACTIVE_RUNE_LIMIT);
-    return { weapon, ownedWeapons, runes, activeRunes };
+    const result = { weapon, ownedWeapons, runes, activeRunes };
+    if (Number.isInteger(raw?.weaponTier) && raw.weaponTier > 1) result.weaponTier = Math.min(GEAR_MAX_TIER, raw.weaponTier);
+    if (raw?.runeTiers && typeof raw.runeTiers === 'object') {
+        const tiers = Object.fromEntries(Object.entries(raw.runeTiers).filter(([id, t]) =>
+            runeById.has(id) && Number.isInteger(t) && t > 1).map(([id, t]) => [id, Math.min(GEAR_MAX_TIER, t)]));
+        if (Object.keys(tiers).length) result.runeTiers = tiers;
+    }
+    return result;
 }
 
 export function equipmentDamageMultiplier(raw) {
     const loadout = normalizeEquipment(raw);
-    return 1 + POKER_WEAPONS[loadout.weapon].baseDamage
-        + loadout.activeRunes.reduce((sum, id) => sum + runeById.get(id).baseDamage, 0);
+    return 1 + POKER_WEAPONS[loadout.weapon].baseDamage * gearTierFactor(loadout.weaponTier)
+        + loadout.activeRunes.reduce((sum, id) => sum + runeById.get(id).baseDamage
+            * gearTierFactor(loadout.runeTiers?.[id]), 0);
 }
 
 export function equipmentModifiers(raw) {
     const loadout = normalizeEquipment(raw), weapon = POKER_WEAPONS[loadout.weapon];
     return [
-        ...(weapon.modifier ? [{ id: 'poker:' + weapon.id, ...weapon.modifier }] : []),
+        ...(weapon.modifier ? [{ id: 'poker:' + weapon.id, ...scaleModifier(weapon.modifier, loadout.weaponTier) }] : []),
         ...loadout.activeRunes.flatMap(id => runeById.get(id).modifier
-            ? [{ id: 'symbol:' + id, ...runeById.get(id).modifier }] : [])
+            ? [{ id: 'symbol:' + id, ...scaleModifier(runeById.get(id).modifier, loadout.runeTiers?.[id]) }] : [])
     ];
 }
 
@@ -72,8 +86,9 @@ export function equipmentDirectMultiplier(raw, enemy, pathLength, kind = 'projec
     if (['burn', 'trail', 'poison'].includes(kind)) return 1;
     const loadout = normalizeEquipment(raw), weapon = POKER_WEAPONS[loadout.weapon];
     let bonus = weapon.direct === 'late' && pathLength > 0 && enemy.progress >= pathLength * 2 / 3
-        ? weapon.directBonus : 0;
-    if (loadout.activeRunes.includes('seven') && enemy.maxHP > 0 && enemy.hp / enemy.maxHP <= .35) bonus += .20;
+        ? weapon.directBonus * gearTierFactor(loadout.weaponTier) : 0;
+    if (loadout.activeRunes.includes('seven') && enemy.maxHP > 0 && enemy.hp / enemy.maxHP <= .35)
+        bonus += runeById.get('seven').directBonus * gearTierFactor(loadout.runeTiers?.seven);
     return 1 + bonus;
 }
 
@@ -83,6 +98,7 @@ export function installCasinoEquipment(scene) {
     const refresh = hero => {
         hero.combatModifiers = [...(innateModifiers.get(hero) ?? []), ...equipmentModifiers(hero.equipment)];
     };
+    sim.refreshEquipment = refresh;
     const prepare = hero => {
         if (!hero || prepared.has(hero)) return hero;
         prepared.add(hero);

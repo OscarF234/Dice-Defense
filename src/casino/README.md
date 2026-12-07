@@ -10,11 +10,15 @@ as **Fire Die**, gold as **chips**, and scrolls as **summon tickets**.
 | File | What to adjust |
 | --- | --- |
 | `config.js` | Palette, sprite sizes, particle cap, dice names and display-name translations |
-| `diceDefinitions.js` | Dice statistics, innate effects, ability upgrade costs and effect values |
+| `diceDefinitions.js` | Dice statistics, enemy trait specialties, innate effects, ability upgrade costs and effect values |
 | `balance.js` | Exponential reward, upgrade, skill and slot cost growth factors |
 | `diceAbilities.js` | Dice combat effects, aura cleanup, ability purchase and persistence |
 | `equipment.js` | Poker weapon specialties, symbol rune effects, active-slot rules and save data |
 | `equipmentUI.js`, `equipment.css` | Selected-die loadout controls and symbol artwork |
+| `gear.js` | First-clear chest contents, merge rules, shared inventory, tiers and farm chip rate |
+| `gearUI.js`, `gear.css` | Gear inventory, chest progress, merge and equip menu |
+| `saveTools.js` | Save export format, import validation, reset and storage rollback |
+| `saveUI.js`, `save.css` | Save, download, import and reset menu |
 | `route.js` | Smooth constant-width path edging around the existing route |
 | `board.js` | Board frame, felt, glossy slot materials, locked/unlocked contrast, route and entry chip |
 | `actors.js` | Dice idle/attack motion, summon bounce, hit feedback, health/shield bars, status cues and chip runner |
@@ -43,6 +47,11 @@ Enemy HP, chip rewards, die damage, upgrade costs, skill costs and slot costs
 compound exponentially. Enemy count and movement speed keep their existing
 caps so high waves remain playable and performant.
 
+Each die has an innate enemy matchup in `DICE_SPECIALTIES`. These use the
+existing trait and damage resolver; matching two traits on the same enemy
+applies the specialty only once. The ability panel and die deck describe
+each matchup.
+
 Select a deployed die and open Weapon or Runes separately from the bottom bar. Each die equips
 one poker weapon and up to three of its six purchased symbol runes. All paid
 weapons cost the same and share a small base damage bonus; their main effects
@@ -50,8 +59,21 @@ specialize against speed, shields, armor, flying foes, support units, bosses,
 regeneration, magic, or enemies near the sanctuary. Runes also share one price
 and a small base bonus, with different conditional effects. Owned equipment can
 be swapped without paying again. Purchases and active choices are saved per die.
+The shared Gear collection is saved separately. Every newly cleared 15th wave
+grants a chest containing 3 Tier 1 weapons and 10 Tier 1 runes. Draws are
+deterministic for the wave and uniform within each category; reruns grant no
+chest. Two copies of the same item and tier merge into the next tier, up to
+Tier 6. The strongest owned tier powers that item on each die where equipped.
+Tap **Gear** in the top HUD to view counts, merge, and equip. Old purchased
+equipment is migrated. Repeat Farm clears give 72% of normal enemy chips.
+Slightly slower reward growth and faster upgrade costs make occasional
+repeat clears useful without sharply slowing early waves.
 The current level is shown beside the selected die and on its deck tile. Hold
 Upgrade to purchase successive affordable levels; releasing stops immediately.
+The **Save** button in the top HUD can save immediately, download a full JSON
+backup, import a current chessboard save from a JSON file or pasted text, and
+reset local progress. Imports are checked and previewed before replacement;
+reset requires a second click. Both active local save keys are updated together.
 Coin Scarab, Mirror Wisp, Banner Squire and Rook Sentinel join the existing
 twenty enemies at waves 32, 85, 175 and 290. Their stats and trait combinations
 are configured in `src/game/enemies/archetypes.js`; themed wave groups are in

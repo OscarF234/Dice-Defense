@@ -15,6 +15,22 @@ export const DICE_EFFECTS = {
     echo: { radius: 90, improvedRadius: 130, ratio: .65, improvedRatio: .85, finalJumps: 2 },
     roulette: { critical: 2, improvedCritical: 2.7, slow: .68, slowDuration: 1.6, areaRadius: 48, areaRatio: .65, chainRatio: .8 }
 };
+// Each die has one clear matchup. The shared trait resolver matches any listed
+// trait once, so multi-trait enemies never double-dip the same specialty.
+export const DICE_SPECIALTIES = Object.freeze({
+    hyperion: { traits: ['regenerating', 'undead'], damageBonus: .22, burnBonus: .30, label: 'Scorches regenerating and undead foes' },
+    ice: { traits: ['fast', 'flying'], damageBonus: .20, label: 'Catches fast and flying foes' },
+    storm: { traits: ['shielded', 'swarm'], shieldDamageBonus: .45, damageBonus: .12, label: 'Chains through swarms and breaks shields' },
+    venom: { traits: ['regenerating', 'boss'], damageBonus: .16, label: 'Poisons regenerators and bosses' },
+    luck: { traits: ['normal', 'swarm'], attackSpeedBonus: .22, label: 'Rolls faster against basic crowds' },
+    support: { traits: ['support', 'summoner'], damageBonus: .28, label: 'Picks off enemy support and summoners' },
+    blast: { traits: ['armored', 'swarm'], damageBonus: .20, armorPiercing: .18, label: 'Blasts armor and dense groups' },
+    prism: { traits: ['magical', 'ethereal'], damageBonus: .26, label: 'Refracts through magical spirits' },
+    magnet: { traits: ['fast', 'beast'], damageBonus: .16, label: 'Pulls rushing beasts back' },
+    shatter: { traits: ['armored', 'shielded'], damageBonus: .22, label: 'Fractures armored and shielded foes' },
+    echo: { traits: ['flying', 'swarm'], damageBonus: .18, label: 'Echoes through flying swarms' },
+    roulette: { traits: ['magical', 'boss'], damageBonus: .24, label: 'High stakes against magical bosses' }
+});
 const node = (name, description, cost) => ({ name, description, cost });
 export const DICE_SKILLS = {
     ice: [node('Deep Chill', 'Slow lasts 3 seconds.', 75), node('Cold Snap', 'Hits slow enemies by 45%. Bosses retain at least 65% speed.', 145), node('Blizzard', 'Every fourth hit freezes and chills a nearby group.', 260)],

@@ -68,7 +68,8 @@ export function installEquipmentUI(scene) {
         const hero = selected();
         if (!hero) { panel.hidden = true; return; }
         const equipped = POKER_WEAPONS[hero.equipment.weapon];
-        weaponOpener.querySelector('strong').textContent = equipped.name.toUpperCase();
+        weaponOpener.querySelector('strong').textContent = equipped.name.toUpperCase()
+            + (hero.equipment.weaponTier ? ` · T${hero.equipment.weaponTier}` : '');
         runeOpener.querySelector('strong').textContent = hero.equipment.activeRunes.length + ' / ' + ACTIVE_RUNE_LIMIT + ' ACTIVE';
         if (panel.hidden) return;
         const weaponSection = panel.dataset.section === 'weapon';
