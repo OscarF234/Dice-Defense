@@ -1,5 +1,5 @@
 import { ENEMY_RULES } from './archetypes.js';
-import { addStatus, isBurning, removeSourceEffects } from '../combat/statuses.js';
+import { addStatus, hasStatus, isBurning, removeSourceEffects } from '../combat/statuses.js';
 
 const inRange = (a, b, radius) => Math.hypot(a.x - b.x, a.y - b.y) <= radius;
 const effect = (enemy, target, id, values, duration = ENEMY_RULES.auraGrace) => addStatus(target, `enemy:${enemy.id}:${id}`, { sourceId: enemy.id, name: id, remaining: duration, ...values });
@@ -152,7 +152,7 @@ function tickTargetedControl(sim, enemy, a, s, dt, stun) {
 }
 
 export function tickEnemyAbilities(sim, enemy, dt) {
-    if (!enemy.alive || enemy.abilitiesDisabled) return;
+    if (!enemy.alive || enemy.abilitiesDisabled || hasStatus(enemy, 'silenced')) return;
     enemy.abilityFlash = Math.max(0, (enemy.abilityFlash ?? 0) - dt);
     for (const ability of enemy.definition.abilities) {
         const state = enemy.abilityState[ability.id];
@@ -162,19 +162,20 @@ export function tickEnemyAbilities(sim, enemy, dt) {
 }
 export function enemyDamaged(sim, enemy, hit) {
     enemy.lastDamageTime = sim.enemyTime;
-    if (!enemy.alive || enemy.hp <= 0 || enemy.abilitiesDisabled) return;
+    if (!enemy.alive || enemy.hp <= 0 || enemy.abilitiesDisabled || hasStatus(enemy, 'silenced')) return;
     for (const a of enemy.definition.abilities) ENEMY_ABILITIES[a.id]?.damage?.(sim, enemy, a, enemy.abilityState[a.id], hit);
 }
 export function enemyDefeated(sim, enemy) {
+    const silenced = hasStatus(enemy, 'silenced');
     removeSourceEffects(sim, enemy.id);
     enemy.statuses?.clear(); enemy.solarBurns?.clear(); enemy.solarIllumination?.clear();
-    if (enemy.abilitiesDisabled) return;
+    if (enemy.abilitiesDisabled || silenced) return;
     for (const a of enemy.definition.abilities) ENEMY_ABILITIES[a.id]?.death?.(sim, enemy, a, enemy.abilityState[a.id]);
 }
 export function dodgeProjectile(sim, enemy) {
     const ability = enemy.definition?.abilities.find(a => a.id === 'dodge');
     const state = enemy.abilityState?.dodge;
-    if (!ability || enemy.abilitiesDisabled || state.clock > 0) return false;
+    if (!ability || enemy.abilitiesDisabled || hasStatus(enemy, 'silenced') || state.clock > 0) return false;
     state.clock = ability.cooldown;
     effect(enemy, enemy, 'dodge animation', { dodging: true }, ability.animationDuration);
     pulse(sim, enemy, 'Evaded'); return true;

@@ -95,7 +95,7 @@ export function installEnemySystem(scene) {
     sim.impact = projectile => {
         const { target, stats, burst } = projectile;
         if (!target.alive) return { hit: false };
-        if (dodgeProjectile(sim, target)) { projectile.evaded = true; return { hit: false, evaded: true }; }
+        if (!projectile.tracksTarget && dodgeProjectile(sim, target)) { projectile.evaded = true; return { hit: false, evaded: true }; }
         const { x, y } = target;
         const source = sim.towers.find(hero => hero.id === projectile.sourceHeroId);
         const context = { ...sim.damageContext, sourceHeroId: projectile.sourceHeroId,

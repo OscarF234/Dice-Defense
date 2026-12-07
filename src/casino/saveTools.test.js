@@ -21,7 +21,7 @@ test('exported and raw saves validate with a readable progress preview', () => {
     const exported = exportSaveText(save);
     assert.equal(validateImportedSave(exported, tiles).ok, true);
     assert.deepEqual(validateImportedSave(exported, tiles).summary,
-        { wave: 15, chips: 420, dice: 1, tiles: 1 });
+        { wave: 15, chips: 420, blackChips: 0, dice: 1, tiles: 1 });
     assert.equal(validateImportedSave(JSON.stringify(save), tiles).ok, true);
     assert.equal(validateImportedSave('{broken', tiles).ok, false);
 });

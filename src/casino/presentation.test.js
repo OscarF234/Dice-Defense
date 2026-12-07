@@ -26,9 +26,11 @@ function sceneMock() {
         sim: { towers: [], enemies: [], projectiles: [] }, ui: {}, shotPulses: new Map(), casinoDice: new Map(), casinoEnemies: new Map() };
 }
 
-test('casino atlases cover twelve playable dice and twenty-four distinct enemies', () => {
+test('casino atlases retain legacy dice and new dice have unique painted art', () => {
     const scene = sceneMock(); registerCasinoFrames(scene);
-    assert.equal(DICE_LOOKS.length, 12); assert.equal(DICE_LOOKS.filter(d => d.heroId).length, 12);
+    assert.equal(DICE_LOOKS.filter(d => !d.roster).length, 12);
+    assert.equal(DICE_LOOKS.filter(d => d.roster).length, 100);
+    assert.equal(new Set(DICE_LOOKS.filter(d => d.roster).map(d => d.artUrl)).size, 100);
     for (const art of Object.values(CASINO_ART)) {
         const texture = scene.textures.get(art.key);
         assert.equal(texture.frames.size, art.columns * art.rows);
@@ -63,5 +65,7 @@ test('dice and projectile visuals preserve coordinates, levels, targeting and at
     assert.deepEqual(projectile, { x: 20, y: 30, target: { x: 50, y: 60 }, burst: true });
     assert.deepEqual(diePose(0, 1, 0, true), diePose(2500, 1, 0, true));
     assert.notDeepEqual(diePose(0, 1), diePose(900, 1));
+    assert.equal(casinoText('Golden Dragon unlocked!'), 'Golden Dragon unlocked!');
+    assert.equal(casinoText('Hydra Dragon'), 'Hydra Dragon');
     assert.equal(casinoText('Hyperion · Solar Shot · 100 gold'), 'Fire Die · Fire Shot · ◉ 100');
 });

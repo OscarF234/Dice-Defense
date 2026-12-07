@@ -11,7 +11,8 @@ as **Fire Die**, gold as **chips**, and scrolls as **summon tickets**.
 | --- | --- |
 | `config.js` | Palette, sprite sizes, particle cap, dice names and display-name translations |
 | `diceDefinitions.js` | Dice statistics, enemy trait specialties, innate effects, ability upgrade costs and effect values |
-| `balance.js` | Exponential reward, upgrade, skill and slot cost growth factors |
+| `balance.js` | Exponential reward, level upgrade and slot cost growth factors; legacy skill chip refunds |
+| `blackChips.js` | Boss black-chip rewards, replay halving, and die skill level/currency requirements |
 | `diceAbilities.js` | Dice combat effects, aura cleanup, ability purchase and persistence |
 | `equipment.js` | Gear base prices and price growth, specialties, active-slot rules and save data |
 | `equipmentUI.js`, `equipment.css` | Selected-die loadout controls and symbol artwork |
@@ -38,12 +39,13 @@ Native canvas/CSS materials keep the board and UI sharp and lightweight.
 Fire Die remains the starter. Earned tickets draw one of the eleven unowned dice
 with equal visible odds. Every draw unlocks a new die, and the draw closes when
 all eleven are collected. Tickets are earned only through first wave clears.
-Each die has its own attack effect and three chip ability upgrades. Fire Die
+Each die has its own attack effect and three ability upgrades gated by die level
+and boss black chips. Regular chips remain for level upgrades. Fire Die
 keeps its existing projectile, burst, normal upgrades and three specializations.
 Magnet pulls enemies back with a per-target cooldown. Shatter breaks shields
 and marks enemies for allied damage. Echo attacks nearby second targets.
 Roulette rotates predictably through critical, slow, area and chain faces.
-Enemy HP, chip rewards, die damage, upgrade costs, skill costs and slot costs
+Enemy HP, chip rewards, die damage, level upgrade costs and slot costs
 compound exponentially. Enemy count and movement speed keep their existing
 caps so high waves remain playable and performant.
 

@@ -21,6 +21,16 @@
 .casino-game .gold-readout { gap:7px; color:#ffe092; }
 .casino-game .gold-readout svg { width:25px; height:25px; }
 .casino-game .gold-readout strong { display:inline-block; transform-origin:center; font-size:22px; font-weight:900; color:#ffe395; }
+.casino-chip-icon { display:inline-block; width:1.15em; height:1.15em; flex:none; vertical-align:-.2em; border-radius:50%;
+    border:2px dashed #ffe9e5; box-shadow:inset 0 0 0 2px #a92a37,0 1px 2px #120d1b88;
+    background:radial-gradient(circle,#ed6873 0 22%,#6a1c29 25% 42%,#e44a58 45% 74%,#9e2836 78%); }
+.casino-chip-icon.black { border-color:#e3dfe9; box-shadow:inset 0 0 0 2px #15131d,0 1px 2px #08070c;
+    background:radial-gradient(circle,#a9a6b6 0 18%,#181720 22% 43%,#393643 47% 75%,#111018 78%); }
+.casino-game .black-chip-readout { display:flex; align-items:center; gap:7px; color:#ebe5f3; white-space:nowrap; }
+.casino-game .black-chip-readout .casino-chip-icon { font-size:21px; }
+.casino-game .black-chip-readout strong { font-size:18px; font-weight:900; }
+.casino-game #new-upgrade-cost,.casino-game #unlock-grid-tile b { display:inline-flex; align-items:center; justify-content:center; gap:5px; }
+.casino-game .casino-ability-node b,.casino-game .solar-node-meta b { line-height:1.8; }
 .casino-game .base-readout { color:#f1f5ff; font-size:11px; gap:4px; }
 .casino-game .base-readout svg { width:19px; height:19px; }
 .casino-game .hp-track { height:4px; background:#111b32; border-radius:4px; overflow:hidden; }
@@ -391,3 +401,9 @@
     .casino-game .casino-loadout-rail { grid-column:1/4; grid-row:3; }
     .casino-game .management-dock { padding:8px 10px; }
 }
+
+.casino-game .casino-roster-search { display:flex; flex-wrap:wrap; align-items:center; gap:10px; margin:10px 0 14px; color:#b7c9e4; font-size:11px; font-weight:800; letter-spacing:.7px; }
+.casino-game .casino-roster-search input { min-width:190px; flex:1; border:1px solid #7588ad; border-radius:10px; background:#152039; color:#fff; padding:9px 12px; font:inherit; }
+.casino-game .summoning-roster { display:grid; grid-template-columns:repeat(auto-fit,minmax(270px,1fr)); align-content:start; }
+.casino-game .summoning-hero[hidden] { display:none; }
+.casino-game .casino-trait-advantage { color:#b7e7cf; font-size:10px; }

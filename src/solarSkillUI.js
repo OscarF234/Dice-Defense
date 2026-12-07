@@ -1,5 +1,7 @@
 import { HYPERION } from './game/config.js';
-import { SOLAR_BRANCHES, SOLAR_EFFECTS, SOLAR_SKILLS } from './solarSkills.js';
+import { SOLAR_BRANCHES, SOLAR_EFFECTS, SOLAR_SKILLS, solarSkillGate } from './solarSkills.js';
+import { chipIcon } from './casino/config.js';
+import { formatNumber } from './game/utils/format.js';
 
 const glyphs = {
     shot: '<circle cx="12" cy="12" r="4"/><path d="M12 1v3m0 16v3M1 12h3m16 0h3M4 4l2 2m12 12 2 2"/>',
@@ -19,11 +21,12 @@ const svg = key => `<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" s
 
 function node(id) {
     const skill = SOLAR_SKILLS[id];
+    const gate = solarSkillGate(id);
     const requirement = skill.requires.length ? skill.requires.map(previous => SOLAR_SKILLS[previous].name).join(', ') : 'Solar Shot';
     return `<button type="button" class="solar-tree-node" data-skill="${id}">
         <span class="solar-node-icon">${svg(skill.icon)}</span>
-        <span class="solar-node-copy"><strong>${skill.name}</strong><span>${skill.description}</span><small>Requires ${requirement}</small></span>
-        <span class="solar-node-meta"><b>${skill.cost} gold</b><em data-status="${id}">LOCKED</em></span>
+        <span class="solar-node-copy"><strong>${skill.name}</strong><span>${skill.description}</span><small>Requires ${requirement} · Die level ${gate.level}</small></span>
+        <span class="solar-node-meta"><b>${chipIcon(true)} ${formatNumber(gate.blackCost)}</b><em data-status="${id}">LOCKED</em></span>
     </button>`;
 }
 
@@ -74,18 +77,23 @@ export function installSolarSkillUI(scene) {
             button.dataset.state = status;
             button.disabled = status !== 'available';
             button.querySelector('[data-status]').textContent = status === 'unlocked' ? 'UNLOCKED'
-                : status === 'available' ? 'AVAILABLE' : status === 'unaffordable' ? 'NEED GOLD'
+                : status === 'available' ? 'AVAILABLE' : status === 'unaffordable' ? 'NEED CHIPS'
+                    : status === 'need-level' ? `NEED LV ${solarSkillGate(id).level}`
+                    : status === 'need-black' ? 'NEED BLACK CHIPS'
                     : status === 'incompatible' ? 'OTHER PATH' : 'LOCKED';
-            button.setAttribute('aria-label', `${SOLAR_SKILLS[id].name}, ${SOLAR_SKILLS[id].cost} gold, ${status}. ${SOLAR_SKILLS[id].description}`);
+            button.setAttribute('aria-label', `${SOLAR_SKILLS[id].name}, ${solarSkillGate(id).blackCost} black chips, die level ${solarSkillGate(id).level}, ${status}. ${SOLAR_SKILLS[id].description}`);
         }
         for (const branch of panel.querySelectorAll('[data-branch]')) {
             branch.classList.toggle('chosen', hero.solarSkills.branch === branch.dataset.branch);
             branch.classList.toggle('excluded', !!hero.solarSkills.branch && hero.solarSkills.branch !== branch.dataset.branch);
         }
-        const invested = hero.solarSkills.purchased.filter(id => SOLAR_SKILLS[id].branch)
+        const invested = hero.solarGoldPaid.filter(id => SOLAR_SKILLS[id].branch)
             .reduce((total, id) => total + SOLAR_SKILLS[id].cost, 0);
+        const blackInvested = hero.solarBlackPaid.filter(id => SOLAR_SKILLS[id].branch)
+            .reduce((total, id) => total + solarSkillGate(id).blackCost, 0);
         respec.disabled = !hero.solarSkills.branch || scene.sim.phase === 'combat';
-        respec.textContent = invested ? `Respecialize · refund ${invested} gold` : 'Respecialize';
+        respec.textContent = invested || blackInvested
+            ? `Respecialize · refund ${blackInvested} black chips${invested ? ` + ${formatNumber(invested)} chips` : ''}` : 'Respecialize';
         guidance.textContent = hero.solarSkills.branch
             ? `${SOLAR_BRANCHES[hero.solarSkills.branch].name} selected · Respecialize between waves to choose another path.`
             : 'Choose one evolution after Solar Awakening.';

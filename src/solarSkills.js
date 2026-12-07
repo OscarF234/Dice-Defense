@@ -2,8 +2,10 @@ import { HYPERION } from './game/config.js';
 import { Projectile } from './game/entities/Projectile.js';
 import { loadSave } from './game/systems/Save.js';
 import { selectTarget } from './game/combat/targeting.js';
+import { BLACK_CHIP_RULES } from './casino/blackChips.js';
 
-// Costs and combat numbers for Hyperion's ability tree live here.
+// Combat values and legacy chip refund amounts for Fire Die's tree live here.
+// New casino purchases use the black-chip gates in casino/blackChips.js.
 export const SOLAR_SKILLS = Object.freeze({
     sunscorch: { name: 'Sunscorch', branch: null, requires: [], cost: 45, icon: 'flame', description: 'Every fifth Solar Shot burns its target. Reapplying refreshes the burn.' },
     awakening: { name: 'Solar Awakening', branch: null, requires: ['sunscorch'], cost: 80, icon: 'sunrise', description: 'Sunscorch burns longer and brighter. Choose one evolution.' },
@@ -23,6 +25,11 @@ export const SOLAR_BRANCHES = Object.freeze({
     dawn: { name: 'Dawn', nodes: ['firstLight', 'radiantBlessing', 'eternalDawn'] },
     chariot: { name: 'Solar Chariot', nodes: ['solarChariot', 'burningTrail', 'celestialCircuit'] }
 });
+export function solarSkillGate(id) {
+    const tier = id === 'sunscorch' ? 0 : id === 'awakening' ? 1
+        : Object.values(SOLAR_BRANCHES).flatMap(branch => branch.nodes).indexOf(id) % 3 + 2;
+    return { blackCost: BLACK_CHIP_RULES.fireCosts[tier], level: BLACK_CHIP_RULES.fireLevels[tier] };
+}
 
 export const SOLAR_EFFECTS = Object.freeze({
     burn: { duration: 3.5, dps: 5, tick: 0.5, awakenedDuration: 5, awakenedDps: 8 },
@@ -80,6 +87,12 @@ export function installSolarSkills(scene) {
         if (known.has(hero.id)) return;
         if (isHyperion(hero)) {
             hero.solarSkills = normalizedSkills(raw);
+            hero.solarBlackPaid = Array.isArray(raw?.blackPaid)
+                ? [...new Set(raw.blackPaid)].filter(id => hero.solarSkills.purchased.includes(id)) : [];
+            // A missing record identifies saves from before black-only pricing.
+            hero.solarGoldPaid = Array.isArray(raw?.goldPaid)
+                ? [...new Set(raw.goldPaid)].filter(id => hero.solarSkills.purchased.includes(id))
+                : [...hero.solarSkills.purchased];
             hero.solarRuntime = newRuntime();
         }
         known.add(hero.id);
@@ -345,7 +358,8 @@ export function installSolarSkills(scene) {
         const snapshot = originalSnapshot();
         for (const tower of snapshot.towers) {
             const hero = sourceHero(tower.id);
-            if (isHyperion(hero)) tower.skills = { purchased: [...hero.solarSkills.purchased], branch: hero.solarSkills.branch };
+            if (isHyperion(hero)) tower.skills = { purchased: [...hero.solarSkills.purchased], branch: hero.solarSkills.branch,
+                blackPaid: [...hero.solarBlackPaid], goldPaid: [...hero.solarGoldPaid] };
         }
         return snapshot;
     };
@@ -359,11 +373,21 @@ export function installSolarSkills(scene) {
             if (owns(hero, id)) return 'unlocked';
             if (node.branch && hero.solarSkills.branch && hero.solarSkills.branch !== node.branch) return 'incompatible';
             if (!node.requires.every(prerequisite => owns(hero, prerequisite))) return 'locked';
+            if (sim.economy.blackChips != null) {
+                const gate = solarSkillGate(id);
+                if (hero.level < gate.level) return 'need-level';
+                if (sim.economy.blackChips < gate.blackCost) return 'need-black';
+                return 'available';
+            }
             return sim.economy.gold >= node.cost ? 'available' : 'unaffordable';
         },
         buy(hero, id) {
             const node = SOLAR_SKILLS[id];
-            if (!node || api.status(hero, id) !== 'available' || !sim.economy.spend(node.cost)) return false;
+            if (!node || api.status(hero, id) !== 'available') return false;
+            if (sim.economy.blackChips != null) {
+                if (!sim.economy.spendBlackChips(solarSkillGate(id).blackCost)) return false;
+                hero.solarBlackPaid.push(id);
+            } else { if (!sim.economy.spend(node.cost)) return false; hero.solarGoldPaid.push(id); }
             hero.solarSkills.purchased.push(id);
             if (node.branch) hero.solarSkills.branch = node.branch;
             sim.notify(`${hero.definition.name} learned ${node.name}.`);
@@ -373,13 +397,18 @@ export function installSolarSkills(scene) {
         respec(hero) {
             if (!isHyperion(hero) || !hero.solarSkills.branch || sim.phase === 'combat') return false;
             const branch = hero.solarSkills.branch;
-            const refund = hero.solarSkills.purchased.filter(id => SOLAR_SKILLS[id].branch === branch)
+            const refund = hero.solarGoldPaid.filter(id => SOLAR_SKILLS[id].branch === branch)
                 .reduce((total, id) => total + SOLAR_SKILLS[id].cost, 0);
+            const blackRefund = hero.solarBlackPaid.filter(id => SOLAR_SKILLS[id].branch === branch)
+                .reduce((total, id) => total + solarSkillGate(id).blackCost, 0);
             hero.solarSkills.purchased = hero.solarSkills.purchased.filter(id => !SOLAR_SKILLS[id].branch);
+            hero.solarBlackPaid = hero.solarBlackPaid.filter(id => !SOLAR_SKILLS[id].branch);
+            hero.solarGoldPaid = hero.solarGoldPaid.filter(id => !SOLAR_SKILLS[id].branch);
             hero.solarSkills.branch = null;
             sim.economy.gold += refund;
+            if (sim.economy.blackChips != null) sim.economy.blackChips += blackRefund;
             clearTemporaryEffects(hero.id);
-            sim.notify(`${hero.definition.name} reset ${SOLAR_BRANCHES[branch].name}. ${refund} gold refunded.`);
+            sim.notify(`${hero.definition.name} reset ${SOLAR_BRANCHES[branch].name}. ${blackRefund} black chips${refund ? ` and ${refund} gold` : ''} refunded.`);
             scene.persist?.();
             return true;
         }

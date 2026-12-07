@@ -6,12 +6,14 @@ import { HERO_ART } from '../game/art/heroArt.js';
 import { createCasinoEffects } from './effects.js';
 import { formatNumber } from '../game/utils/format.js';
 import './casino.css';
+import { DICE_LOOKS } from './config.js';
 
 export function installCasinoPresentation(scene) {
     installCasinoUI(scene);
     // Load only the active presentation. Legacy art remains in the repository.
     scene.preload = function preloadCasino() {
         for (const art of Object.values(CASINO_ART)) this.load.image(art.key, art.url);
+        for (const look of DICE_LOOKS) if (look.texture) this.load.image(look.texture, look.artUrl);
         this.load.image(HERO_ART.hyperion.texture, CASINO_ART.dice.url); // Invisible legacy preview compatibility.
     };
     scene.drawMap = function createCasinoBoard() { registerCasinoFrames(this); drawCasinoMap(this); };
@@ -66,14 +68,15 @@ export function installCasinoPresentation(scene) {
     };
     let pendingHits = [], balanceAnimation;
     scene.float = function casinoPopup(x, y, text, color) {
+        const black = text.startsWith('◆');
         const reward = text.startsWith('+');
-        const damage = !reward && !text.includes('HP');
+        const damage = !black && !reward && !text.includes('HP');
         const critical = damage ? !!pendingHits.shift() : false;
         if (this.activeLabels >= 20) return;
         this.activeLabels++;
         const label = this.add.text(x, y, reward ? `${CHIP_SYMBOL} ${text}` : text, {
-            fontFamily: 'Arial', fontSize: critical ? 25 : reward ? 17 : damage ? 17 : 13,
-            fontStyle: 'bold', color: critical ? '#ffe45c' : reward ? '#f04b5a' : damage ? '#ffffff' : color,
+            fontFamily: 'Arial', fontSize: critical ? 25 : reward || black || damage ? 17 : 13,
+            fontStyle: 'bold', color: black ? '#e4d8fb' : critical ? '#ffe45c' : reward ? '#f04b5a' : damage ? '#ffffff' : color,
             stroke: '#160f12', strokeThickness: critical ? 5 : 4, resolution: 2
         }).setOrigin(.5).setDepth(30);
         this.tweens.add({ targets: label, y: y - (this.reducedMotion ? 0 : critical ? 45 : 34), alpha: 0,
@@ -86,6 +89,7 @@ export function installCasinoPresentation(scene) {
         const earned = this.sim.events.some(event => event.type === 'kill' && event.reward > 0);
         for (const event of this.sim.events) {
             this.casinoEffects?.onEvent(event);
+            if (event.type === 'blackChipReward') this.float(event.x, event.y - 42, `◆ +${formatNumber(event.amount)}`, '#e4d8fb');
             if (event.type === 'dicePulse') this.ring(event.x, event.y, event.radius, event.color, 300);
             if (event.type === 'diceChain' && event.points?.length > 1) {
                 const arc = this.add.graphics().setDepth(22);

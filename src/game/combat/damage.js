@@ -18,7 +18,9 @@ export function resolveDamage(enemy, amount, context = {}, source = null) {
         const armor = enemy.definition?.abilities.find(a => a.id === 'armor')?.physicalReduction ?? 0;
         if (damageType === 'physical') damage *= 1 - Math.min(ENEMY_RULES.maxDamageReduction, armor * (1 - piercing));
         const adaptive = enemy.abilityState?.adaptive;
-        const resistance = (enemy.definition?.resistances?.[damageType] ?? 0) + (adaptive?.type === damageType ? adaptive.resistance ?? 0 : 0);
+        const resistance = ((enemy.definition?.resistances?.[damageType] ?? 0)
+            + (adaptive?.type === damageType ? adaptive.resistance ?? 0 : 0))
+            * (1 - Math.max(0, Math.min(1, context.resistancePiercing ?? 0)));
         if (damageType !== 'true') damage *= 1 - Math.min(ENEMY_RULES.maxDamageReduction, resistance);
         const phase = strongestStatus(enemy, 'damageReduction', 0, 'max');
         const auraValues = [...(enemy.statuses?.values() ?? [])].filter(s => s.remaining > 0 && s.formationReduction).map(s => s.formationReduction);

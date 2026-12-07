@@ -1,10 +1,10 @@
 import { GAME, MAP, HYPERION } from '../game/config.js';
-import { DICE_CATALOG } from './diceDefinitions.js';
+import { PLAYABLE_HEROES } from '../scrollProgression.js';
 
 export const SAVE_FILE_FORMAT = 'dice-defense-save';
 export const SAVE_KEYS = Object.freeze([GAME.saveKey, `${GAME.saveKey}.buildable-altars`]);
 export const MAX_IMPORT_BYTES = 2_000_000;
-const playable = new Set([HYPERION.id, ...DICE_CATALOG.map(die => die.id)]);
+const playable = new Set([HYPERION.id, ...PLAYABLE_HEROES.map(die => die.id)]);
 const invalid = message => ({ ok: false, error: message });
 
 export function exportSaveText(snapshot) {
@@ -25,6 +25,12 @@ export function validateImportedSave(text, tiles) {
         || save.mapId !== MAP.id || save.gridVersion !== 1)
         return invalid('This is not a compatible Dice Defense chessboard save.');
     if (!Number.isFinite(save.gold) || save.gold < 0) return invalid('The chip balance is invalid.');
+    if (save.blackChips != null && (!Number.isSafeInteger(save.blackChips) || save.blackChips < 0))
+        return invalid('The black chip balance is invalid.');
+    if (save.bossKills != null && (typeof save.bossKills !== 'object' || Array.isArray(save.bossKills)
+        || Object.keys(save.bossKills).length > 1000 || Object.entries(save.bossKills).some(([key, count]) =>
+            !/^(?:[1-9]\d*):(hydra|cyclops|medusa|cerberus)$/.test(key)
+                || !Number.isSafeInteger(count) || count < 0))) return invalid('The boss reward records are invalid.');
     const progress = save.progression;
     if (!progress || !Number.isSafeInteger(progress.highestCleared) || progress.highestCleared < 0
         || !Number.isSafeInteger(progress.highestReached) || progress.highestReached < progress.highestCleared
@@ -56,7 +62,7 @@ export function validateImportedSave(text, tiles) {
         || save.summonedHeroIds.some(id => !playable.has(id) || id === HYPERION.id)))
         return invalid('The die collection is invalid.');
     return { ok: true, save, summary: {
-        wave: progress.highestCleared, chips: save.gold, dice: save.towers.length,
+        wave: progress.highestCleared, chips: save.gold, blackChips: save.blackChips ?? 0, dice: save.towers.length,
         tiles: save.unlockedTiles.length } };
 }
 

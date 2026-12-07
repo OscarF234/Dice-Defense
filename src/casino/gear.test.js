@@ -5,6 +5,7 @@ import { HYPERION } from '../game/config.js';
 import { Economy } from '../game/systems/Economy.js';
 import { traitMultiplier } from '../game/enemies/traits.js';
 import { DICE_SPECIALTIES } from './diceDefinitions.js';
+import { ROSTER_100 } from './roster100.js';
 import { equipmentDamageMultiplier, installCasinoEquipment } from './equipment.js';
 import { GEAR_RULES, bestGearTier, chestDrops, grantChest,
     installGearProgression, mergeGear, normalizeGearInventory } from './gear.js';
@@ -23,7 +24,7 @@ function fixture(saved = null) {
 }
 
 test('each die has one bounded specialty and multi-trait foes match it once', () => {
-    assert.equal(Object.keys(DICE_SPECIALTIES).length, 12);
+    assert.equal(Object.keys(DICE_SPECIALTIES).length, 12 + ROSTER_100.filter(die => die.traits.length).length);
     for (const [id, specialty] of Object.entries(DICE_SPECIALTIES)) {
         const modifier = { id: `die:${id}`, ...specialty };
         const first = specialty.traits[0];

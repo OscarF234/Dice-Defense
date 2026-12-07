@@ -1,5 +1,6 @@
 import { DICE_EFFECTS as E, DICE_SKILLS, DICE_SPECIALTIES } from './diceDefinitions.js';
 import { addStatus, strongestStatus } from '../game/combat/statuses.js';
+import { BLACK_CHIP_RULES, diceSkillCost, diceSkillLevel } from './blackChips.js';
 
 const distance = (a, b) => Math.hypot(a.x - b.x, a.y - b.y);
 const tier = hero => hero?.diceSkills?.tier ?? 0;
@@ -8,13 +9,22 @@ const validTier = value => Number.isInteger(value) ? Math.max(0, Math.min(3, val
 export function installDiceAbilities(scene) {
     const sim = scene.sim, prepared = new WeakSet();
     const saved = new Map((scene.restoredProgress?.towers ?? []).map(h => [h.id, h.diceSkills]));
+    const savedPaid = new Map((scene.restoredProgress?.towers ?? []).map(h => [h.id, h.diceBlackPaid]));
+    const savedGoldPaid = new Map((scene.restoredProgress?.towers ?? []).map(h => [h.id, h.diceGoldPaid]));
     function prepare(hero) {
         if (!hero || prepared.has(hero)) return hero;
         prepared.add(hero);
         const specialty = DICE_SPECIALTIES[hero.definition.id];
         if (specialty) hero.combatModifiers = [...(hero.combatModifiers ?? []),
             { id: `die:${hero.definition.id}`, ...specialty }];
-        if (DICE_SKILLS[hero.definition.id]) hero.diceSkills = { tier: validTier(saved.get(hero.id)?.tier) };
+        if (DICE_SKILLS[hero.definition.id]) {
+            hero.diceSkills = { tier: validTier(saved.get(hero.id)?.tier) };
+            hero.diceBlackPaid = Array.isArray(savedPaid.get(hero.id))
+                ? [...new Set(savedPaid.get(hero.id))].filter(i => Number.isInteger(i) && i >= 0 && i < hero.diceSkills.tier) : [];
+            hero.diceGoldPaid = Array.isArray(savedGoldPaid.get(hero.id))
+                ? [...new Set(savedGoldPaid.get(hero.id))].filter(i => Number.isInteger(i) && i >= 0 && i < hero.diceSkills.tier)
+                : Array.from({ length: hero.diceSkills.tier }, (_, i) => i);
+        }
         const stats = hero.stats.bind(hero), update = hero.update.bind(hero);
         hero.stats = level => {
             const s = stats(level), id = hero.definition.id, t = tier(hero);
@@ -245,20 +255,31 @@ export function installDiceAbilities(scene) {
         const save = snapshot();
         for (const raw of save.towers) {
             const hero = sim.towers.find(h => h.id === raw.id);
-            if (hero?.diceSkills) raw.diceSkills = { ...hero.diceSkills };
+            if (hero?.diceSkills) { raw.diceSkills = { ...hero.diceSkills }; raw.diceBlackPaid = [...hero.diceBlackPaid];
+                raw.diceGoldPaid = [...hero.diceGoldPaid]; }
         }
         return save;
     };
     return scene.diceAbilities = {
         buy(hero) {
             const nodes = DICE_SKILLS[hero?.definition.id], t = tier(hero);
-            if (!sim.towers.includes(hero) || !nodes?.[t] || !sim.economy.spend(nodes[t].cost)) return false;
+            if (!sim.towers.includes(hero) || !nodes?.[t]) return false;
+            if (sim.economy.blackChips != null && (hero?.level < diceSkillLevel(hero, t)
+                || sim.economy.blackChips < diceSkillCost(hero, t))) return false;
+            if (sim.economy.blackChips != null) {
+                if (!sim.economy.spendBlackChips(diceSkillCost(hero, t))) return false;
+                hero.diceBlackPaid.push(t);
+            } else { if (!sim.economy.spend(nodes[t].cost)) return false; hero.diceGoldPaid.push(t); }
             hero.diceSkills.tier++; clearSource(hero.id);
             sim.emit('upgrade', { x: hero.x, y: hero.y }); scene.persist?.(); scene.ui?.render(); return true;
         },
         respec(hero) {
             if (!sim.towers.includes(hero) || !hero.diceSkills || !tier(hero) || !['ready', 'intermission'].includes(sim.phase)) return false;
-            sim.economy.gold += DICE_SKILLS[hero.definition.id].slice(0, tier(hero)).reduce((sum, n) => sum + n.cost, 0);
+            sim.economy.gold += hero.diceGoldPaid.reduce((sum, i) => sum + DICE_SKILLS[hero.definition.id][i].cost, 0);
+            if (sim.economy.blackChips != null) sim.economy.blackChips += hero.diceBlackPaid
+                .reduce((sum, i) => sum + diceSkillCost(hero, i), 0);
+            hero.diceBlackPaid = [];
+            hero.diceGoldPaid = [];
             hero.diceSkills.tier = 0; clearSource(hero.id); scene.persist?.(); scene.ui?.render(); return true;
         }
     };

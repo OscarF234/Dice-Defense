@@ -23,7 +23,8 @@ export function enemyWaveDefinition(number) {
     const themes = WAVE_COMPOSITIONS.filter(c => number >= c.from);
     const theme = themes[Math.floor(number / COMPOSITION_RULES.themedEvery) % themes.length];
     const bosses = Object.values(ENEMY_ARCHETYPES).filter(d => d.boss && number >= d.unlockWave);
-    const boss = number % COMPOSITION_RULES.bossEvery === 0 && bosses.length ? bosses[Math.floor(number / COMPOSITION_RULES.bossEvery) % bosses.length] : null;
+    const boss = number % COMPOSITION_RULES.bossEvery === 0 && bosses.length
+        ? bosses[(number / COMPOSITION_RULES.bossEvery - 1) % bosses.length] : null;
     const roster = [];
     // A deterministic roster keeps retry reward slots stable and makes previews exact.
     for (let slot = 0; slot < baseCount; slot++) {

@@ -5,7 +5,7 @@ import { Progression } from './game/systems/Progression.js';
 import { Path } from './game/core/Path.js';
 import { validBattlefieldLayout, mapForBattlefieldLayout } from './battlefieldLayout.js';
 import { HERO_ART } from './game/art/heroArt.js';
-import { SUMMONABLE_HEROES } from './scrollProgression.js';
+import { PLAYABLE_HEROES } from './scrollProgression.js';
 import { SOLAR_SKILLS } from './solarSkills.js';
 import { icon } from './game/ui/GameUI.js';
 import { MEADOW_ART, MEADOW_ALTARS } from './meadowV2/MapArt.js';
@@ -50,7 +50,7 @@ export function installBuildableAltars(scene) {
             const spot = legacySpots[index];
             return { ...hero, x: spot.x, y: spot.y, slotId: spot.id };
         }) });
-    const playable = new Map([[HYPERION.id, HYPERION], ...SUMMONABLE_HEROES
+    const playable = new Map([[HYPERION.id, HYPERION], ...PLAYABLE_HEROES
         .filter(entry => entry.definition?.id === entry.id && (HERO_ART[entry.id] || entry.art))
         .map(entry => [entry.id, entry.definition])]);
     let restored = null;
@@ -196,7 +196,7 @@ export function installBuildableAltars(scene) {
 export function installDock(scene) {
     const ui = scene.ui, sim = scene.sim, root = ui.root;
     const heroChoices = [{ id: HYPERION.id, name: HYPERION.name, title: HYPERION.title,
-        portrait: HERO_ART[HYPERION.id].portrait, starter: true }, ...SUMMONABLE_HEROES];
+        portrait: HERO_ART[HYPERION.id].portrait, starter: true }, ...PLAYABLE_HEROES];
     const dock = root.querySelector('.management-dock');
     root.classList.add('buildable-altars-enabled', 'chess-grid-enabled');
     ui.selectedSpotId = null;
@@ -288,6 +288,7 @@ export function installDock(scene) {
                 const existing = sim.towers.find(item => item.definition.id === id);
                 const owned = entry.starter || sim.summonedHeroIds?.includes(id);
                 const playable = entry.starter || !!(entry.definition?.id === id && (HERO_ART[id] || entry.art));
+                card.hidden = !owned;
                 card.disabled = !altar.unlocked || occupied || !owned || !playable;
                 card.querySelector('.new-deploy-label').textContent = !playable ? 'COMING LATER'
                     : !owned ? 'LOCKED' : existing?.slotId === altar.id ? 'ALREADY HERE'

@@ -30,7 +30,8 @@ export function installSummoningUI(scene, catalog = SUMMONABLE_HEROES) {
         <header class="summoning-heading"><div><small>THE GREEK REALM</small><h2>Hall of Summoning</h2><p>Gather scrolls from first clears to call new heroes to your roster.</p></div><button type="button" class="summoning-close" aria-label="Close summoning">×</button></header>
         <div class="summoning-body">
             <div class="summoning-scroll-balance"><span class="summoning-scroll-emblem"><img src="${ticketArt}" alt=""></span><div><small>SUMMON TICKETS</small><strong class="summoning-balance">0</strong></div><p>+1 on every 10th new wave clear<br>+10 on every 25th new wave clear<br>Both rewards apply on wave 50 and its multiples.</p></div>
-            <h3>Heroes</h3>
+            <h3>Dice</h3>
+            <label class="casino-roster-search">Search collection <input type="search" aria-label="Search dice by name, ability or rarity" placeholder="Search 100 dice"></label>
             <div class="summoning-roster"></div>
         </div>`;
     ui.root.append(backdrop, panel);
@@ -64,12 +65,15 @@ export function installSummoningUI(scene, catalog = SUMMONABLE_HEROES) {
         const copy = document.createElement('span');
         copy.className = 'summoning-hero-copy';
         const title = document.createElement('small');
-        title.textContent = 'SUMMONABLE HERO';
+        title.textContent = hero.rarity ? `${hero.rarity.toUpperCase()} DIE` : 'SUMMONABLE HERO';
         const name = document.createElement('strong');
         name.textContent = hero.name;
         const description = document.createElement('span');
         description.textContent = hero.title ?? '';
-        copy.append(title, name, description);
+        const advantage = document.createElement('span');
+        advantage.className = 'casino-trait-advantage';
+        advantage.textContent = hero.advantage ?? '';
+        copy.append(title, name, description, advantage);
         const summon = document.createElement('button');
         summon.type = 'button';
         summon.disabled = true;
@@ -77,6 +81,14 @@ export function installSummoningUI(scene, catalog = SUMMONABLE_HEROES) {
         roster.append(card);
         entries.set(hero.id, { card, summon, cost: hero.scrollCost ?? DEFAULT_SUMMON_COST });
     }
+    const search = panel.querySelector('.casino-roster-search input');
+    search.addEventListener('input', () => {
+        const query = search.value.trim().toLowerCase();
+        for (const hero of catalog) {
+            const card = entries.get(hero.id).card;
+            card.hidden = !!query && !`${hero.name} ${hero.rarity} ${hero.ability} ${hero.advantage}`.toLowerCase().includes(query);
+        }
+    });
     if (!catalog.length) {
         const empty = document.createElement('p');
         empty.className = 'summoning-empty';
@@ -107,15 +119,18 @@ export function installSummoningUI(scene, catalog = SUMMONABLE_HEROES) {
         button.setAttribute('aria-label', `Open dice draw, ${scene.sim.summonScrolls} tickets available`);
         button.setAttribute('aria-expanded', String(open));
         panel.hidden = backdrop.hidden = !open;
-        const remaining = catalog.filter(hero => !scene.sim.summonedHeroIds.includes(hero.id)).length;
+        const odds = scene.sim.drawOdds?.();
+        const remaining = odds?.remaining ?? catalog.filter(hero => !scene.sim.summonedHeroIds.includes(hero.id)).length;
         drawButton.disabled = revealing || scene.sim.summonScrolls < 1 || remaining === 0;
         drawButton.textContent = remaining ? 'DRAW · 1 TICKET' : 'COLLECTION COMPLETE';
         drawArea.querySelector('.casino-draw-odds').textContent = remaining
-            ? `${remaining} unowned dice · each has ${(100 / remaining).toFixed(remaining === 1 ? 0 : 1)}% chance · no duplicates`
+            ? `${remaining} unowned dice · ${odds ? Object.entries(odds.rarity).filter(([, p]) => p > 0).map(([r, p]) => `${r} ${(p * 100).toFixed(1)}%`).join(' · ') : 'no duplicates'} · no duplicates`
             : 'All dice collected · keep your remaining tickets';
         if (revealing) return;
         for (const [id, { card, summon }] of entries) {
             const owned = scene.sim.summonedHeroIds.includes(id);
+            if (card.dataset.ownedState === String(owned)) continue;
+            card.dataset.ownedState = String(owned);
             card.classList.toggle('owned', owned);
             summon.disabled = true;
             summon.textContent = owned ? 'OWNED' : 'IN THE DRAW';

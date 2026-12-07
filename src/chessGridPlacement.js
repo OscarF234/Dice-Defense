@@ -3,7 +3,7 @@ import { Hero } from './game/entities/Hero.js';
 import { Economy } from './game/systems/Economy.js';
 import { Progression } from './game/systems/Progression.js';
 import { HERO_ART } from './game/art/heroArt.js';
-import { SUMMONABLE_HEROES } from './scrollProgression.js';
+import { PLAYABLE_HEROES } from './scrollProgression.js';
 import { SOLAR_SKILLS } from './solarSkills.js';
 import { createChessGrid, migrateAltarTiles, installGridState } from './chessGrid.js';
 import { installChessGridRendering } from './chessGridRendering.js';
@@ -25,7 +25,7 @@ function investment(saved) {
 
 export function installChessGrid(scene, { presentation = true, renderTiles = true, continuousPush = false } = {}) {
     const sim = scene.sim, ui = scene.ui, legacySpots = [...MAP.summonSpots];
-    const playable = new Map([[HYPERION.id, HYPERION], ...SUMMONABLE_HEROES
+    const playable = new Map([[HYPERION.id, HYPERION], ...PLAYABLE_HEROES
         .filter(entry => entry.definition?.id === entry.id && (HERO_ART[entry.id] || entry.art)).map(entry => [entry.id, entry.definition])]);
     const tiles = createChessGrid(sim.path), byId = new Map(tiles.map(tile => [tile.id, tile]));
     let saved = null;

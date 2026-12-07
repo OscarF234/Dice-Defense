@@ -11,12 +11,14 @@ import { installBackgroundProgress } from '../backgroundProgress.js';
 import { installResponsiveBattlefield } from '../responsiveBattlefield.js';
 import { installCasinoPresentation } from '../casino/index.js';
 import { installDiceAbilities } from '../casino/diceAbilities.js';
+import { installRosterAbilities } from '../casino/rosterAbilities.js';
 import { installCasinoEquipment } from '../casino/equipment.js';
 import { installEquipmentUI } from '../casino/equipmentUI.js';
 import { installGearProgression } from '../casino/gear.js';
 import { installGearUI } from '../casino/gearUI.js';
 import { installSaveUI } from '../casino/saveUI.js';
 import { applyCasinoBalance, applyCasinoTileBalance } from '../casino/balance.js';
+import { installBlackChips } from '../casino/blackChips.js';
 
 export default function StartGame() {
     applyCasinoBalance();
@@ -26,8 +28,10 @@ export default function StartGame() {
     installChessGrid(scene, { renderTiles: false, continuousPush: true });
     applyCasinoTileBalance(scene.sim);
     installEnemySystem(scene);
+    installBlackChips(scene);
     installSolarSkills(scene);
     installDiceAbilities(scene);
+    installRosterAbilities(scene);
     installScrollProgression(scene);
     installSolarSkillUI(scene);
     installSummoningUI(scene);

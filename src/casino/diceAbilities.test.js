@@ -25,7 +25,7 @@ function setup(values = new Map()) {
     const scene = { sim, ui: { text() {}, render() {}, root: { querySelector: () => ({ clientWidth: 1920, clientHeight: 790 }) } },
         scale: { width: 1920, height: 790 }, cameras: { main: camera } };
     installResponsiveBattlefield(scene); installChessGrid(scene, { presentation: false });
-    installEnemySystem(scene); installSolarSkills(scene); installDiceAbilities(scene); installScrollProgression(scene);
+    installEnemySystem(scene); installSolarSkills(scene); installDiceAbilities(scene); installScrollProgression(scene, DICE_CATALOG);
     return { scene, sim, values };
 }
 function deploy(sim, id) {
