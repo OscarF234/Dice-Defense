@@ -1,0 +1,5 @@
+map-art-v2
+node_modules
+dist
+build-preview
+.cache

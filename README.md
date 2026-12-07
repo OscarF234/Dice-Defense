@@ -17,7 +17,7 @@ Build the deployable static app:
 npm.cmd run build
 ```
 
-The build output is `production/`. Set your static host's publish directory to `production` and deploy that folder's contents. To preview the production build locally, run `npm.cmd run preview`.
+The build output is `production/`. Vercel is configured to run `npm run build` and publish this directory. For other static hosts, set the publish directory to `production`. To preview the production build locally, run `npm.cmd run preview`.
 
 `map-art-v2/` is an older standalone snapshot and is not the active source or a deployment target. Do not deploy it. The root `package.json` build command is the single supported production build.
 
