@@ -73,6 +73,8 @@
 .casino-view-controls button { width:29px; height:29px; padding:0; background:#23344de8; border:1px solid #54728d; color:#acc9da; font-size:19px; border-radius:8px; }
 .casino-view-controls .casino-fx-toggle { width:49px; color:#fff; background:#a83242; border-color:#f06d79; font-size:10px; font-weight:900; }
 .casino-view-controls .casino-fx-toggle.off { color:#bdb6bd; background:#39343b; border-color:#73656e; }
+.casino-view-controls .casino-audio-toggle { width:53px; color:#fff; background:#31516a; border-color:#6b92ad; font-size:9px; font-weight:900; }
+.casino-view-controls .casino-audio-toggle.off { color:#bdb6bd; background:#39343b; border-color:#73656e; }
 .casino-game .game-notice { top:auto; bottom:38px; left:22px; max-width:min(440px,80vw); background:#263655ed;
     color:#edf5fc; border:1px solid #577a92; border-left:4px solid #65ecc8; border-radius:10px; padding:9px 13px; font-size:11px; box-shadow:0 3px 10px #0004; }
 .casino-game .wave-announcement { top:38%; color:#fff7ca; font-size:33px; font-weight:900; font-family:inherit;

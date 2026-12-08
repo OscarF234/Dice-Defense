@@ -11,6 +11,12 @@ import { installSupportTargetUI } from './supportTargetUI.js';
 
 export function installCasinoUI(scene) {
     const ui = scene.ui, root = ui.root;
+    const readAudioPreference = key => {
+        try { return localStorage.getItem(key) !== 'false'; }
+        catch { return true; }
+    };
+    scene.sfxEnabled = readAudioPreference('dice-defense.sfx-enabled.v1');
+    scene.bgmEnabled = readAudioPreference('dice-defense.bgm-enabled.v1');
     root.classList.add('casino-game');
     root.classList.remove('marble-citadel', 'cohesive-meadow');
     root.style.setProperty('--casino-dice-atlas', `url("${CASINO_ART.dice.url}")`);
@@ -78,6 +84,27 @@ export function installCasinoUI(scene) {
         showFxState();
     };
     showFxState(); zoom.append(fx);
+    const addAudioToggle = (label, key, getEnabled, setEnabled) => {
+        const button = document.createElement('button');
+        button.type = 'button'; button.className = 'casino-audio-toggle';
+        const update = () => {
+            const enabled = getEnabled();
+            button.textContent = `${label} ${enabled ? 'ON' : 'OFF'}`;
+            button.classList.toggle('off', !enabled);
+            button.setAttribute('aria-pressed', String(enabled));
+            button.setAttribute('aria-label', `${enabled ? 'Turn off' : 'Turn on'} ${label === 'SFX' ? 'sound effects' : 'background music'}`);
+        };
+        button.onclick = () => {
+            setEnabled(!getEnabled());
+            try { localStorage.setItem(key, String(getEnabled())); } catch { /* Optional preference. */ }
+            update();
+        };
+        update(); zoom.append(button);
+    };
+    addAudioToggle('SFX', 'dice-defense.sfx-enabled.v1', () => scene.sfxEnabled, value => { scene.sfxEnabled = value; });
+    addAudioToggle('BGM', 'dice-defense.bgm-enabled.v1', () => scene.bgmEnabled, value => {
+        scene.bgmEnabled = value; scene.casinoBackgroundMusic?.setEnabled(value);
+    });
     root.querySelector('.world-stage').append(zoom);
     const detail = root.querySelector('.new-hero-dock');
     const levelBadge = detail.querySelector('#new-hero-level');
