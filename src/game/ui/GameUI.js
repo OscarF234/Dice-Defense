@@ -56,7 +56,7 @@ export class GameUI {
             this.persist(); this.render();
         };
         this.el.pause.onclick = () => { this.sim.paused = !this.sim.paused; this.render(); };
-        this.el.speed.onclick = () => { this.sim.speed = this.sim.speed === 1 ? 2 : 1; this.render(); };
+        this.el.speed.onclick = () => { this.sim.speed = this.sim.speed >= 4 ? 1 : this.sim.speed + 1; this.render(); };
         this.el.fullscreen.onclick = () => this.fullscreen();
         this.render();
     }
@@ -125,7 +125,10 @@ export class GameUI {
             this.el.pause.innerHTML = icon(s.paused ? 'play' : 'pause');
             this.el.pause.setAttribute('aria-label', s.paused ? 'Resume game' : 'Pause game'); this.pauseState = paused;
         }
-        this.text('speed', `${s.speed}×`); this.text('tower-count', `${s.towers.length}/${MAP.summonSpots.length}`);
+        this.text('speed', `${s.speed}×`);
+        this.el.speed.title = `Game speed ${s.speed}× · click for ${s.speed >= 4 ? 1 : s.speed + 1}×`;
+        this.el.speed.setAttribute('aria-label', `Game speed ${s.speed}×. Click to cycle speed.`);
+        this.text('tower-count', `${s.towers.length}/${MAP.summonSpots.length}`);
         this.el.summon.disabled = (s.economy.gold < HYPERION.cost || s.towers.length >= MAP.summonSpots.length) && this.scene.placement !== 'summon';
         this.el.summon.classList.toggle('active', this.scene.placement === 'summon');
         this.el.summon.setAttribute('aria-pressed', this.scene.placement === 'summon' ? 'true' : 'false');
