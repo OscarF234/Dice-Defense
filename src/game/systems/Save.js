@@ -4,7 +4,8 @@ import { Path } from '../core/Path.js';
 export function loadSave(storage) {
     try {
         const s = JSON.parse(storage.getItem(GAME.saveKey));
-        if (!s || ![1, GAME.saveVersion].includes(s.version) || !Number.isFinite(s.gold) || s.gold < 0) return null;
+        if (!s || ![1, GAME.saveVersion].includes(s.version) || !Number.isFinite(s.gold) || s.gold < 0
+            || s.goldChips != null && (!Number.isSafeInteger(s.goldChips) || s.goldChips < 0)) return null;
         const p = s.progression;
         if (!p || !Number.isSafeInteger(p.highestCleared) || p.highestCleared < 0 || !Number.isSafeInteger(p.highestReached) || p.highestReached < p.highestCleared) return null;
         if (!Array.isArray(s.towers) || s.towers.length > 200) return null;

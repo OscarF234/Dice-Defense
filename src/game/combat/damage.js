@@ -8,6 +8,7 @@ export const DAMAGE_TYPES = ['physical', 'magical', 'fire', 'true'];
 // Order: ability amount -> trait bonuses -> resistance/armor -> shield -> HP.
 export function resolveDamage(enemy, amount, context = {}, source = null) {
     if (!enemy.alive || !Number.isFinite(amount) || amount <= 0) return { applied: 0, absorbed: 0, hit: false };
+    if (context.groundEffect && enemy.traits?.includes('flying')) return { applied: 0, absorbed: 0, hit: false, evaded: true };
     const damageType = context.damageType ?? 'magical';
     const modifiers = [...(source?.definition?.combatModifiers ?? []), ...(source?.combatModifiers ?? []), ...(context.modifiers ?? [])];
     let damage = amount * (context.abilityMultiplier ?? 1) * traitMultiplier(enemy, modifiers);
@@ -23,6 +24,7 @@ export function resolveDamage(enemy, amount, context = {}, source = null) {
             * (1 - Math.max(0, Math.min(1, context.resistancePiercing ?? 0)));
         if (damageType !== 'true') damage *= 1 - Math.min(ENEMY_RULES.maxDamageReduction, resistance);
         const phase = strongestStatus(enemy, 'damageReduction', 0, 'max');
+        if (context.kind === 'projectile') damage *= 1 - strongestStatus(enemy, 'projectileReduction', 0, 'max');
         const auraValues = [...(enemy.statuses?.values() ?? [])].filter(s => s.remaining > 0 && s.formationReduction).map(s => s.formationReduction);
         const aura = ENEMY_RULES.auraStacking === 'additive' ? Math.min(ENEMY_RULES.auraReductionCap, auraValues.reduce((a, b) => a + b, 0)) : Math.max(0, ...auraValues);
         damage *= 1 - Math.min(ENEMY_RULES.maxDamageReduction, phase);
@@ -30,8 +32,13 @@ export function resolveDamage(enemy, amount, context = {}, source = null) {
     }
     damage = Math.max(0, damage);
     const shieldMultiplier = traitMultiplier(enemy, modifiers, 'shieldDamageBonus');
-    const absorbed = Math.min(enemy.shield ?? 0, damage * shieldMultiplier);
-    enemy.shield = Math.max(0, (enemy.shield ?? 0) - absorbed);
+    let left = damage * shieldMultiplier, absorbed = 0;
+    // Temporary shields expire independently of an enemy's native barrier.
+    const temporary = [...(enemy.statuses?.values() ?? [])].filter(s => s.remaining > 0 && s.shield > 0)
+        .sort((a, b) => b.shield - a.shield)[0];
+    if (temporary) { const blocked = Math.min(temporary.shield, left); temporary.shield -= blocked; absorbed += blocked; left -= blocked; }
+    const native = Math.min(enemy.shield ?? 0, left); absorbed += native;
+    enemy.shield = Math.max(0, (enemy.shield ?? 0) - native);
     const applied = Math.min(enemy.hp, Math.max(0, damage - absorbed / shieldMultiplier));
     enemy.hp = Math.max(0, enemy.hp - applied);
     enemy.hitFlash = .12;

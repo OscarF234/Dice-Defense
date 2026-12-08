@@ -44,7 +44,7 @@ function strike(sim, hero, enemy, burst = false) {
     return sim.impact({ sourceHeroId: hero.id, damageType: hero.definition.damageType, target: enemy, stats: hero.stats(), burst });
 }
 
-test('earned-ticket draw has transparent equal odds, no duplicates and no extra charge after completion', () => {
+test('ticket draw has transparent equal odds, no duplicates and no extra charge after completion', () => {
     const { sim } = setup(); sim.summonScrolls = DICE_CATALOG.length + 1;
     const seen = [];
     for (let i = 0; i < DICE_CATALOG.length; i++) seen.push(sim.summonRandomHero(() => i % 2 ? .999 : 0).id);

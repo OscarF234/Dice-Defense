@@ -149,6 +149,29 @@ test('farming with leaks falls back one cleared wave and never drops below 1', (
     s.switchMode('farm', 1); s.fail(); assert.equal(s.wave, 1);
 });
 
+test('the first escape immediately fails a push wave with enemies and spawns remaining', () => {
+    const s = new Simulation();
+    s.progression.highestCleared = 5;
+    s.startWave();
+    s.waves.spawned = 1;
+    s.waves.clock = 99;
+    s.economy.reward(6, 0, 9);
+    const escaped = enemy(s);
+    escaped.progress = s.path.length - 1;
+    s.enemies = [escaped, enemy(s, 1)];
+    s.update(0.1);
+    assert.equal(s.progression.highestCleared, 5);
+    assert.equal(s.progression.nextPush, 6);
+    assert.equal(s.progression.mode, 'farm');
+    assert.deepEqual(s.economy.credits[6], [0]);
+    assert.equal(s.events.some(event => event.type === 'clear'), false);
+    assert.equal(s.events.some(event => event.type === 'defeat'), true);
+    assert.equal(s.message, 'Wave failed.');
+    assert.equal(s.enemies.length, 0);
+    s.switchMode('push');
+    assert.equal(s.wave, 6);
+});
+
 test('manual controls clamp farms to cleared waves, reset combat, and resume the next uncleared wave', () => {
     const s = new Simulation(); s.progression.highestCleared = 8;
     s.switchMode('farm', 999); assert.equal(s.wave, 8);

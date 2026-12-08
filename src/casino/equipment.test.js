@@ -12,7 +12,7 @@ function fixture(restored = null) {
     const hero = new Hero(1, 100, 100, HYPERION), notifications = [], hits = [];
     let saves = 0, renders = 0;
     const sim = {
-        towers: [hero], economy: new Economy(10000), path: { length: 900 },
+        towers: [hero], economy: new Economy(10000, {}, 10), path: { length: 900 },
         notify: text => notifications.push(text),
         damage(enemy, amount, context) { hits.push({ enemy, amount, context }); return amount; },
         place(x, y) { const placed = new Hero(2, x, y, HYPERION); this.towers.push(placed); return placed; },
@@ -25,26 +25,40 @@ function fixture(restored = null) {
     return { scene, hero, sim, hits, notifications, counts: () => ({ saves, renders }) };
 }
 
-test('paid weapons and runes have equal base value and different situational effects', () => {
-    assert.ok(POKER_WEAPONS.slice(1).every(item => item.cost === 800 && item.baseDamage === .04));
+test('paid weapons double base damage, cost gold chips, and retain situational effects', () => {
+    assert.ok(POKER_WEAPONS.slice(1).every(item => item.cost === 3 && item.baseDamage === 1));
     assert.ok(SYMBOL_RUNES.every(item => item.cost === 500 && item.baseDamage === .02));
     assert.equal(new Set(POKER_WEAPONS.slice(1).map(item => item.description)).size, POKER_WEAPONS.length - 1);
     const { hero, sim } = fixture();
     const base = hero.stats().damage;
     assert.equal(sim.buyPokerWeapon(1, 5), true); // Flush can be chosen first.
-    assert.equal(sim.economy.gold, 9200);
-    assert.equal(hero.stats().damage, base * 1.04);
+    assert.equal(sim.economy.gold, 10000);
+    assert.equal(sim.economy.goldChips, 7);
+    assert.equal(hero.stats().damage, base * 2);
     assert.equal(traitMultiplier({ traits: ['flying'] }, hero.combatModifiers), 1.25);
     assert.equal(traitMultiplier({ traits: ['normal'] }, hero.combatModifiers), 1);
     assert.equal(sim.buyPokerWeapon(1, 1), true);
-    assert.equal(hero.stats().damage, base * 1.04);
+    assert.equal(hero.stats().damage, base * 2);
     assert.equal(traitMultiplier({ traits: ['fast'] }, hero.combatModifiers, 'attackSpeedBonus'), 1.2);
     assert.equal(traitMultiplier({ traits: ['flying'] }, hero.combatModifiers), 1);
     assert.equal(sim.buyPokerWeapon(1, 5), true);
-    assert.equal(sim.economy.gold, 7600); // Already owned; switching is free.
-    assert.equal(equipmentPurchaseCost(hero.equipment, 'weapons', POKER_WEAPONS[2]), 3200);
+    assert.equal(sim.economy.goldChips, 3); // Already owned; switching is free.
+    assert.equal(equipmentPurchaseCost(hero.equipment, 'weapons', POKER_WEAPONS[2]), 5);
     assert.deepEqual(hero.equipment.ownedWeapons, [0, 5, 1]);
     assert.equal(sim.buyPokerWeapon(1, 5), false);
+});
+
+test('regular chips cannot replace gold chips for weapon purchases', () => {
+    const { hero, sim } = fixture();
+    sim.economy.goldChips = 2;
+    const base = hero.stats().damage;
+    assert.equal(sim.buyPokerWeapon(1, 1), false);
+    assert.equal(sim.economy.gold, 10000);
+    assert.equal(hero.stats().damage, base);
+    sim.economy.goldChips = 3;
+    assert.equal(sim.buyPokerWeapon(1, 1), true);
+    assert.equal(sim.economy.goldChips, 0);
+    assert.equal(hero.stats().damage, base * 2);
 });
 
 test('only three purchased runes can be active, and swapping changes combat effects', () => {
@@ -97,7 +111,7 @@ test('regeneration counter is conditional and previous saves retain purchased eq
     assert.equal(scorch.onHitStatus.burning, true);
     assert.equal(traitMultiplier({ traits: ['regenerating'] }, hero.combatModifiers), 1.12);
     assert.equal(traitMultiplier({ traits: ['normal'] }, hero.combatModifiers), 1);
-    assert.equal(equipmentDamageMultiplier(hero.equipment), 1.10);
+    assert.equal(equipmentDamageMultiplier(hero.equipment), 2.06);
     assert.equal(sim.buyPokerWeapon(1, 0), true);
     assert.equal(sim.economy.gold, 10000);
     const saved = sim.snapshot();

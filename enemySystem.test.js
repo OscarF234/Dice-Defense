@@ -36,8 +36,29 @@ function spawn(sim, type, hero = sim.towers[0]) {
 function advance(sim, seconds) { for (let t = 0; t < seconds - 1e-8; t += .05) { sim.step(.05); sim.events.length = 0; } }
 const close = (a, b) => assert.ok(Math.abs(a - b) <= Math.max(1e-8, Math.abs(b) * 1e-10), `${a} != ${b}`);
 
-test('all 24 archetypes spawn, scale with waves and follow the unchanged path', () => {
-    assert.equal(Object.keys(ENEMY_ARCHETYPES).length, 24);
+test('the first live-system escape fails immediately and enters automatic Farm', () => {
+    const { sim, hero } = setup(6);
+    sim.progression.highestCleared = 5;
+    const escaped = spawn(sim, 'slime');
+    escaped.progress = sim.path.length;
+    spawn(sim, 'slime');
+    addStatus(hero, 'weakening', { remaining: 5, attackSpeedMultiplier: .5 });
+    const gold = sim.economy.gold;
+    sim.step(.05);
+    assert.equal(sim.progression.highestCleared, 5);
+    assert.equal(sim.progression.nextPush, 6);
+    assert.equal(sim.progression.mode, 'farm');
+    assert.equal(sim.phase, 'intermission');
+    assert.equal(sim.message, 'Wave failed.');
+    assert.equal(sim.economy.gold, gold);
+    assert.equal(sim.enemies.length, 0);
+    assert.equal(hero.statuses.size, 0);
+    assert.equal(sim.events.filter(event => event.type === 'defeat').length, 1);
+    assert.equal(sim.events.some(event => event.type === 'clear'), false);
+});
+
+test('all active and legacy archetypes spawn, scale with waves and follow the path', () => {
+    assert.equal(Object.keys(ENEMY_ARCHETYPES).length, 60);
     const { sim } = setup();
     for (const d of Object.values(ENEMY_ARCHETYPES)) {
         const low = sim.spawnEnemy(d.id, 0, waveScaling(1)), high = sim.spawnEnemy(d.id, 1, waveScaling(400));
@@ -152,6 +173,8 @@ test('Chrono Wraith affects both factions periodically and effects expire outsid
 
 test('Necromancer minions are capped, cannot recursively summon and award zero gold', () => {
     const { sim } = setup(400); spawn(sim, 'necromancer'); const gold = sim.economy.gold;
+    const generated = sim.spawnGenerated.bind(sim);
+    sim.spawnGenerated = (...args) => { const enemy = generated(...args); if (enemy) enemy.baseSpeed = 0; return enemy; };
     advance(sim, 45); const minions = sim.enemies.filter(e => e.generated); assert.equal(minions.length, 4);
     for (const e of minions) { assert.ok(e.abilitiesDisabled); sim.damage(e, e.maxHP * 2); }
     assert.equal(sim.economy.gold, gold); advance(sim, 9); assert.ok(sim.enemies.filter(e => e.generated).length <= 4);
@@ -217,16 +240,16 @@ test('automatic Farm intermissions compose with the current manual Push altar fl
     sim.switchMode('push'); assert.equal(sim.phase, 'ready');
 });
 
-test('mixed waves retain old archetypes, use deterministic reward slots and introduce all 24 types', () => {
+test('mixed waves use deterministic reward slots and introduce all 36 active types', () => {
     const seen = new Set();
     for (let wave = 1; wave <= 550; wave++) {
         const d = enemyWaveDefinition(wave); assert.deepEqual(d.roster, enemyWaveDefinition(wave).roster); assert.ok(d.count <= 90);
         for (const id of d.roster) { seen.add(id); assert.ok(ENEMY_ARCHETYPES[id].unlockWave <= wave); }
         if (wave >= 30) assert.ok(new Set(d.roster).size > 1);
     }
-    assert.equal(seen.size, 24); const late = enemyWaveDefinition(500); assert.ok(late.roster.includes('slime')); assert.ok(late.roster.includes('satyr'));
-    const goblins = Array.from({ length: 40 }, (_, i) => enemyWaveDefinition(i + 30)).find(d => d.roster.includes('goblin'));
-    assert.ok(goblins.intervalAt(goblins.roster.indexOf('goblin')) < goblins.interval);
+    assert.equal(seen.size, 36);
+    const goblins = Array.from({ length: 40 }, (_, i) => enemyWaveDefinition(i + 10)).find(d => d.roster.includes('cardSwarm'));
+    assert.ok(goblins.intervalAt(goblins.roster.indexOf('cardSwarm')) < goblins.interval);
     const waves = new EnemyWaveManager(); waves.start(450); const spawned = [];
     for (let i = 0; i < 1000 && waves.spawned < waves.definition.count; i++) waves.update(.05, (slot, type) => spawned.push([slot, type]));
     assert.equal(spawned.length, waves.definition.count);

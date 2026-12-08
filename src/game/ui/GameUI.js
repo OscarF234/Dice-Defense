@@ -26,7 +26,7 @@ export class GameUI {
         <main class="world-stage" aria-label="Mythbound battlefield">
             <div id="game-container" aria-label="Battlefield. Select Hyperion below, then click one of the eight sacred altars to summon. Click a guardian to upgrade."></div>
             <header class="game-hud">
-                <div class="hud-left"><div class="gold-readout" title="Gold">${icon('gold')}<strong id="gold">180</strong></div><div class="base-readout" title="Base health">${icon('shield')}<span id="hp">20 / 20</span><span class="hp-track"><i id="hp-fill"></i></span></div></div>
+                <div class="hud-left"><div class="gold-readout" title="Gold">${icon('gold')}<strong id="gold">180</strong></div></div>
                 <div class="wave-readout"><div><span>WAVE <strong id="wave">1</strong></span><span class="mode-badge" id="mode">PUSH</span><small>BEST <b id="highest">0</b><span id="cleared">0 cleared</span></small></div><div class="wave-track"><i id="wave-fill"></i></div></div>
                 <nav class="hud-actions" aria-label="Game controls"><button id="speed" title="Toggle game speed">1×</button><button id="pause" class="icon-button" aria-label="Pause game">${icon('pause')}</button><button id="fullscreen" class="icon-button" aria-label="Toggle fullscreen" title="Fullscreen · F">${icon('full')}</button></nav>
             </header>
@@ -104,8 +104,6 @@ export class GameUI {
         const stats = hero?.stats() ?? { damage: HYPERION.damage, attacksPerSecond: HYPERION.attacksPerSecond, range: HYPERION.range, burstMultiplier: HYPERION.burstMultiplier, burstEvery: HYPERION.burstEvery, splashRadius: HYPERION.splashRadius };
         this.text('gold', fmt(s.economy.gold)); this.text('wave', s.wave);
         this.text('highest', p.highestReached); this.text('cleared', `${p.highestCleared} cleared`);
-        this.text('hp', `${s.baseHP} / ${GAME.baseHP}`);
-        this.el['hp-fill'].style.width = `${s.baseHP / GAME.baseHP * 100}%`;
         this.text('mode', p.mode.toUpperCase()); this.el.mode.classList.toggle('farming', p.mode === 'farm');
         const remaining = s.phase === 'combat' ? s.waves.remaining(s.enemies.length) : 0;
         this.text('enemy-count', s.phase === 'combat' ? `${remaining} enemies remaining` : '');

@@ -76,7 +76,7 @@ export function installEquipmentUI(scene) {
         const weaponSection = panel.dataset.section === 'weapon';
         panel.querySelector('h2').textContent = weaponSection ? 'Poker Weapons' : 'Symbol Runes';
         panel.querySelector('.casino-section-description').textContent = weaponSection
-            ? 'Choose a specialty for the next wave.' : 'Mix three effects to match the enemy roster.';
+            ? 'Paid weapons start at 2× damage. Buy with gold chips; owned hands swap freely.' : 'Mix three effects to match the enemy roster.';
         panel.querySelector('header small').textContent =
             (DICE_LOOKS.find(die => die.heroId === hero.definition.id)?.name ?? hero.definition.name).toUpperCase();
         panel.querySelector('.casino-rune-count').textContent = hero.equipment.activeRunes.length + ' / ' + ACTIVE_RUNE_LIMIT + ' ACTIVE';
@@ -86,9 +86,9 @@ export function installEquipmentUI(scene) {
             const state = index === hero.equipment.weapon ? 'equipped'
                 : hero.equipment.ownedWeapons.includes(index) ? 'owned' : 'available';
             const price = equipmentPurchaseCost(hero.equipment, 'weapons', weapon);
-            const label = state === 'equipped' ? 'EQUIPPED' : state === 'owned' ? 'EQUIP' : chipPrice(formatNumber(price));
+            const label = state === 'equipped' ? 'EQUIPPED' : state === 'owned' ? 'EQUIP' : `${price} GOLD CHIPS`;
             return '<button type="button" data-weapon="' + index + '" class="' + state + '" '
-                + (state === 'equipped' || state === 'available' && scene.sim.economy.gold < price ? 'disabled' : '') + '><span><strong>'
+                + (state === 'equipped' || state === 'available' && scene.sim.economy.goldChips < price ? 'disabled' : '') + '><span><strong>'
                 + weapon.name + '</strong><em>' + weapon.description + '</em></span><small>' + label + '</small></button>';
         }).join('');
         panel.querySelector('.casino-rune-list').innerHTML = SYMBOL_RUNES.map(rune => {

@@ -56,7 +56,8 @@ export function paintEnemies(scene, time) {
         let display = scene.casinoEnemies.get(enemy.id);
         if (!display) {
             const atlas = enemy.definition.art.atlas === 'extra' ? CASINO_ART.enemiesExtra : CASINO_ART.enemies;
-            display = scene.add.image(enemy.x, enemy.y, atlas.key, String(enemy.definition.art.frame)).setDepth(12);
+            display = scene.add.image(enemy.x, enemy.y, enemy.definition.art.key ?? atlas.key,
+                enemy.definition.art.key ? undefined : String(enemy.definition.art.frame)).setDepth(12);
             scene.casinoEnemies.set(enemy.id, display);
         }
         const size = enemySize(enemy), flying = enemy.traits.includes('flying');
@@ -64,7 +65,7 @@ export function paintEnemies(scene, time) {
         const phased = hasStatus(enemy, 'dodging') || strongestStatus(enemy, 'damageReduction', 0, 'max') > 0;
         g.fillStyle(0x06182d, .24).fillEllipse(enemy.x, enemy.y + 9, size * .65, 8);
         display.setPosition(enemy.x, enemy.y - 7 + bob - (flying ? 5 : 0)).setDisplaySize(size, size)
-            .setAlpha(phased ? .55 : 1).setRotation(scene.reducedMotion ? 0 : Math.sin(time / 170 + enemy.id) * .025)
+            .setAlpha(enemy.illusion ? .4 : phased ? .55 : 1).setRotation(scene.reducedMotion ? 0 : Math.sin(time / 170 + enemy.id) * .025)
             .setTint(enemy.hitFlash > 0 ? 0xffe2b9 : enemy.phase === 3 ? 0xffbdc6 : 0xffffff);
         const width = enemy.definition.boss ? 51 : 27, barY = enemy.y - size / 2 - 12 - (flying ? 5 : 0);
         g.fillStyle(C.ink, .95).fillRoundedRect(enemy.x - width / 2 - 1.5, barY - 1.5, width + 3, enemy.shieldMax ? 10 : 6, 3);

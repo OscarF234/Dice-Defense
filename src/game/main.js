@@ -19,6 +19,7 @@ import { installGearUI } from '../casino/gearUI.js';
 import { installSaveUI } from '../casino/saveUI.js';
 import { applyCasinoBalance, applyCasinoTileBalance } from '../casino/balance.js';
 import { installBlackChips } from '../casino/blackChips.js';
+import { installCodexUI } from '../casino/codexUI.js';
 
 export default function StartGame() {
     applyCasinoBalance();
@@ -43,6 +44,7 @@ export default function StartGame() {
     installEquipmentUI(scene);
     installGearUI(scene);
     installSaveUI(scene);
+    installCodexUI(scene);
     const host = document.getElementById('game-container');
     return new Game({
         type: AUTO, parent: host,

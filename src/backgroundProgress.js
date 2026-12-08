@@ -20,6 +20,9 @@ export function createRealtimeRunner(sim, {
             if (sim.paused || sim.phase === 'ready') { pending = 0; return; }
             pending += elapsed;
             const quiet = silent || pending > .5;
+            // Purchases come from player input between frames. Keep their
+            // feedback when catch-up discards effects from simulated combat.
+            const purchaseEvents = quiet ? sim.events.filter(event => event.type === 'upgrade') : [];
             const started = budgetNow();
             let chunks = 0, advanced = 0, saveNeeded = false;
             while (pending > 1e-8 && chunks < BACKGROUND_RULES.maxChunksPerBatch) {
@@ -29,10 +32,11 @@ export function createRealtimeRunner(sim, {
                 if (quiet) {
                     // Hidden combat must not accumulate particles, labels or
                     // animation events to play all at once when the tab returns.
-                    for (const event of sim.events.splice(0)) if (['clear', 'defeat', 'wave', 'scrollReward', 'heroSummoned'].includes(event.type)) saveNeeded = true;
+                    for (const event of sim.events.splice(0)) if (['clear', 'defeat', 'wave', 'goldChipReward', 'heroSummoned'].includes(event.type)) saveNeeded = true;
                 }
                 if (budgetNow() - started >= BACKGROUND_RULES.batchBudgetMs) break;
             }
+            if (quiet) for (const event of purchaseEvents) if (!sim.events.includes(event)) sim.events.push(event);
             if (advanced > 0) afterBatch({ advanced, quiet, saveNeeded });
         }
     };

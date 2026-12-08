@@ -2,13 +2,7 @@ import { loadSave } from './game/systems/Save.js';
 import { DICE_CATALOG, ROSTER_CATALOG } from './casino/diceDefinitions.js';
 import { RARITIES } from './casino/roster100.js';
 
-// Both milestones apply when a wave is divisible by 10 and 25 (50, 100, ...).
-export const SCROLL_REWARDS = Object.freeze({
-    minorEvery: 10,
-    minorAmount: 1,
-    majorEvery: 25,
-    majorAmount: 10
-});
+export const GOLD_CHIP_RULES = Object.freeze({ rewardEvery: 10, rewardAmount: 5, ticketCost: 4 });
 
 // Fire Die remains the free starter. Legacy dice stay playable in old saves,
 // while draws use the numbered 100-die collection.
@@ -16,10 +10,9 @@ export const SUMMONABLE_HEROES = ROSTER_CATALOG;
 export const PLAYABLE_HEROES = Object.freeze([...DICE_CATALOG, ...ROSTER_CATALOG]);
 export const DEFAULT_SUMMON_COST = 1;
 
-export function scrollRewardForWave(wave) {
+export function goldChipRewardForWave(wave) {
     if (!Number.isSafeInteger(wave) || wave < 1) return 0;
-    return (wave % SCROLL_REWARDS.minorEvery === 0 ? SCROLL_REWARDS.minorAmount : 0)
-        + (wave % SCROLL_REWARDS.majorEvery === 0 ? SCROLL_REWARDS.majorAmount : 0);
+    return wave % GOLD_CHIP_RULES.rewardEvery === 0 ? GOLD_CHIP_RULES.rewardAmount : 0;
 }
 
 export function installScrollProgression(scene, catalog = SUMMONABLE_HEROES) {
@@ -31,6 +24,13 @@ export function installScrollProgression(scene, catalog = SUMMONABLE_HEROES) {
         ? [...new Set(saved.summonedHeroIds.filter(id => typeof id === 'string' && id.length <= 80))]
         : [];
     const unowned = () => catalog.filter(entry => !sim.summonedHeroIds.includes(entry.id));
+    sim.buySummonTicket = () => {
+        if (!unowned().length || !sim.economy.spendGoldChips(GOLD_CHIP_RULES.ticketCost)) return false;
+        sim.summonScrolls++;
+        sim.notify(`Ticket purchased for ${GOLD_CHIP_RULES.ticketCost} gold chips.`);
+        scene.persist?.(); scene.ui?.render();
+        return true;
+    };
     const weight = entry => RARITIES[entry.rarity]?.weight ?? 1;
     sim.drawOdds = () => {
         const remaining = unowned(), total = remaining.reduce((sum, entry) => sum + weight(entry), 0);
@@ -72,11 +72,11 @@ export function installScrollProgression(scene, catalog = SUMMONABLE_HEROES) {
         const previousRecord = sim.progression.highestCleared;
         const result = originalFinishWave();
         if (wave > previousRecord && sim.progression.highestCleared >= wave) {
-            const reward = scrollRewardForWave(wave);
+            const reward = goldChipRewardForWave(wave);
             if (reward) {
-                sim.summonScrolls += reward;
-                sim.notify(`First clear of wave ${wave}: +${reward} summon scroll${reward === 1 ? '' : 's'}!`);
-                sim.emit('scrollReward', { wave, amount: reward });
+                sim.economy.goldChips += reward;
+                sim.notify(`First clear of wave ${wave}: +${reward} gold chips!`);
+                sim.emit('goldChipReward', { wave, amount: reward });
                 scene.persist?.();
             }
         }

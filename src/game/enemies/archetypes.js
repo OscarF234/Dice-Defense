@@ -1,3 +1,4 @@
+import { CASINO_ENEMIES } from './casinoRoster.js';
 const ability = (id, parameters = {}) => ({ id, ...parameters });
 const archetype = (id, name, traits, hpMultiplier, speedMultiplier, goldMultiplier, unlockWave, frame, abilities = [], extra = {}) => ({
     id, name, traits, hpMultiplier, speedMultiplier, goldMultiplier, unlockWave, abilities,
@@ -68,6 +69,8 @@ export const ENEMY_ARCHETYPES = {
         { boss: true, baseDamage: 8, radius: 24, art: { frame: 19, height: 85 } })
 };
 
+Object.assign(ENEMY_ARCHETYPES, Object.fromEntries(CASINO_ENEMIES.map(enemy => [enemy.id, enemy])));
+
 // Old save/tests and external extensions can continue resolving normal/fast.
 export const ENEMY_ALIASES = { normal: 'slime', fast: 'satyr' };
 export const enemyArchetype = id => ENEMY_ARCHETYPES[ENEMY_ALIASES[id] ?? id];
@@ -91,3 +94,5 @@ export const ABILITY_INFO = {
     boulder: ['Boulder Throw', 'Telegraphs a temporary attack slow on a nearby god.'], petrify: ['Petrifying Gaze', 'Telegraphs short petrification; gods gain control immunity.'],
     serpentCurse: ['Serpent Curse', 'Temporarily weakens nearby gods.'], fury: ['Three-Headed Fury', 'Speed, resistance, then regeneration as HP crosses phase thresholds.']
 };
+for (const enemy of CASINO_ENEMIES) for (const ability of enemy.abilities)
+    ABILITY_INFO[ability.id] ??= [ability.id.replace(/([A-Z])/g, ' $1'), enemy.description];

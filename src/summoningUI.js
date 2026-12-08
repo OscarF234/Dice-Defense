@@ -1,6 +1,6 @@
 import { HYPERION } from './game/config.js';
 import { HERO_ART } from './game/art/heroArt.js';
-import { DEFAULT_SUMMON_COST, SUMMONABLE_HEROES } from './scrollProgression.js';
+import { DEFAULT_SUMMON_COST, GOLD_CHIP_RULES, SUMMONABLE_HEROES } from './scrollProgression.js';
 import { DICE_LOOKS, diePortrait } from './casino/config.js';
 import './summoningUI.css';
 
@@ -27,9 +27,9 @@ export function installSummoningUI(scene, catalog = SUMMONABLE_HEROES) {
     panel.setAttribute('aria-label', 'Hall of Summoning');
     panel.hidden = true;
     panel.innerHTML = `
-        <header class="summoning-heading"><div><small>THE GREEK REALM</small><h2>Hall of Summoning</h2><p>Gather scrolls from first clears to call new heroes to your roster.</p></div><button type="button" class="summoning-close" aria-label="Close summoning">×</button></header>
+        <header class="summoning-heading casino-static"><div><small>THE GREEK REALM</small><h2>Hall of Summoning</h2><p>Buy tickets with gold chips to add new dice to your roster.</p></div><button type="button" class="summoning-close" aria-label="Close summoning">×</button></header>
         <div class="summoning-body">
-            <div class="summoning-scroll-balance"><span class="summoning-scroll-emblem"><img src="${ticketArt}" alt=""></span><div><small>SUMMON TICKETS</small><strong class="summoning-balance">0</strong></div><p>+1 on every 10th new wave clear<br>+10 on every 25th new wave clear<br>Both rewards apply on wave 50 and its multiples.</p></div>
+            <div class="summoning-scroll-balance casino-static"><span class="summoning-scroll-emblem"><img src="${ticketArt}" alt=""></span><div><small>SUMMON TICKETS</small><strong class="summoning-balance">0</strong></div><p><strong class="summoning-gold-balance">0</strong> gold chips<br>+5 gold chips every 10 new waves</p></div>
             <h3>Dice</h3>
             <label class="casino-roster-search">Search collection <input type="search" aria-label="Search dice by name, ability or rarity" placeholder="Search 100 dice"></label>
             <div class="summoning-roster"></div>
@@ -40,7 +40,8 @@ export function installSummoningUI(scene, catalog = SUMMONABLE_HEROES) {
     const count = button.querySelector('.summoning-nav-count');
     const drawArea = document.createElement('div');
     drawArea.className = 'casino-ticket-draw';
-    drawArea.innerHTML = `<img src="${ticketArt}" alt="Summon ticket"><div><strong>Ticket Draw</strong><p>Use 1 earned ticket. Every draw reveals a new die.</p><small class="casino-draw-odds"></small><button type="button" class="casino-draw-button">DRAW · 1 TICKET</button><output class="casino-draw-result" aria-live="polite"></output></div>`;
+    drawArea.innerHTML = `<img src="${ticketArt}" alt="Summon ticket"><div><strong>Ticket Draw</strong><p>Buy a ticket for ${GOLD_CHIP_RULES.ticketCost} gold chips. Each ticket draws one new die.</p><small class="casino-draw-odds"></small><div class="casino-ticket-actions"><button type="button" class="casino-ticket-buy">BUY TICKET · ${GOLD_CHIP_RULES.ticketCost} GOLD CHIPS</button><button type="button" class="casino-draw-button">DRAW · 1 TICKET</button></div><output class="casino-draw-result" aria-live="polite"></output></div>`;
+    drawArea.classList.add('casino-static');
     panel.querySelector('.summoning-scroll-balance').after(drawArea);
 
     const starter = document.createElement('article');
@@ -92,7 +93,7 @@ export function installSummoningUI(scene, catalog = SUMMONABLE_HEROES) {
     if (!catalog.length) {
         const empty = document.createElement('p');
         empty.className = 'summoning-empty';
-        empty.textContent = 'More heroes will appear here when they join the game. Your scrolls stay saved until then.';
+        empty.textContent = 'More dice will appear here when they join the game. Your tickets stay saved until then.';
         roster.append(empty);
     }
 
@@ -100,7 +101,9 @@ export function installSummoningUI(scene, catalog = SUMMONABLE_HEROES) {
     let previousFocus = null;
     let revealing = false;
     const drawButton = drawArea.querySelector('.casino-draw-button');
+    const buyButton = drawArea.querySelector('.casino-ticket-buy');
     const drawResult = drawArea.querySelector('.casino-draw-result');
+    buyButton.addEventListener('click', () => { if (scene.sim.buySummonTicket()) sync(); });
     drawButton.addEventListener('click', () => {
         if (revealing) return;
         const hero = scene.sim.summonRandomHero();
@@ -116,12 +119,14 @@ export function installSummoningUI(scene, catalog = SUMMONABLE_HEROES) {
     function sync() {
         count.textContent = String(scene.sim.summonScrolls);
         balance.textContent = String(scene.sim.summonScrolls);
+        panel.querySelector('.summoning-gold-balance').textContent = String(scene.sim.economy.goldChips);
         button.setAttribute('aria-label', `Open dice draw, ${scene.sim.summonScrolls} tickets available`);
         button.setAttribute('aria-expanded', String(open));
         panel.hidden = backdrop.hidden = !open;
         const odds = scene.sim.drawOdds?.();
         const remaining = odds?.remaining ?? catalog.filter(hero => !scene.sim.summonedHeroIds.includes(hero.id)).length;
         drawButton.disabled = revealing || scene.sim.summonScrolls < 1 || remaining === 0;
+        buyButton.disabled = revealing || scene.sim.economy.goldChips < GOLD_CHIP_RULES.ticketCost || remaining === 0;
         drawButton.textContent = remaining ? 'DRAW · 1 TICKET' : 'COLLECTION COMPLETE';
         drawArea.querySelector('.casino-draw-odds').textContent = remaining
             ? `${remaining} unowned dice · ${odds ? Object.entries(odds.rarity).filter(([, p]) => p > 0).map(([r, p]) => `${r} ${(p * 100).toFixed(1)}%`).join(' · ') : 'no duplicates'} · no duplicates`

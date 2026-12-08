@@ -1,5 +1,6 @@
 import { ROSTER_100 } from './roster100.js';
 import { addStatus, strongestStatus } from '../game/combat/statuses.js';
+import { abilitiesSuppressed, auraSuppressed, consumeMisroll } from '../game/combat/diceDebuffs.js';
 
 const byId = new Map(ROSTER_100.map(die => [die.id, die]));
 const distance = (a, b) => Math.hypot(a.x - b.x, a.y - b.y);
@@ -20,7 +21,7 @@ export function installRosterAbilities(scene) {
     const emit = (point, radius, color) => sim.emit('dicePulse', { x: point.x, y: point.y, radius, color });
     const status = (hero, enemy, name, data, duration = 2) => {
         if (!enemy?.alive) return;
-        const catalyst = nearbyAllies(hero, 125).some(ally => dieOf(ally)?.name === 'Catalyst');
+        const catalyst = nearbyAllies(hero, 125).some(ally => dieOf(ally)?.name === 'Catalyst' && !auraSuppressed(ally));
         addStatus(enemy, `${sourceKey(hero)}:${name}`, { name,
             remaining: duration * (catalyst ? 1.25 : 1), sourceId: hero.id,
             diceSource: hero.id, ...data,
@@ -45,7 +46,7 @@ export function installRosterAbilities(scene) {
     };
     const hit = (hero, enemy, ratio, kind = 'roster', context = {}) => enemy?.alive
         ? sim.damage(enemy, hero.stats().damage * ratio, { sourceHeroId: hero.id,
-            damageType: hero.definition.damageType, kind, ...context }) : null;
+            damageType: hero.definition.damageType, kind, groundEffect: ['mine', 'quake', 'spikes', 'zone'].includes(kind), ...context }) : null;
     const area = (hero, point, radius, ratio, kind = 'area', omit = null) => {
         for (const enemy of aliveNear(point, radius, omit)) hit(hero, enemy, ratio, kind);
         emit(point, radius, 0xf5b56b);
@@ -90,7 +91,7 @@ export function installRosterAbilities(scene) {
             const value = stats(level), t = tier(hero);
             value.damage *= 1 + t * .08;
             value.range += t * 4;
-            if (die.name === 'Ancient Dragon') value.damage *= 1 + Math.min(.85, hero.roster.time / 35);
+            if (die.name === 'Ancient Dragon' && !abilitiesSuppressed(hero)) value.damage *= 1 + Math.min(.85, hero.roster.time / 35);
             if (die.name === 'Jade Dragon' || die.name === 'Haste') value.attacksPerSecond *= .8;
             return value;
         };
@@ -98,20 +99,22 @@ export function installRosterAbilities(scene) {
         hero.update = (dt, enemies, fire) => {
             const attacksBefore = hero.attacks;
             update(dt, enemies, (source, target, attack, burst) => {
+            if (abilitiesSuppressed(hero)) { fire(source, target, { ...attack, burstMultiplier: 1, splashRadius: 0 }, false); return; }
             const runtime = hero.roster;
             let roll = Math.floor(cap(Number(sim.rollDie()) || 1, 1, 6));
             if (die.name === 'Loaded') roll = Math.max(roll, Math.floor(cap(Number(sim.rollDie()) || 1, 1, 6)));
-            const oracle = nearbyAllies(hero, 125).some(ally => dieOf(ally)?.name === 'Oracle');
+            const oracle = nearbyAllies(hero, 125).some(ally => dieOf(ally)?.name === 'Oracle' && !auraSuppressed(ally));
             if (oracle) roll = Math.min(6, roll + 1);
+            roll = consumeMisroll(hero, roll);
             const previousRoll = runtime.lastRoll;
             runtime.lastRoll = roll; runtime.attacks++;
             runtime.high = roll >= 5 ? Math.min(8, runtime.high + 1) : 0;
             runtime.low = roll <= 2 ? Math.min(8, runtime.low + 1) : 0;
             runtime.focus = runtime.target === target.id ? Math.min(8, runtime.focus + 1) : 0;
             runtime.target = target.id;
-            for (const crown of sim.towers) if (dieOf(crown)?.name === 'Crown' && distance(crown, hero) <= 150 && roll === 6)
+            for (const crown of sim.towers) if (dieOf(crown)?.name === 'Crown' && !abilitiesSuppressed(crown) && distance(crown, hero) <= 150 && roll === 6)
                 crown.roster.energy = Math.min(12, crown.roster.energy + 1);
-            for (const battery of sim.towers) if (dieOf(battery)?.name === 'Battery' && distance(battery, hero) <= 145)
+            for (const battery of sim.towers) if (dieOf(battery)?.name === 'Battery' && !abilitiesSuppressed(battery) && distance(battery, hero) <= 145)
                 battery.roster.energy = Math.min(8, battery.roster.energy + .45);
             const before = sim.projectiles.length;
             fire(source, target, attack, burst);
@@ -144,7 +147,7 @@ export function installRosterAbilities(scene) {
             if (die.name === 'Ancient Dragon' && runtime.time >= 30 && runtime.attacks % 4 === 0) projectile.rosterDragonfire = true;
             if (die.name === 'Crown' && runtime.energy >= 4) { projectile.stats.damage *= 1 + runtime.energy * .55; runtime.energy = 0; }
             });
-            if (hero.attacks > attacksBefore) {
+            if (hero.attacks > attacksBefore && !abilitiesSuppressed(hero)) {
                 if (die.name === 'Coinflip') hero.cooldown *= hero.roster.lastRoll <= 3 ? .7 : 1.3;
                 if (die.name === 'Gatling') hero.cooldown /= 1 + hero.roster.focus * .13;
                 if (die.name === 'Lunar' || die.name === 'Moon Dragon')
@@ -172,19 +175,19 @@ export function installRosterAbilities(scene) {
         const rewardEvent = sim.events.slice(before).find(event => event.type === 'kill' && event.reward > 0);
         if (rewardEvent) {
             earnedBase += rewardEvent.reward;
-            const credited = dieOf(source)?.name;
+            const credited = abilitiesSuppressed(source) ? null : dieOf(source)?.name;
             let bonus = 0;
             if (credited === 'Mint' || marks.some(s => s.rosterMint)) bonus += rewardEvent.reward * .12;
             if (credited === 'Golden Dragon' || marks.some(s => s.rosterGolden)) bonus += rewardEvent.reward * (enemy.definition.boss ? .2 : .08);
             if (enemy.definition.boss && (credited === 'Treasure' || marks.some(s => s.rosterTreasure))) bonus += rewardEvent.reward * .15;
             for (const marked of marks) if (marked.rosterBounty && heroOf(marked.sourceId)) bonus += rewardEvent.reward * marked.rosterBounty;
-            for (const ally of sim.towers) if (dieOf(ally)?.name === 'Vault' && distance(ally, enemy) < 145) {
+            for (const ally of sim.towers) if (dieOf(ally)?.name === 'Vault' && !abilitiesSuppressed(ally) && distance(ally, enemy) < 145) {
                 ally.roster.vault += rewardEvent.reward * .04;
                 if (ally.roster.vault >= 5) { bonus += ally.roster.vault; ally.roster.vault = 0; }
             }
             const paid = grant(bonus); rewardEvent.reward += paid;
         }
-        if (!enemy.alive) for (const marked of marks) if (marked.hex && heroOf(marked.sourceId))
+        if (!enemy.alive) for (const marked of marks) if (marked.hex && heroOf(marked.sourceId) && !abilitiesSuppressed(heroOf(marked.sourceId)))
             for (const next of aliveNear(enemy, 65)) {
                 const owner = heroOf(marked.sourceId);
                 mark(owner, next, .14, 2, 'Hex');
@@ -196,7 +199,7 @@ export function installRosterAbilities(scene) {
     const impact = sim.impact.bind(sim);
     sim.impact = projectile => {
         const hero = heroOf(projectile.sourceHeroId), die = dieOf(hero), target = projectile.target;
-        if (!die || !target?.alive) return impact(projectile);
+        if (!die || !target?.alive || abilitiesSuppressed(hero)) return impact(projectile);
         const name = die.name, match = matching(die, target), t = tier(hero), roll = projectile.rosterRoll ?? 3;
         const stats = projectile.stats = { ...projectile.stats };
         if (name === 'Cannon' || name === 'Jackpot' && roll === 6) {
@@ -257,6 +260,7 @@ export function installRosterAbilities(scene) {
             if (name === 'Solar') mark(hero, target, match ? .28 : .17, 3, 'Sunlight');
             break;
         case 'Frost': case 'Glue': case 'Quicksand': case 'Time':
+            if (['Glue', 'Quicksand'].includes(name) && target.traits.includes('flying')) break;
             slow(hero, target, match ? .48 : .68, 2 + t * .3);
             if (name !== 'Frost') zone(hero, target, 48 + t * 4, name === 'Time' ? 3 : 2, 0, match ? .5 : .7);
             break;
@@ -294,7 +298,8 @@ export function installRosterAbilities(scene) {
                 if (name === 'Leviathan' || name === 'Black Hole') zone(hero, target, 68, 2.5, .1, .75);
             } break;
         case 'Earthquake': case 'Comet': case 'Mine': case 'Coral':
-            delayed(hero, target, name === 'Mine' ? .55 : .3, match ? 83 : 65, .8); break;
+            delayed(hero, target, name === 'Mine' ? .55 : .3, match ? 83 : 65, .8,
+                name === 'Mine' ? 'mine' : name === 'Earthquake' ? 'quake' : name === 'Coral' ? 'spikes' : 'blast'); break;
         case 'Lunar': case 'Moon Dragon': case 'Eclipse':
             if ((projectile.rosterShotIndex ?? hero.roster.attacks) % 2) burn(hero, target, .16, 3);
             else slow(hero, target, match ? .45 : .65, 2);
@@ -363,7 +368,7 @@ export function installRosterAbilities(scene) {
         default: break;
         }
         if (name !== 'Conductor') for (const ally of nearbyAllies(hero, 125))
-            if (dieOf(ally)?.name === 'Conductor') { chain(ally, target, matching(dieOf(ally), target) ? 2 : 1, 80, .32); break; }
+            if (dieOf(ally)?.name === 'Conductor' && !auraSuppressed(ally)) { chain(ally, target, matching(dieOf(ally), target) ? 2 : 1, 80, .32); break; }
         return result;
     };
 
@@ -382,7 +387,7 @@ export function installRosterAbilities(scene) {
                 const task = pending[i]; task.remaining -= dt;
                 if (task.remaining > 0) continue;
                 pending.splice(i, 1);
-                const owner = heroOf(task.owner); if (!owner) continue;
+                const owner = heroOf(task.owner); if (!owner || abilitiesSuppressed(owner)) continue;
                 const point = { x: task.x, y: task.y };
                 if (task.kind === 'return' || task.kind === 'repeat') {
                     const target = aliveNear(point, 36)[0]; if (target) {
@@ -396,13 +401,14 @@ export function installRosterAbilities(scene) {
                 const field = zones[i]; field.remaining -= dt;
                 const owner = heroOf(field.owner);
                 if (field.remaining <= 0 || !owner) { zones.splice(i, 1); continue; }
-                for (const enemy of aliveNear(field, field.radius)) {
+                if (abilitiesSuppressed(owner)) continue;
+                for (const enemy of aliveNear(field, field.radius).filter(e => !e.traits.includes('flying'))) {
                     if (field.movement < 1) slow(owner, enemy, field.movement, .15, 'Zone slow');
                     if (field.damage) hit(owner, enemy, field.damage * dt, 'zone');
                 }
             }
             for (const hero of sim.towers) {
-                const die = dieOf(hero); if (!die) continue;
+                const die = dieOf(hero); if (!die || auraSuppressed(hero)) continue;
                 const allies = nearbyAllies(hero, 140), power = 1 + tier(hero) * .025;
                 let aura = null;
                 switch (die.name) {
@@ -414,21 +420,22 @@ export function installRosterAbilities(scene) {
                 case 'Harmony': aura = { diceHaste: 1 + Math.min(.24, new Set(allies.map(ally => ally.definition.id)).size * .04) }; break;
                 case 'Tempo': aura = { diceHaste: 1.1 * power, dicePower: 1.05 * power }; break;
                 case 'Warden':
-                    for (const ally of allies) for (const [key, effect] of ally.statuses ?? []) if (effect.stunned || effect.attackSpeedMultiplier < 1) ally.statuses.delete(key);
+                    for (const ally of allies) { addStatus(ally, `${sourceKey(hero)}:ward`, { diceSource: hero.id, rosterAura: true, debuffProtected: true, name: 'Warden protection', remaining: .15 });
+                        for (const [key, effect] of ally.statuses ?? []) if (effect.debuff || effect.stunned || effect.attackSpeedMultiplier < 1) ally.statuses.delete(key); }
                     break;
                 case 'Battery': hero.roster.energy = Math.min(8, hero.roster.energy + allies.length * dt * .3); break;
                 default: break;
                 }
                 if (aura) for (const ally of allies) addStatus(ally, `${sourceKey(hero)}:aura`, {
-                    ...aura, name: `${die.name} aura`, sourceId: hero.id, diceSource: hero.id,
+                    ...aura, rosterAura: true, name: `${die.name} aura`, sourceId: hero.id, diceSource: hero.id,
                     remaining: .15 });
             }
         }
         const result = step(dt);
-        if (sim.phase === 'combat') for (const hero of sim.towers) if (dieOf(hero)?.name === 'Warden')
+        if (sim.phase === 'combat') for (const hero of sim.towers) if (dieOf(hero)?.name === 'Warden' && !auraSuppressed(hero))
             for (const ally of nearbyAllies(hero, 140)) for (const [key, effect] of ally.statuses ?? [])
-                if (effect.stunned || effect.attackSpeedMultiplier < 1) ally.statuses.delete(key);
-        if (sim.phase === 'combat') for (const hero of sim.towers) if (dieOf(hero)?.name === 'Collector') {
+                if (effect.debuff || effect.stunned || effect.attackSpeedMultiplier < 1) ally.statuses.delete(key);
+        if (sim.phase === 'combat') for (const hero of sim.towers) if (dieOf(hero)?.name === 'Collector' && !abilitiesSuppressed(hero)) {
             for (const enemy of sim.enemies) if (enemy.alive && !enemy.generated && !collected.has(`${hero.id}:${enemy.slot}`)
                 && distance(hero, enemy) <= 115) {
                 collected.add(`${hero.id}:${enemy.slot}`);
@@ -468,8 +475,8 @@ export function installRosterAbilities(scene) {
     const upgrade = sim.upgrade.bind(sim);
     sim.upgrade = id => {
         const hero = heroOf(id), cost = hero?.upgradeCost ?? 0;
-        const coupon = hero && nearbyAllies(hero, 130).find(ally => dieOf(ally)?.name === 'Coupon');
-        const cashback = hero && nearbyAllies(hero, 130).find(ally => dieOf(ally)?.name === 'Cashback');
+        const coupon = hero && nearbyAllies(hero, 130).find(ally => dieOf(ally)?.name === 'Coupon' && !auraSuppressed(ally));
+        const cashback = hero && nearbyAllies(hero, 130).find(ally => dieOf(ally)?.name === 'Cashback' && !auraSuppressed(ally));
         const discount = coupon ? Math.floor(cost * .12) : 0;
         if (discount) sim.economy.gold += discount;
         const success = upgrade(id);

@@ -38,14 +38,14 @@ test('casino atlases retain legacy dice and new dice have unique painted art', (
     }
 });
 
-test('all twenty-four enemy renderings preserve combat state and release sprites when removed', () => {
+test('all active and legacy enemy renderings preserve combat state and release removed sprites', () => {
     const scene = sceneMock();
     scene.sim.enemies = Object.values(ENEMY_ARCHETYPES).map((definition, i) => ({ id: i + 1, definition, x: i * 30, y: 200,
         alive: true, traits: [...definition.traits], hp: 40, maxHP: 100, shieldMax: i === 6 ? 30 : 0, shield: i === 6 ? 15 : 0,
         phase: 1, statuses: new Map(), progress: i * 15 }));
     const before = structuredClone(scene.sim.enemies); paintEnemies(scene, 1000);
-    assert.equal(scene.casinoEnemies.size, 24);
-    assert.equal(new Set([...scene.casinoEnemies.values()].map(sprite => `${sprite.key}:${sprite.frame}`)).size, 24);
+    assert.equal(scene.casinoEnemies.size, 60);
+    assert.equal(new Set([...scene.casinoEnemies.values()].map(sprite => `${sprite.key}:${sprite.frame}`)).size, 60);
     for (const enemy of scene.sim.enemies.filter(e => e.definition.art.atlas === 'extra'))
         assert.equal(scene.casinoEnemies.get(enemy.id).key, CASINO_ART.enemiesExtra.key);
     assert.deepEqual(scene.sim.enemies, before);
@@ -68,4 +68,5 @@ test('dice and projectile visuals preserve coordinates, levels, targeting and at
     assert.equal(casinoText('Golden Dragon unlocked!'), 'Golden Dragon unlocked!');
     assert.equal(casinoText('Hydra Dragon'), 'Hydra Dragon');
     assert.equal(casinoText('Hyperion · Solar Shot · 100 gold'), 'Fire Die · Fire Shot · ◉ 100');
+    assert.equal(casinoText('First clear: +5 gold chips!'), 'First clear: +5 gold chips!');
 });

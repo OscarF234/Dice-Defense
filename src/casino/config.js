@@ -1,6 +1,7 @@
 import { formatNumber } from '../game/utils/format.js';
 import { ROSTER_100 } from './roster100.js';
 import { rosterArtUrl } from './rosterArt.js';
+import { CASINO_ENEMIES } from '../game/enemies/casinoRoster.js';
 
 export const CASINO_ART = Object.freeze({
     dice: { key: 'casino-dice', url: new URL('./assets/dice-atlas-flat.png', import.meta.url).href, columns: 4, rows: 2 },
@@ -15,7 +16,7 @@ export const CASINO_STYLE = {
 };
 export const CHIP_SYMBOL = '◉';
 export const chipPrice = amount => `${CHIP_SYMBOL} ${amount}`;
-export const chipIcon = (black = false) => `<span class="casino-chip-icon${black ? ' black' : ''}" aria-hidden="true"></span>`;
+export const chipIcon = (black = false, gold = false) => `<span class="casino-chip-icon${black ? ' black' : gold ? ' gold' : ''}" aria-hidden="true"></span>`;
 export const DICE_LOOKS = [
     { id: 'fire', name: 'Fire Die', type: 'BURN / AREA', color: '#ff9755', rarity: 'STARTER', frame: 0, heroId: 'hyperion' },
     { id: 'ice', name: 'Ice Die', type: 'FREEZE', color: '#5ae5ff', rarity: 'SUMMONABLE', frame: 1, heroId: 'ice' },
@@ -38,7 +39,8 @@ export const ENEMY_NAMES = {
     harpy: 'Flutter', shieldGuardian: 'Bubble Guard', darkPriest: 'Card Dealer', phantom: 'Ghost Chip', cursedSpirit: 'Hex Chip',
     minotaur: 'Bull Rush', mimic: 'Prize Mimic', coinScarab: 'Coin Scarab', mirrorWisp: 'Mirror Wisp',
     bannerSquire: 'Banner Squire', rookSentinel: 'Rook Sentinel', aegisBearer: 'Guard Captain', shapeshifter: 'Prism Blob',
-    chronoWraith: 'Tick Tock', necromancer: 'Trick Dealer', hydra: 'Triple Slime', cyclops: 'Big Eye', medusa: 'Hex Queen', cerberus: 'Triple Trouble'
+    chronoWraith: 'Tick Tock', necromancer: 'Trick Dealer', hydra: 'Triple Slime', cyclops: 'Big Eye', medusa: 'Hex Queen', cerberus: 'Triple Trouble',
+    ...Object.fromEntries(CASINO_ENEMIES.map(enemy => [enemy.id, enemy.name]))
 };
 // Display names only. All existing IDs, effects, costs and save records stay intact.
 export const CASINO_WORDS = [
@@ -62,6 +64,8 @@ export function casinoText(text) {
     let result = String(text);
     for (const [from, to] of CASINO_WORDS) {
         if (from === 'Hydra') result = result.replace(/\bHydra\b(?! Dragon)/g, to);
+        else if (from.toLowerCase() === 'gold') result = result.replace(
+            new RegExp(`\\b${from}\\b(?!\\s+[Cc][Hh][Ii][Pp][Ss]\\b)`, 'g'), to);
         else if (/^[A-Za-z]+$/.test(from)) result = result.replace(new RegExp(`\\b${from}\\b`, 'g'), to);
         else result = result.replaceAll(from, to);
     }

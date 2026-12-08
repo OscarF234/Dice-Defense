@@ -1,0 +1,290 @@
+[
+  {
+    "id": "chipling",
+    "source": "01-basic.png",
+    "cell": 0,
+    "width": 384,
+    "height": 384,
+    "transparent": true
+  },
+  {
+    "id": "rushToken",
+    "source": "01-basic.png",
+    "cell": 1,
+    "width": 384,
+    "height": 384,
+    "transparent": true
+  },
+  {
+    "id": "cardSwarm",
+    "source": "01-basic.png",
+    "cell": 2,
+    "width": 384,
+    "height": 384,
+    "transparent": true
+  },
+  {
+    "id": "ironChip",
+    "source": "01-basic.png",
+    "cell": 3,
+    "width": 384,
+    "height": 384,
+    "transparent": true
+  },
+  {
+    "id": "barrierDie",
+    "source": "01-basic.png",
+    "cell": 4,
+    "width": 384,
+    "height": 384,
+    "transparent": true
+  },
+  {
+    "id": "regrowthSlime",
+    "source": "01-basic.png",
+    "cell": 5,
+    "width": 384,
+    "height": 384,
+    "transparent": true
+  },
+  {
+    "id": "wingedJoker",
+    "source": "01-basic.png",
+    "cell": 6,
+    "width": 384,
+    "height": 384,
+    "transparent": true
+  },
+  {
+    "id": "splitterDie",
+    "source": "01-basic.png",
+    "cell": 7,
+    "width": 384,
+    "height": 384,
+    "transparent": true
+  },
+  {
+    "id": "stunImp",
+    "source": "01-basic.png",
+    "cell": 8,
+    "width": 384,
+    "height": 384,
+    "transparent": true
+  },
+  {
+    "id": "timeThief",
+    "source": "01-basic.png",
+    "cell": 9,
+    "width": 384,
+    "height": 384,
+    "transparent": true
+  },
+  {
+    "id": "hexWitch",
+    "source": "01-basic.png",
+    "cell": 10,
+    "width": 384,
+    "height": 384,
+    "transparent": true
+  },
+  {
+    "id": "grandJester",
+    "source": "01-basic.png",
+    "cell": 11,
+    "width": 384,
+    "height": 384,
+    "transparent": true
+  },
+  {
+    "id": "glitchGremlin",
+    "source": "02-disruptors.png",
+    "cell": 0,
+    "width": 384,
+    "height": 384,
+    "transparent": true
+  },
+  {
+    "id": "silencePhantom",
+    "source": "02-disruptors.png",
+    "cell": 1,
+    "width": 384,
+    "height": 384,
+    "transparent": true
+  },
+  {
+    "id": "fogSprite",
+    "source": "02-disruptors.png",
+    "cell": 2,
+    "width": 384,
+    "height": 384,
+    "transparent": true
+  },
+  {
+    "id": "shuffleKnight",
+    "source": "02-disruptors.png",
+    "cell": 3,
+    "width": 384,
+    "height": 384,
+    "transparent": true
+  },
+  {
+    "id": "jammerGolem",
+    "source": "02-disruptors.png",
+    "cell": 4,
+    "width": 384,
+    "height": 384,
+    "transparent": true
+  },
+  {
+    "id": "nullifier",
+    "source": "02-disruptors.png",
+    "cell": 5,
+    "width": 384,
+    "height": 384,
+    "transparent": true
+  },
+  {
+    "id": "mirrorPhantom",
+    "source": "02-disruptors.png",
+    "cell": 6,
+    "width": 384,
+    "height": 384,
+    "transparent": true
+  },
+  {
+    "id": "corruptionWisp",
+    "source": "02-disruptors.png",
+    "cell": 7,
+    "width": 384,
+    "height": 384,
+    "transparent": true
+  },
+  {
+    "id": "darkMedic",
+    "source": "02-disruptors.png",
+    "cell": 8,
+    "width": 384,
+    "height": 384,
+    "transparent": true
+  },
+  {
+    "id": "shieldCroupier",
+    "source": "02-disruptors.png",
+    "cell": 9,
+    "width": 384,
+    "height": 384,
+    "transparent": true
+  },
+  {
+    "id": "ringmaster",
+    "source": "02-disruptors.png",
+    "cell": 10,
+    "width": 384,
+    "height": 384,
+    "transparent": true
+  },
+  {
+    "id": "royalGuardian",
+    "source": "02-disruptors.png",
+    "cell": 11,
+    "width": 384,
+    "height": 384,
+    "transparent": true
+  },
+  {
+    "id": "reanimator",
+    "source": "03-advanced-bosses.png",
+    "cell": 0,
+    "width": 384,
+    "height": 384,
+    "transparent": true
+  },
+  {
+    "id": "cardMagician",
+    "source": "03-advanced-bosses.png",
+    "cell": 1,
+    "width": 384,
+    "height": 384,
+    "transparent": true
+  },
+  {
+    "id": "ghostCard",
+    "source": "03-advanced-bosses.png",
+    "cell": 2,
+    "width": 384,
+    "height": 384,
+    "transparent": true
+  },
+  {
+    "id": "aceAssassin",
+    "source": "03-advanced-bosses.png",
+    "cell": 3,
+    "width": 384,
+    "height": 384,
+    "transparent": true
+  },
+  {
+    "id": "chaosOrb",
+    "source": "03-advanced-bosses.png",
+    "cell": 4,
+    "width": 384,
+    "height": 384,
+    "transparent": true
+  },
+  {
+    "id": "fortuneBeast",
+    "source": "03-advanced-bosses.png",
+    "cell": 5,
+    "width": 384,
+    "height": 384,
+    "transparent": true
+  },
+  {
+    "id": "madJester",
+    "source": "03-advanced-bosses.png",
+    "cell": 6,
+    "width": 384,
+    "height": 384,
+    "transparent": true
+  },
+  {
+    "id": "pitBoss",
+    "source": "03-advanced-bosses.png",
+    "cell": 7,
+    "width": 384,
+    "height": 384,
+    "transparent": true
+  },
+  {
+    "id": "queenSpades",
+    "source": "03-advanced-bosses.png",
+    "cell": 8,
+    "width": 384,
+    "height": 384,
+    "transparent": true
+  },
+  {
+    "id": "rouletteTitan",
+    "source": "03-advanced-bosses.png",
+    "cell": 9,
+    "width": 384,
+    "height": 384,
+    "transparent": true
+  },
+  {
+    "id": "fortuneDragon",
+    "source": "03-advanced-bosses.png",
+    "cell": 10,
+    "width": 384,
+    "height": 384,
+    "transparent": true
+  },
+  {
+    "id": "houseKing",
+    "source": "03-advanced-bosses.png",
+    "cell": 11,
+    "width": 384,
+    "height": 384,
+    "transparent": true
+  }
+]

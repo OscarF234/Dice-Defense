@@ -19,6 +19,21 @@ export const DICE_EFFECTS = {
 };
 // Each die has one clear matchup. The shared trait resolver matches any listed
 // trait once, so multi-trait enemies never double-dip the same specialty.
+export const DICE_COMBAT_DESCRIPTIONS = Object.freeze({
+    hyperion: 'Fires burning shots; every fifth attack bursts and damages nearby enemies.',
+    ice: 'Icy shots slow enemies and can freeze groups with Blizzard.',
+    storm: 'Lightning jumps between nearby enemies and damages shields.',
+    venom: 'Repeated hits stack poison that keeps damaging enemies.',
+    luck: 'Critical shots and credited kills can earn extra regular chips.',
+    support: 'Boosts nearby dice with attack speed, damage, and range auras.',
+    blast: 'Explosive shots hit groups and break through armor.',
+    prism: 'Copies elemental effects from nearby dice onto its attacks.',
+    magnet: 'Pulls enemies backward and can slow nearby groups.',
+    shatter: 'Breaks shields and marks enemies for extra allied damage.',
+    echo: 'Repeats attacks on nearby enemies for additional hits.',
+    roulette: 'Cycles through critical, slow, area, and chain attacks.',
+    ...Object.fromEntries(ROSTER_100.map(die => [die.id, die.ability]))
+});
 export const DICE_SPECIALTIES = Object.freeze({
     hyperion: { traits: ['regenerating', 'undead'], damageBonus: .22, burnBonus: .30, label: 'Scorches regenerating and undead foes' },
     ice: { traits: ['fast', 'flying'], damageBonus: .20, label: 'Catches fast and flying foes' },
@@ -49,9 +64,9 @@ export const DICE_SKILLS = {
     echo: [node('Clear Echo', 'Echo shots deal 85% damage.', 75), node('Long Echo', 'Increase echo range to 130.', 150), node('Double Echo', 'Burst shots jump to two other enemies.', 300)],
     roulette: [node('Loaded Wheel', 'Critical face deals 2.7× damage.', 75), node('Wide Bet', 'Area face reaches farther and slows last longer.', 150), node('Full Spin', 'Every fourth face chains to two enemies.', 300)],
     ...Object.fromEntries(ROSTER_100.map(die => [die.id, [
-        node(`Focused ${die.name}`, `Strengthens ${die.name}'s main ability.`, 150),
-        node(`Empowered ${die.name}`, 'Increases the ability effect and range.', 330),
-        node(`Mastered ${die.name}`, 'Maximizes its specialty and combat effect.', 726)
+        node(`Focused ${die.name}`, `${die.ability} Skill tier 1: +8% damage and +4 range.`, 150),
+        node(`Empowered ${die.name}`, `${die.ability} Skill tier 2: +16% damage and +8 range.`, 330),
+        node(`Mastered ${die.name}`, `${die.ability} Skill tier 3: +24% damage and +12 range.`, 726)
     ]]))
 };
 const stats = {

@@ -5,7 +5,7 @@ import { Simulation } from '../game/systems/Simulation.js';
 import { Hero } from '../game/entities/Hero.js';
 import { installEnemySystem } from '../enemySystem.js';
 import { installScrollProgression, SUMMONABLE_HEROES, PLAYABLE_HEROES } from '../scrollProgression.js';
-import { ROSTER_CATALOG } from './diceDefinitions.js';
+import { DICE_COMBAT_DESCRIPTIONS, DICE_SKILLS, ROSTER_CATALOG } from './diceDefinitions.js';
 import { ROSTER_100, RARITIES } from './roster100.js';
 import { installDiceAbilities } from './diceAbilities.js';
 import { installRosterAbilities } from './rosterAbilities.js';
@@ -50,6 +50,9 @@ test('the replacement collection has 100 unique, playable dice with rarity price
     assert.ok(mythic.definition.upgrade.cost > common.definition.upgrade.cost);
     assert.ok(diceSkillCost({ definition: mythic.definition }, 0) > diceSkillCost({ definition: common.definition }, 0));
     assert.ok(diceSkillLevel({ definition: mythic.definition }, 0) > diceSkillLevel({ definition: common.definition }, 0));
+    assert.ok(ROSTER_100.every(die => DICE_COMBAT_DESCRIPTIONS[die.id] === die.ability
+        && DICE_SKILLS[die.id].every((skill, i) => skill.description.includes(die.ability)
+            && skill.description.includes(`${(i + 1) * 8}% damage`))));
 });
 
 test('rarity odds are visible, draws have no duplicates, and the new roster saves', () => {

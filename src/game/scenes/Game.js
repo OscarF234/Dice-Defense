@@ -246,7 +246,7 @@ export class Game extends Scene {
             }
             if (e.type === 'wave') this.ui.announce(`WAVE ${String(e.wave).padStart(2, '0')}`);
             if (e.type === 'clear') this.ui.announce(`WAVE ${this.sim.wave} CLEARED`);
-            if (e.type === 'defeat') this.ui.announce('FARM MODE');
+            if (e.type === 'defeat') this.ui.announce('WAVE FAILED');
             if (['clear', 'defeat', 'wave'].includes(e.type)) this.persist();
         }
     }

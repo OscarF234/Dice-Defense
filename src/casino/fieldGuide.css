@@ -1,0 +1,13 @@
+.guide-badges { display:flex; flex-wrap:wrap; gap:6px; align-items:center; }
+.guide-badge { --badge-color:#c5bed7; display:inline-flex; vertical-align:middle; align-items:center; gap:5px; min-height:26px; padding:4px 8px; border:1px solid color-mix(in srgb,var(--badge-color) 55%,#282130); border-radius:7px; color:var(--badge-color); background:color-mix(in srgb,var(--badge-color) 10%,#201c29); font:700 10px/1.15 Arial,sans-serif; text-transform:none; letter-spacing:.1px; }
+.guide-badge svg { width:19px; height:19px; flex:none; }
+.guide-ability { border-style:dashed; background:#26222e; border-radius:15px; }
+.guide-universal { color:#c8c3d5; font-size:11px; border:1px dashed #7d738c; padding:7px 10px; border-radius:7px; }
+.guide-fact-label { display:block; font-size:8px; letter-spacing:1px; font-weight:900; color:#c6b5c8; margin:9px 0 6px; }
+.enemy-inspector .guide-badges { margin:8px 0; }.enemy-inspector .guide-badge { font-size:9px; padding:3px 5px; }
+.enemy-inspector-lore { color:#d3bdd6; font-size:11px; line-height:1.5; font-style:italic; border-left:2px solid #ba7592; padding-left:10px; }
+.enemy-inspector-abilities>li { margin:9px 0; list-style:none; }.enemy-inspector-abilities>li p { margin:5px 0; line-height:1.5; }
+.enemy-inspector-abilities { padding-left:0; }.enemy-preview-entry .guide-badge { font-size:8px; padding:2px 4px; min-height:19px; }.enemy-preview-entry .guide-badge svg { width:14px; height:14px; }
+.casino-die-guide { max-width:100%; }.casino-die-guide .guide-badge { font-size:8px; padding:2px 5px; min-height:20px; }.casino-die-guide .guide-badge svg { width:14px; height:14px; }.casino-die-guide .guide-fact-label { font-size:7px; margin:5px 0 3px; }
+.casino-ability-guide { padding:14px 22px; border-block:1px solid #614153; background:#211c27; }.casino-ability-guide p { font-size:11px; color:#cbbacb; line-height:1.5; }
+.casino-dice-lore { font-style:italic; border-left:2px solid #af718b; padding-left:10px; }

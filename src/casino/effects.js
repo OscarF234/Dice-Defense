@@ -4,13 +4,15 @@ import { CASINO_STYLE, DICE_LOOKS } from './config.js';
 export const CASINO_EFFECTS = Object.freeze({
     maxParticles: CASINO_STYLE.maxParticles,
     trailSpacing: 9, maxTrailSpawnsPerFrame: 24,
-    deathShakeIntervalMs: 280, deathShakeDurationMs: 190, deathShakeIntensity: .014,
-    deathPieces: 18, upgradePieces: 16, unlockPieces: 20
+    deathShakeIntervalMs: 280, deathShakeDurationMs: 170, deathShakeIntensity: .009,
+    bossShakeDurationMs: 210, bossShakeIntensity: .014,
+    upgradeShakeIntervalMs: 180, upgradeShakeDurationMs: 160, upgradeShakeIntensity: .006,
+    deathPieces: 18, upgradePieces: 22, unlockPieces: 20
 });
 
 const palette = {
     death: [0xe24851, 0xffffff, 0xaaa6a8, 0x74252c],
-    upgrade: [0xfffafa, 0xe24851, 0xffffff, 0xbdbabd],
+    upgrade: [0xff5d69, 0xe24851, 0xb52735, 0xffa4ac],
     unlock: [0xe24851, 0xffffff, 0xaaa6a8, 0x74252c],
     hit: [0xffffff, 0xe9e6e7, 0xd5424b]
 };
@@ -19,7 +21,7 @@ export function createCasinoEffects(scene) {
     const trailLayer = scene.add.graphics().setDepth(10.5);
     const burstLayer = scene.add.graphics().setDepth(21);
     const particles = [], rings = [], lastProjectiles = new Map();
-    let elapsedMs = 0, nextShakeMs = 0;
+    let elapsedMs = 0, nextShakeMs = 0, nextUpgradeShakeMs = 0;
 
     function addParticle(p, important = false) {
         if (scene.reducedMotion) return;
@@ -36,8 +38,10 @@ export function createCasinoEffects(scene) {
         for (let i = 0; i < count; i++) {
             const angle = rotation + i * Math.PI * 2 / count;
             const velocity = speed * (.72 + i % 4 * .13);
-            addParticle({ kind, x, y, vx: Math.cos(angle) * velocity, vy: Math.sin(angle) * velocity - 16,
-                age: 0, life: kind === 'death' ? .55 + i % 3 * .09 : .4 + i % 3 * .08,
+            const edge = kind === 'upgrade' ? CASINO_STYLE.dieSize * .58 : 0;
+            addParticle({ kind, x: x + Math.cos(angle) * edge, y: y + Math.sin(angle) * edge,
+                vx: Math.cos(angle) * velocity, vy: Math.sin(angle) * velocity - 16,
+                age: 0, life: kind === 'death' || kind === 'upgrade' ? .55 + i % 3 * .09 : .4 + i % 3 * .08,
                 size: kind === 'hit' ? 3.5 : kind === 'trail' ? 3 : 5.5 + i % 3 * 1.5,
                 color: colors[i % colors.length], diamond: i % 3 === 0, gravity: kind === 'death' ? 90 : 40 }, kind !== 'hit');
         }
@@ -51,15 +55,20 @@ export function createCasinoEffects(scene) {
             burst(event.x, event.y, 'death', CASINO_EFFECTS.deathPieces, 130);
             ring(event.x, event.y, 0xffffff, 5, 22, .23);
             ring(event.x, event.y, 0xe24851, 8, 58, .55);
-            if (!scene.reducedMotion && elapsedMs >= nextShakeMs) {
-                scene.cameras.main.shake(CASINO_EFFECTS.deathShakeDurationMs, CASINO_EFFECTS.deathShakeIntensity, true);
+            if (!scene.reducedMotion && (event.boss || elapsedMs >= nextShakeMs)) {
+                scene.cameras.main.shake(event.boss ? CASINO_EFFECTS.bossShakeDurationMs : CASINO_EFFECTS.deathShakeDurationMs,
+                    event.boss ? CASINO_EFFECTS.bossShakeIntensity : CASINO_EFFECTS.deathShakeIntensity, true);
                 nextShakeMs = elapsedMs + CASINO_EFFECTS.deathShakeIntervalMs;
             }
         } else if (event.type === 'hit') {
             burst(event.x, event.y, 'hit', 5, 48);
         } else if (event.type === 'upgrade') {
-            burst(event.x, event.y - 7, 'upgrade', CASINO_EFFECTS.upgradePieces, 82);
-            ring(event.x, event.y, CASINO_STYLE.gold, 10, 52, .4);
+            burst(event.x, event.y - 7, 'upgrade', CASINO_EFFECTS.upgradePieces, 140);
+            ring(event.x, event.y - 7, 0xff5d69, 32, 78, .5);
+            if (!scene.reducedMotion && elapsedMs >= nextUpgradeShakeMs) {
+                scene.cameras.main.shake(CASINO_EFFECTS.upgradeShakeDurationMs, CASINO_EFFECTS.upgradeShakeIntensity, true);
+                nextUpgradeShakeMs = elapsedMs + CASINO_EFFECTS.upgradeShakeIntervalMs;
+            }
         } else if (event.type === 'tileUnlocked') {
             // The glow starts at the four corners of the purchased tile.
             for (const [dx, dy] of [[-24, -24], [24, -24], [24, 24], [-24, 24]])

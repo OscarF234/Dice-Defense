@@ -7,6 +7,9 @@ import { createCasinoEffects } from './effects.js';
 import { formatNumber } from '../game/utils/format.js';
 import './casino.css';
 import { DICE_LOOKS } from './config.js';
+import { CASINO_ENEMIES } from '../game/enemies/casinoRoster.js';
+import { enemyArtUrl } from './enemyArt.js';
+import { createStatusVisuals } from './statusVisuals.js';
 
 export function installCasinoPresentation(scene) {
     installCasinoUI(scene);
@@ -14,6 +17,7 @@ export function installCasinoPresentation(scene) {
     scene.preload = function preloadCasino() {
         for (const art of Object.values(CASINO_ART)) this.load.image(art.key, art.url);
         for (const look of DICE_LOOKS) if (look.texture) this.load.image(look.texture, look.artUrl);
+        for (const enemy of CASINO_ENEMIES) this.load.image(enemy.art.key, enemyArtUrl(enemy));
         this.load.image(HERO_ART.hyperion.texture, CASINO_ART.dice.url); // Invisible legacy preview compatibility.
     };
     scene.drawMap = function createCasinoBoard() { registerCasinoFrames(this); drawCasinoMap(this); };
@@ -30,6 +34,7 @@ export function installCasinoPresentation(scene) {
     scene.create = function createCasinoPresentation() {
         create(); this.casinoDice = new Map(); this.casinoEnemies = new Map();
         this.casinoEffects = createCasinoEffects(this);
+        this.casinoStatuses = createStatusVisuals(this);
         if (!this.casinoUpgradeHooksInstalled) {
             this.casinoUpgradeHooksInstalled = true;
             const learned = this.solarSkills.buy.bind(this.solarSkills);
@@ -51,7 +56,7 @@ export function installCasinoPresentation(scene) {
             }
         }
         this.events.once('shutdown', () => {
-            this.casinoDice.clear(); this.casinoEnemies.clear(); this.casinoEffects.destroy();
+            this.casinoDice.clear(); this.casinoEnemies.clear(); this.casinoEffects.destroy(); this.casinoStatuses.destroy();
         });
     };
     scene.enemyVisualHeight = enemySize;
@@ -91,6 +96,20 @@ export function installCasinoPresentation(scene) {
             this.casinoEffects?.onEvent(event);
             if (event.type === 'blackChipReward') this.float(event.x, event.y - 42, `◆ +${formatNumber(event.amount)}`, '#e4d8fb');
             if (event.type === 'dicePulse') this.ring(event.x, event.y, event.radius, event.color, 300);
+            if (['statusApplied', 'enemyAbility', 'enemyTelegraph'].includes(event.type)) {
+                const color = event.color ?? (event.type === 'enemyTelegraph' ? 0xffc96a : 0xc8a0f7);
+                this.ring(event.x, event.y, Math.min(85, event.radius ?? 38), color, 500);
+                if (!this.reducedMotion) {
+                    const text = this.add.text(event.x, event.y - 46, event.name, { fontFamily: 'Arial', fontSize: 11, fontStyle: 'bold', color: `#${color.toString(16).padStart(6, '0')}`, stroke: '#18101f', strokeThickness: 3 }).setOrigin(.5).setDepth(29);
+                    this.tweens.add({ targets: text, y: event.y - 65, alpha: 0, duration: 950, onComplete: () => text.destroy() });
+                }
+            }
+            if (['diceShuffle', 'enemyBlink'].includes(event.type) && !this.reducedMotion) {
+                const line = this.add.graphics().setDepth(27);
+                line.lineStyle(5, 0xd8a1ff, .8).lineBetween(event.x, event.y, event.toX, event.toY);
+                this.tweens.add({ targets: line, alpha: 0, duration: 650, onComplete: () => line.destroy() });
+                this.ring(event.toX, event.toY, 38, 0xd8a1ff, 600);
+            }
             if (event.type === 'diceChain' && event.points?.length > 1) {
                 const arc = this.add.graphics().setDepth(22);
                 arc.lineStyle(8, event.color, .16).strokePoints(event.points);
@@ -115,6 +134,9 @@ export function installCasinoPresentation(scene) {
     };
     const update = scene.update.bind(scene);
     scene.update = function updateCasino(time, delta) {
-        update(time, delta); paintCasinoSkills(this); this.casinoEffects?.update(delta / 1000);
+        // Input can buy levels while combat is paused or catching up. Render
+        // those purchases before advancing combat and pruning its visual events.
+        if (this.sim.events.some(event => event.type === 'upgrade')) this.handleEvents();
+        update(time, delta); paintCasinoSkills(this); this.casinoEffects?.update(delta / 1000); this.casinoStatuses?.update(time);
     };
 }

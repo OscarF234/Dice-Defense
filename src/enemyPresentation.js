@@ -1,6 +1,6 @@
 import { ENEMY_ART, addEnemyFrames, drawEnemies } from './game/enemies/rendering.js';
-import { ENEMY_ARCHETYPES, ABILITY_INFO } from './game/enemies/archetypes.js';
-import { ENEMY_TRAITS } from './game/enemies/traits.js';
+import { ENEMY_ARCHETYPES } from './game/enemies/archetypes.js';
+import { traitBadges, abilityBadges, enemyGuide, escapeGuideText } from './casino/fieldGuide.js';
 import { enemyWaveDefinition } from './game/enemies/compositions.js';
 import { isBurning } from './game/combat/statuses.js';
 import { formatNumber as fmt } from './game/utils/format.js';
@@ -31,18 +31,18 @@ function installEnemyArt(scene) {
     };
 }
 
-const traitLabels = traits => traits.map(id => `<span class="enemy-trait">${ENEMY_TRAITS[id]?.name ?? id}</span>`).join('');
-const descriptions = definition => definition.abilities.map(a => `<li><b>${ABILITY_INFO[a.id]?.[0] ?? a.id}</b> — ${ABILITY_INFO[a.id]?.[1] ?? ''}</li>`).join('');
+const traitLabels = traits => `<div class="guide-badges">${traitBadges(traits)}</div>`;
+const descriptions = definition => enemyGuide(definition).abilities.map(a => `<li>${abilityBadges([a])}<p>${escapeGuideText(a.description)}</p></li>`).join('');
 
 function installEnemyInspector(scene) {
     const ui = scene.ui, sim = scene.sim;
     const world = ui.root.querySelector('.world-stage');
     const preview = document.createElement('details');
-    preview.className = 'enemy-wave-preview';
+    preview.className = 'enemy-wave-preview casino-static';
     preview.innerHTML = '<summary><span>SCOUT THE WAVE</span><b class="enemy-preview-number"></b></summary><div class="enemy-preview-content"></div>';
     const panel = document.createElement('aside');
-    panel.className = 'enemy-inspector'; panel.hidden = true; panel.setAttribute('aria-label', 'Inspected enemy');
-    panel.innerHTML = '<button class="enemy-inspector-close" aria-label="Close enemy details">×</button><small>ENEMY INTELLIGENCE</small><h3></h3><div class="enemy-inspector-stats"></div><div class="enemy-inspector-traits"></div><ul class="enemy-inspector-abilities"></ul><p class="enemy-inspector-status"></p><p class="enemy-inspector-resistance"></p>';
+    panel.className = 'enemy-inspector casino-static'; panel.hidden = true; panel.setAttribute('aria-label', 'Inspected enemy');
+    panel.innerHTML = '<button class="enemy-inspector-close" aria-label="Close enemy details">×</button><small>ENEMY INTELLIGENCE</small><h3></h3><div class="enemy-inspector-stats"></div><b class="guide-fact-label">ENEMY TRAITS</b><div class="enemy-inspector-traits"></div><b class="guide-fact-label">ABILITIES</b><ul class="enemy-inspector-abilities"></ul><p class="enemy-inspector-lore"></p><p class="enemy-inspector-status"></p><p class="enemy-inspector-resistance"></p>';
     world.append(preview, panel);
     const close = () => { ui.selectedEnemyId = null; panel.hidden = true; };
     panel.querySelector('button').onclick = close;
@@ -75,7 +75,7 @@ function installEnemyInspector(scene) {
             preview.querySelector('.enemy-preview-number').textContent = `WAVE ${wave}`;
             preview.querySelector('.enemy-preview-content').innerHTML = `<small>${definition.composition}</small>` + definition.preview.map(({ id, count }) => {
                 const d = ENEMY_ARCHETYPES[id];
-                return `<div class="enemy-preview-entry"><b>${d.name}<em>×${count}</em></b><div>${traitLabels(d.traits)}</div><p>${d.abilities.map(a => ABILITY_INFO[a.id]?.[0]).join(' · ') || 'Standard movement'}</p></div>`;
+                return `<div class="enemy-preview-entry"><b>${d.name}<em>×${count}</em></b>${traitLabels(d.traits)}<div class="guide-badges">${abilityBadges(enemyGuide(d).abilities)}</div></div>`;
             }).join('');
         }
         const enemy = sim.enemies.find(e => e.alive && e.id === ui.selectedEnemyId);
@@ -85,7 +85,8 @@ function installEnemyInspector(scene) {
             inspectedDefinition = enemy.definition;
             panel.querySelector('h3').textContent = enemy.label ?? enemy.definition.name;
             panel.querySelector('.enemy-inspector-traits').innerHTML = traitLabels(enemy.traits);
-            panel.querySelector('.enemy-inspector-abilities').innerHTML = enemy.abilitiesDisabled ? '<li>Minion · no secondary abilities or gold reward.</li>' : descriptions(enemy.definition);
+            panel.querySelector('.enemy-inspector-abilities').innerHTML = enemy.abilitiesDisabled ? '<li>Minion · no secondary abilities or chip reward.</li>' : descriptions(enemy.definition);
+            panel.querySelector('.enemy-inspector-lore').textContent = enemyGuide(enemy.definition).lore;
         }
         panel.querySelector('.enemy-inspector-stats').innerHTML = `<span>HP <b>${fmt(enemy.hp)} / ${fmt(enemy.maxHP)}</b></span>${enemy.shieldMax ? `<span>Shield <b>${fmt(enemy.shield)} / ${fmt(enemy.shieldMax)}</b></span>` : ''}<span>Speed <b>${enemy.speed.toFixed(1)}</b></span>`;
         const statuses = [...new Set([...(enemy.statuses?.values() ?? [])].filter(s => s.remaining > 0).map(s => s.name))];

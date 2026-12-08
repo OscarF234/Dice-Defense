@@ -36,9 +36,10 @@ as **Fire Die**, gold as **chips**, and scrolls as **summon tickets**.
 
 The artwork uses rounded tile silhouettes, bold navy contours and large face symbols.
 Native canvas/CSS materials keep the board and UI sharp and lightweight.
-Fire Die remains the starter. Earned tickets draw one of the eleven unowned dice
-with equal visible odds. Every draw unlocks a new die, and the draw closes when
-all eleven are collected. Tickets are earned only through first wave clears.
+Fire Die remains the starter. First clears of waves 10, 20, 30 and so on award
+five gold chips. A ticket costs four gold chips and draws one of the 100 unowned
+dice with visible rarity odds and no duplicates. Legacy ticket balances remain
+available in old saves; replayed waves grant no extra gold chips.
 Each die has its own attack effect and three ability upgrades gated by die level
 and boss black chips. Regular chips remain for level upgrades. Fire Die
 keeps its existing projectile, burst, normal upgrades and three specializations.
@@ -56,7 +57,7 @@ each matchup.
 
 Select a deployed die and open Weapon or Runes separately from the bottom bar. Each die equips
 one poker weapon and up to three of its six purchased symbol runes. All paid
-weapons start at the same price and share a small base damage bonus; their main effects
+weapons start at three gold chips and at least double base damage; their effects
 specialize against speed, shields, armor, flying foes, support units, bosses,
 regeneration, magic, or enemies near the sanctuary. Runes share one starting price
 and a small base bonus, with different conditional effects. Owned equipment can
@@ -76,10 +77,26 @@ The **Save** button in the top HUD can save immediately, download a full JSON
 backup, import a current chessboard save from a JSON file or pasted text, and
 reset local progress. Imports are checked and previewed before replacement;
 reset requires a second click. Both active local save keys are updated together.
-Coin Scarab, Mirror Wisp, Banner Squire and Rook Sentinel join the existing
-twenty enemies at waves 32, 85, 175 and 290. Their stats and trait combinations
-are configured in `src/game/enemies/archetypes.js`; themed wave groups are in
-`src/game/enemies/compositions.js`.
+The **Gallery** button lists Fire and all 100 collectible dice, with descriptions,
+specialties and ability upgrades. **Enemies** opens the searchable dictionary:
+traits, abilities, counters and first encounter waves for all 36 new enemies.
+Both screens can include legacy entries and pause play while open.
+
+The active roster in `src/game/enemies/casinoRoster.js` introduces Chipling at
+wave 1 and one regular enemy at waves 5, 10, ... 145. Six bosses debut at waves
+25, 50, ... 150, then rotate every 25 waves. Themed groups combine disruptors
+and support enemies. Legacy enemy IDs remain available for compatibility.
+`src/game/combat/diceDebuffs.js` defines ten shared temporary dice debuffs;
+`casinoAbilities.js` handles casting warnings, summons and boss phases.
+Shuffle swaps only occupied unlocked slots, restores positions after four
+seconds or source death, and saves each die's original position.
+`enemyArt.js` supplies flat cartoon portraits shared by the dictionary and combat.
+The 36 new enemy portraits are individually cropped transparent sprites in
+`src/casino/assets/enemies/`. Their three 4×3 source sheets and image prompts
+are kept in `artwork/enemy-sources/`; they use the original enemy atlas as a
+style reference. Rebuild the cropped sprites with `python scripts/build-enemy-art.py`.
+`statusVisuals.js` draws animated badges, rings, clocks, stars, fog and debuff
+symbols on affected units; reduced motion keeps readable static badges.
 
 Particles are capped, removed unit sprites are destroyed, and reduced motion
 disables decorative bobbing, rolling and screen shake. Monster deaths burst into

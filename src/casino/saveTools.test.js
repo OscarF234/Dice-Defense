@@ -6,7 +6,7 @@ import { SAVE_KEYS, clearProgress, exportSaveText, installImportedSave,
 
 const tiles = [{ id: 21, x: 32, y: 96 }, { id: 22, x: 96, y: 96 }];
 const sample = () => ({ version: GAME.saveVersion, mapId: MAP.id, gridVersion: 1,
-    gold: 420, progression: { highestCleared: 15, highestReached: 15, mode: 'push', farmWave: 1 },
+    gold: 420, goldChips: 5, progression: { highestCleared: 15, highestReached: 15, mode: 'push', farmWave: 1 },
     credits: {}, unlockedTiles: [21], towers: [{ id: 1, heroId: 'hyperion', level: 3,
         x: 32, y: 96, slotId: 21 }], summonScrolls: 2, summonedHeroIds: [],
     gearInventory: { weapons: {}, runes: {}, claimedWaves: [15] } });
@@ -21,7 +21,7 @@ test('exported and raw saves validate with a readable progress preview', () => {
     const exported = exportSaveText(save);
     assert.equal(validateImportedSave(exported, tiles).ok, true);
     assert.deepEqual(validateImportedSave(exported, tiles).summary,
-        { wave: 15, chips: 420, blackChips: 0, dice: 1, tiles: 1 });
+        { wave: 15, chips: 420, goldChips: 5, blackChips: 0, dice: 1, tiles: 1 });
     assert.equal(validateImportedSave(JSON.stringify(save), tiles).ok, true);
     assert.equal(validateImportedSave('{broken', tiles).ok, false);
 });
@@ -35,6 +35,7 @@ test('import rejects wrong maps, impossible tiles, duplicate dice and corrupt re
     assert.equal(check(duplicate), false);
     assert.equal(check({ ...sample(), credits: { 15: [-1] } }), false);
     assert.equal(check({ ...sample(), gold: -1 }), false);
+    assert.equal(check({ ...sample(), goldChips: -1 }), false);
 });
 
 test('import replaces both active save keys and reset removes only those keys', () => {

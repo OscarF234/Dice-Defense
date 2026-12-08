@@ -1,3 +1,8 @@
+import { ENEMY_ARCHETYPES } from '../game/enemies/archetypes.js';
+export const validBossKillKey = key => {
+    const match = /^(\d+):([A-Za-z][A-Za-z0-9]*)$/.exec(key);
+    return !!match && Number.isSafeInteger(Number(match[1])) && Number(match[1]) > 0 && !!ENEMY_ARCHETYPES[match[2]]?.boss;
+};
 // Boss chips are an earned, finite replay reward for each 25-wave encounter.
 // Values and skill gates are kept together so progression can be tuned here.
 export const BLACK_CHIP_RULES = Object.freeze({
@@ -29,7 +34,7 @@ export function installBlackChips(scene) {
     sim.economy.blackChips = Number.isSafeInteger(valid) && valid >= 0 ? valid : 0;
     sim.economy.bossKills = Object.create(null);
     for (const [key, value] of Object.entries(saved?.bossKills ?? {})) {
-        if (/^(?:[1-9]\d*):(hydra|cyclops|medusa|cerberus)$/.test(key)
+        if (validBossKillKey(key)
             && Number.isSafeInteger(value) && value >= 0) sim.economy.bossKills[key] = value;
     }
     sim.economy.spendBlackChips = amount => {

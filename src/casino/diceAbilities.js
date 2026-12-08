@@ -1,6 +1,7 @@
 import { DICE_EFFECTS as E, DICE_SKILLS, DICE_SPECIALTIES } from './diceDefinitions.js';
 import { addStatus, strongestStatus } from '../game/combat/statuses.js';
 import { BLACK_CHIP_RULES, diceSkillCost, diceSkillLevel } from './blackChips.js';
+import { abilitiesSuppressed, auraSuppressed, buffMultiplier } from '../game/combat/diceDebuffs.js';
 
 const distance = (a, b) => Math.hypot(a.x - b.x, a.y - b.y);
 const tier = hero => hero?.diceSkills?.tier ?? 0;
@@ -28,9 +29,9 @@ export function installDiceAbilities(scene) {
         const stats = hero.stats.bind(hero), update = hero.update.bind(hero);
         hero.stats = level => {
             const s = stats(level), id = hero.definition.id, t = tier(hero);
-            s.damage *= strongestStatus(hero, 'dicePower', 1, 'max');
-            s.attacksPerSecond *= strongestStatus(hero, 'diceHaste', 1, 'max');
-            s.range += strongestStatus(hero, 'diceRange', 0, 'max');
+            s.damage *= buffMultiplier(hero, strongestStatus(hero, 'dicePower', 1, 'max'));
+            s.attacksPerSecond *= buffMultiplier(hero, strongestStatus(hero, 'diceHaste', 1, 'max'));
+            s.range += strongestStatus(hero, 'diceRange', 0, 'max') * strongestStatus(hero, 'buffEffectiveness');
             if (id === 'luck') { if (t >= 2) s.burstEvery = 4; if (t >= 3) s.burstMultiplier = E.luck.finalCritical; }
             if (id === 'blast' && t >= 1) s.splashRadius += E.blast.extraRadius;
             return s;
@@ -41,7 +42,7 @@ export function installDiceAbilities(scene) {
             const projectile = sim.projectiles.length > before ? sim.projectiles.at(-1) : null;
             if (!projectile) return;
             projectile.rouletteFace = (hero.attacks - 1) % 4;
-            if (projectile.rouletteFace === 0) projectile.stats = { ...projectile.stats,
+            if (projectile.rouletteFace === 0 && !abilitiesSuppressed(hero)) projectile.stats = { ...projectile.stats,
                 damage: projectile.stats.damage * (tier(hero) >= 1 ? E.roulette.improvedCritical : E.roulette.critical) };
         });
         return hero;
@@ -189,7 +190,7 @@ export function installDiceAbilities(scene) {
     const impact = sim.impact.bind(sim);
     sim.impact = p => {
         const result = impact(p), hero = sim.towers.find(h => h.id === p.sourceHeroId);
-        if (!hero || !DICE_SKILLS[hero.definition.id] || !result?.hit || result.evaded) return result;
+        if (!hero || abilitiesSuppressed(hero) || !DICE_SKILLS[hero.definition.id] || !result?.hit || result.evaded) return result;
         const id = hero.definition.id;
         if (id === 'prism') {
             const c = E.prism, t = tier(hero);
@@ -215,7 +216,7 @@ export function installDiceAbilities(scene) {
         // Rebuild source-keyed proximity buffs every step; moving/selling a
         // source removes them immediately, and strongest values never multiply.
         for (const h of sim.towers) for (const [key, s] of h.statuses ?? []) if (s.diceAura) h.statuses.delete(key);
-        for (const hero of sim.towers) if (hero.definition.id === 'support') {
+        for (const hero of sim.towers) if (hero.definition.id === 'support' && !auraSuppressed(hero)) {
             const c = E.support, t = tier(hero);
             for (const ally of sim.towers) if (ally !== hero && distance(ally, hero) <= c.radius) addStatus(ally, `dice:${hero.id}:heart`, {
                 diceAura: true, diceSource: hero.id, name: 'Heart aura', remaining: .2,

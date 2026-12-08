@@ -14,12 +14,12 @@ export function tickStatuses(entity, dt) {
 }
 export function strongestStatus(entity, field, fallback = 1, mode = 'min') {
     let value = fallback;
-    for (const effect of entity.statuses?.values() ?? []) {
+    for (const effect of entity?.statuses?.values() ?? []) {
         if (effect.remaining > 0 && Number.isFinite(effect[field])) value = Math[mode](value, effect[field]);
     }
     return value;
 }
-export const hasStatus = (entity, field) => [...(entity.statuses?.values() ?? [])].some(e => e.remaining > 0 && e[field]);
+export const hasStatus = (entity, field) => [...(entity?.statuses?.values() ?? [])].some(e => e.remaining > 0 && e[field]);
 export const isBurning = enemy => hasStatus(enemy, 'burning') || [...(enemy.solarBurns?.values() ?? [])].some(b => b.remaining > 0);
 export function removeSourceEffects(sim, sourceId) {
     for (const entity of [...sim.towers, ...sim.enemies]) {

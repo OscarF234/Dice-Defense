@@ -1,9 +1,10 @@
 import { CASINO_ART, DICE_LOOKS, casinoText, chipIcon, diePortrait, ENEMY_NAMES } from './config.js';
-import { DICE_SKILLS, DICE_SPECIALTIES } from './diceDefinitions.js';
+import { DICE_COMBAT_DESCRIPTIONS, DICE_SKILLS, DICE_SPECIALTIES } from './diceDefinitions.js';
 import { holdUpgrade } from './holdUpgrade.js';
 import { CASINO_BALANCE } from './balance.js';
 import { diceSkillCost, diceSkillLevel } from './blackChips.js';
 import { formatNumber } from '../game/utils/format.js';
+import { diceGuide, traitBadges, abilityBadges } from './fieldGuide.js';
 
 export function installCasinoUI(scene) {
     const ui = scene.ui, root = ui.root;
@@ -26,11 +27,14 @@ export function installCasinoUI(scene) {
     };
     root.querySelector('.gold-readout').setAttribute('title', 'Chips');
     root.querySelector('.gold-readout svg').innerHTML = '<circle cx="12" cy="12" r="10" fill="#b72e39" stroke="#f3ecee" stroke-width="1.8"/><circle cx="12" cy="12" r="6" stroke="#501c22" stroke-width="1.5"/><path d="M12 2v3m0 14v3M2 12h3m14 0h3" stroke="#fff" stroke-width="1.8"/>';
+    const goldChipReadout = document.createElement('div');
+    goldChipReadout.className = 'gold-chip-readout casino-static'; goldChipReadout.title = 'Gold chips earned every 10 new waves';
+    goldChipReadout.innerHTML = `${chipIcon(false, true)}<strong id="gold-chips">0</strong>`;
+    root.querySelector('.gold-readout').after(goldChipReadout);
     const blackReadout = document.createElement('div');
     blackReadout.className = 'black-chip-readout'; blackReadout.title = 'Black chips earned from bosses';
     blackReadout.innerHTML = `${chipIcon(true)}<strong id="black-chips">0</strong>`;
-    root.querySelector('.gold-readout').after(blackReadout);
-    root.querySelector('.base-readout svg').innerHTML = '<path d="M12 21S2 15 2 8a5 5 0 0 1 10-1A5 5 0 0 1 22 8c0 7-10 13-10 13Z" fill="#c7333e" stroke="#f2ecee" stroke-width="1.5"/>';
+    goldChipReadout.after(blackReadout);
     const idle = root.querySelector('.new-idle-dock');
     const deck = document.createElement('div'); deck.className = 'casino-deck casino-static';
     const deckLooks = DICE_LOOKS.filter(die => die.id === 'fire' || die.roster
@@ -75,6 +79,12 @@ export function installCasinoUI(scene) {
     const detail = root.querySelector('.new-hero-dock');
     const levelBadge = detail.querySelector('#new-hero-level');
     detail.querySelector('.hero-identity > div:first-child').append(levelBadge);
+    const dieDescription = document.createElement('p');
+    dieDescription.className = 'casino-die-description casino-static';
+    detail.querySelector('.hero-identity > div:first-child').after(dieDescription);
+    const dieGuide = document.createElement('div');
+    dieGuide.className = 'casino-die-guide casino-static'; dieDescription.after(dieGuide);
+    let guideHeroId = null;
     const upgradeButton = detail.querySelector('#new-upgrade');
     upgradeButton.onclick = null;
     const upgradeHold = holdUpgrade(upgradeButton, () => scene.sim.upgrade(ui.selectedId), {
@@ -92,16 +102,16 @@ export function installCasinoUI(scene) {
     const collection = root.querySelector('.summoning-panel');
     collection.querySelector('.summoning-heading small').textContent = 'COLLECTIBLE DICE';
     collection.querySelector('h2').textContent = 'Dice Collection';
-    collection.querySelector('.summoning-heading p').textContent = 'A colorful collection. A different way to play.';
+    collection.querySelector('.summoning-heading p').textContent = 'Buy tickets with gold chips to add new dice.';
     const emptyMessage = collection.querySelector('.summoning-empty');
-    if (emptyMessage) emptyMessage.textContent = 'Earn tickets on first clears and draw each die once.';
+    if (emptyMessage) emptyMessage.textContent = 'Buy tickets with gold chips and draw each die once.';
     const tree = root.querySelector('.solar-tree-panel');
     tree.querySelector('.solar-tree-heading h2').textContent = 'Fire Die · Evolutions';
     tree.querySelector('.solar-tree-heading small').textContent = 'DEEPER UPGRADES';
     tree.querySelector('.solar-tree-heading p').textContent = 'Spend boss black chips on abilities. Choose Wildfire, Lucky Charm, or Chip Runner.';
     const abilities = document.createElement('section'); abilities.className = 'casino-ability-panel casino-static';
     abilities.hidden = true; abilities.setAttribute('role', 'dialog'); abilities.setAttribute('aria-modal', 'true');
-    abilities.innerHTML = `<header><div><small>ABILITY EVOLUTION</small><h2></h2><p>Requires a die level and boss black chips.</p></div><button type="button" class="casino-ability-close" aria-label="Close abilities">×</button></header><div class="casino-ability-nodes"></div><footer><span>Respecialize between pushes to refund spent black chips.</span><button type="button" class="casino-ability-respec">Respecialize</button></footer>`;
+    abilities.innerHTML = `<header><div><small>ABILITY EVOLUTION</small><h2></h2><p>Requires a die level and boss black chips.</p></div><button type="button" class="casino-ability-close" aria-label="Close abilities">×</button></header><div class="casino-ability-guide"></div><div class="casino-ability-nodes"></div><footer><span>Respecialize between pushes to refund spent black chips.</span><button type="button" class="casino-ability-respec">Respecialize</button></footer>`;
     root.append(abilities);
     const currentDie = () => scene.sim.towers.find(h => h.id === ui.selectedId && DICE_SKILLS[h.definition.id]);
     const closeAbilities = () => { abilities.hidden = true; };
@@ -150,6 +160,7 @@ export function installCasinoUI(scene) {
             seen.set(node, node.nodeValue);
         }
         const selected = scene.sim.towers.find(h => h.id === ui.selectedId);
+        root.querySelector('#gold-chips').textContent = formatNumber(scene.sim.economy.goldChips ?? 0);
         root.querySelector('#black-chips').textContent = formatNumber(scene.sim.economy.blackChips ?? 0);
         const title = root.querySelector('#new-hero-name'); if (title && selected) title.textContent = DICE_LOOKS.find(d => d.heroId === selected.definition.id)?.name ?? selected.definition.name;
         const selectedTile = scene.sim.gridTiles.find(t => t.id === ui.selectedSpotId);
@@ -157,6 +168,12 @@ export function installCasinoUI(scene) {
         if (selectedTile && !selectedTile.unlocked) root.querySelector('#tile-picker-hint').textContent =
             `Unlock permanently. Each purchase raises the next slot price by ${Math.round((CASINO_BALANCE.tileUnlockGrowth - 1) * 100)}%.`;
         if (selected) {
+            dieDescription.textContent = DICE_COMBAT_DESCRIPTIONS[selected.definition.id] ?? selected.definition.title ?? '';
+            if (guideHeroId !== selected.definition.id) {
+                guideHeroId = selected.definition.id;
+                const look = DICE_LOOKS.find(d => d.heroId === guideHeroId), guide = diceGuide(look);
+                dieGuide.innerHTML = `<b class="guide-fact-label">ABILITIES</b><div class="guide-badges">${abilityBadges(guide.abilityIds)}</div><b class="guide-fact-label">TRAIT TARGETS</b><div class="guide-badges">${guide.traits.length ? traitBadges(guide.traits, { targets: true }) : '<span class="guide-universal">All traits · utility</span>'}</div>`;
+            }
             const button = root.querySelector('#dock-skill-tree'); button.disabled = false;
             button.querySelector('span').textContent = selected.definition.id === 'hyperion' ? (selected.solarSkills?.branch ? 'Evolution selected' : '3 branching evolutions') : `${selected.diceSkills?.tier ?? 0} / 3 abilities`;
             levelBadge.setAttribute('aria-label', `Level ${selected.level}`);
@@ -181,7 +198,14 @@ export function installCasinoUI(scene) {
         const abilityHero = currentDie();
         if (!abilities.hidden && !abilityHero) closeAbilities();
         if (abilityHero) {
-            abilities.querySelector('header p').textContent = `${DICE_SPECIALTIES[abilityHero.definition.id]?.label}. Level the die and defeat bosses to unlock skills.`;
+            abilities.querySelector('header p').textContent = `${DICE_COMBAT_DESCRIPTIONS[abilityHero.definition.id]} ${DICE_SPECIALTIES[abilityHero.definition.id]?.label ?? ''}`;
+            const guide = diceGuide(DICE_LOOKS.find(d => d.heroId === abilityHero.definition.id));
+            const guidePanel = abilities.querySelector('.casino-ability-guide');
+            if (guidePanel.dataset.heroId !== abilityHero.definition.id) {
+                guidePanel.dataset.heroId = abilityHero.definition.id;
+                guidePanel.innerHTML = `<b class="guide-fact-label">ABILITIES</b><div class="guide-badges">${abilityBadges(guide.abilityIds)}</div><b class="guide-fact-label">TRAIT TARGETS</b><div class="guide-badges">${guide.traits.length ? traitBadges(guide.traits, { targets: true }) : '<span class="guide-universal">All traits · general utility</span>'}</div><p class="casino-dice-lore"></p>`;
+                guidePanel.querySelector('p').textContent = guide.lore;
+            }
             abilities.querySelector('h2').textContent = `${abilityHero.definition.name} · Abilities`;
             const nodes = DICE_SKILLS[abilityHero.definition.id], t = abilityHero.diceSkills?.tier ?? 0;
             abilities.querySelector('.casino-ability-nodes').innerHTML = nodes.map((node, i) => {

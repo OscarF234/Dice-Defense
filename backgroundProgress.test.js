@@ -34,6 +34,23 @@ test('large suspended-tab gaps catch up across batches and discard hidden visual
     assert.equal(seconds, 3600); assert.ok(saves > 0);
 });
 
+test('catch-up keeps player upgrade feedback while discarding generated combat effects', () => {
+    for (const silent of [false, true]) {
+        let time = 0;
+        const sim = { phase: 'combat', events: [], update() { this.events.push({ type: 'hit' }); } };
+        const runner = createRealtimeRunner(sim, { now: () => time, budgetNow: () => 0 });
+        const upgrade = { type: 'upgrade', x: 120, y: 140 };
+        sim.events.push(upgrade);
+        time = 700; runner.advance(silent);
+        assert.deepEqual(sim.events, [upgrade], 'one upgrade survives slow frames and worker ticks');
+        time += 700; runner.advance(silent);
+        assert.deepEqual(sim.events, [upgrade], 'catch-up does not duplicate the purchase');
+        sim.events.splice(0);
+        time += 700; runner.advance(silent);
+        assert.deepEqual(sim.events, [], 'rendered feedback is not replayed');
+    }
+});
+
 test('background combat and repeated Farm waves match the same foreground simulation at 2x', () => {
     function game() {
         const sim = new Simulation(); installEnemySystem({ sim }); sim.economy.gold = 1e8;

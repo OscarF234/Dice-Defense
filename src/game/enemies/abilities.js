@@ -1,5 +1,6 @@
 import { ENEMY_RULES } from './archetypes.js';
 import { addStatus, hasStatus, isBurning, removeSourceEffects } from '../combat/statuses.js';
+import { CASINO_ABILITIES, restoreShuffles } from './casinoAbilities.js';
 
 const inRange = (a, b, radius) => Math.hypot(a.x - b.x, a.y - b.y) <= radius;
 const effect = (enemy, target, id, values, duration = ENEMY_RULES.auraGrace) => addStatus(target, `enemy:${enemy.id}:${id}`, { sourceId: enemy.id, name: id, remaining: duration, ...values });
@@ -34,7 +35,7 @@ export const ENEMY_ABILITIES = {
         if (s.active > 0) effect(enemy, enemy, a.id, { speedMultiplier: a.speed });
     } },
     armor: {}, horde: {},
-    regeneration: { tick(sim, enemy, a, s, dt) { regenerate(enemy, a, dt); } },
+    regeneration: { tick(sim, enemy, a, s, dt) { if (sim.enemyTime - enemy.lastDamageTime >= (a.regenDelay ?? 0)) regenerate(enemy, a, dt); } },
     dodge: { tick(sim, enemy, a, s, dt) { s.clock = Math.max(0, s.clock - dt); } },
     barrier: { tick(sim, enemy, a, s, dt) {
         if (sim.enemyTime - enemy.lastDamageTime >= a.regenDelay) enemy.shield = Math.min(enemy.shieldMax, enemy.shield + enemy.shieldMax * a.regenPercentPerSecond * dt);
@@ -47,7 +48,7 @@ export const ENEMY_ABILITIES = {
     } },
     phase: { tick(sim, enemy, a, s, dt) {
         periodic(s, dt, a.cooldown, () => { s.active = a.duration; pulse(sim, enemy, 'Phase Shift'); });
-        if (s.active > 0) effect(enemy, enemy, a.id, { damageReduction: a.reduction });
+        if (s.active > 0) effect(enemy, enemy, a.id, a.projectileOnly ? { projectileReduction: a.reduction } : { damageReduction: a.reduction });
     } },
     weakeningAura: { tick(sim, enemy, a) {
         for (const hero of nearbyGods(sim, enemy, a.radius)) effect(enemy, hero, a.id, { attackSpeedMultiplier: a.attackSpeedMultiplier });
@@ -76,12 +77,17 @@ export const ENEMY_ABILITIES = {
     formation: { tick(sim, enemy, a) {
         for (const ally of nearbyEnemies(sim, enemy, a.radius, a.affectSelf)) effect(enemy, ally, a.id, { formationReduction: a.reduction });
     } },
-    adaptive: { damage(sim, enemy, a, s, hit) {
+    adaptive: { tick(sim, enemy, a, s, dt) {
+        if (!a.duration) return;
+        s.resistRemaining = Math.max(0, (s.resistRemaining ?? 0) - dt);
+        if (!s.resistRemaining) { s.resistance = 0; s.hits = {}; s.type = null; }
+    }, damage(sim, enemy, a, s, hit) {
         if (hit.damageType === 'true') return;
         s.hits[hit.damageType] = (s.hits[hit.damageType] ?? 0) + 1;
         const dominant = Object.keys(s.hits).sort((x, y) => s.hits[y] - s.hits[x])[0];
         s.type = dominant;
         s.resistance = Math.min(a.cap, (s.hits[dominant] ?? 0) * a.gainPerHit);
+        s.resistRemaining = a.duration;
         pulse(sim, enemy, `${dominant} resistance`);
     } },
     timeDistortion: { tick(sim, enemy, a, s, dt) {
@@ -127,6 +133,7 @@ export const ENEMY_ABILITIES = {
         damage(sim, enemy, a) { furyPhase(sim, enemy, a); }
     }
 };
+Object.assign(ENEMY_ABILITIES, CASINO_ABILITIES);
 
 function tickTargetedControl(sim, enemy, a, s, dt, stun) {
     if (s.pending) {
@@ -168,6 +175,7 @@ export function enemyDamaged(sim, enemy, hit) {
 export function enemyDefeated(sim, enemy) {
     const silenced = hasStatus(enemy, 'silenced');
     removeSourceEffects(sim, enemy.id);
+    restoreShuffles(sim, enemy.id);
     enemy.statuses?.clear(); enemy.solarBurns?.clear(); enemy.solarIllumination?.clear();
     if (enemy.abilitiesDisabled || silenced) return;
     for (const a of enemy.definition.abilities) ENEMY_ABILITIES[a.id]?.death?.(sim, enemy, a, enemy.abilityState[a.id]);

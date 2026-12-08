@@ -10,7 +10,7 @@ import { Progression } from './Progression.js';
 export class Simulation {
     constructor(saved = null) {
         this.path = new Path(MAP);
-        this.economy = new Economy(saved?.gold, saved?.credits);
+        this.economy = new Economy(saved?.gold, saved?.credits, saved?.goldChips);
         this.progression = new Progression(saved?.progression);
         this.towers = (saved?.towers ?? []).map(t => Object.assign(new Hero(t.id, t.x, t.y, HYPERION, t.level), { slotId: t.slotId }));
         this.nextId = Math.max(0, ...this.towers.map(t => t.id)) + 1;
@@ -79,7 +79,8 @@ export class Simulation {
         if (enemy.hp <= 0) {
             enemy.alive = false; this.kills++;
             const rewarded = this.economy.reward(this.wave, enemy.slot, enemy.reward);
-            this.emit('kill', { x: enemy.x, y: enemy.y, reward: rewarded ? enemy.reward : 0 });
+            this.emit('kill', { x: enemy.x, y: enemy.y, reward: rewarded ? enemy.reward : 0,
+                boss: !!enemy.definition?.boss });
         }
     }
     impact(projectile) {
@@ -97,15 +98,14 @@ export class Simulation {
     fail() {
         if (this.progression.mode === 'push') {
             this.progression.enterFarm();
-            this.notify(`The base fell. Guardians and gold preserved. Farming wave ${this.progression.farmWave}.`);
         } else {
             this.progression.fallback();
-            this.notify(this.progression.farmWave === 1 ? 'Recovery at wave 1. Upgrade or freely reposition guardians to secure the path.' : `Defense strained. Switching to safer farm wave ${this.progression.farmWave}.`);
         }
+        this.notify('Wave failed.');
         this.resetBattle(); this.emit('defeat');
     }
     finishWave() {
-        if (this.progression.mode === 'farm' && this.waves.escaped > 0) { this.fail(); return; }
+        if (this.waves.escaped > 0) { this.fail(); return; }
         this.economy.complete(this.wave);
         this.progression.clear(this.wave);
         this.projectiles = [];
@@ -137,7 +137,7 @@ export class Simulation {
                 enemy.alive = false; this.waves.escaped++;
                 this.baseHP = Math.max(0, this.baseHP - enemy.baseDamage);
                 this.emit('escape', { damage: enemy.baseDamage });
-                if (this.baseHP === 0) { this.fail(); return; }
+                this.fail(); return;
             }
         }
         for (const hero of this.towers) hero.update(dt, this.enemies, (hero, target, stats, burst) => {
@@ -150,7 +150,8 @@ export class Simulation {
         if (this.waves.complete(this.enemies.length)) this.finishWave();
     }
     snapshot() {
-        return { version: GAME.saveVersion, mapId: MAP.id, gold: this.economy.gold, credits: this.economy.credits,
+        return { version: GAME.saveVersion, mapId: MAP.id, gold: this.economy.gold, goldChips: this.economy.goldChips,
+            credits: this.economy.credits,
             progression: { ...this.progression }, towers: this.towers.map(({ id, x, y, level, slotId }) => ({ id, x, y, level, slotId })) };
     }
 }

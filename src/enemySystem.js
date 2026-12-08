@@ -9,6 +9,8 @@ import { resolveDamage } from './game/combat/damage.js';
 import { addStatus, hasStatus, tickStatuses, strongestStatus, removeSourceEffects } from './game/combat/statuses.js';
 import { selectTarget } from './game/combat/targeting.js';
 import { matchingModifiers, traitMultiplier } from './game/enemies/traits.js';
+import { restoreShuffles, tickShuffles } from './game/enemies/casinoAbilities.js';
+import { abilitiesSuppressed } from './game/combat/diceDebuffs.js';
 
 // Installs before solar skills so every projectile, burn, burst and chariot hit
 // shares the same pipeline. Progression, wave completion and saves stay native.
@@ -27,14 +29,18 @@ export function installEnemySystem(scene) {
             const result = stats(level);
             return { ...result, damageType: result.damageType ?? hero.definition.damageType ?? 'magical',
                 damage: result.damage * strongestStatus(hero, 'damageMultiplier'),
+                range: result.range * strongestStatus(hero, 'rangeMultiplier'),
                 attacksPerSecond: result.attacksPerSecond * Math.max(ENEMY_RULES.minAttackSpeedMultiplier, strongestStatus(hero, 'attackSpeedMultiplier')) };
         };
         hero.update = (dt, enemies, fire) => {
             if (hasStatus(hero, 'stunned')) { hero.cooldown = Math.max(0, hero.cooldown - dt); return; }
-            const target = selectTarget(hero, enemies, hero.stats().range);
+            const modes = ['first', 'last', 'highestHP', 'lowestHP', 'fastest', 'armored', 'flying'];
+            const mode = hasStatus(hero, 'scrambled') ? modes[Math.min(modes.length - 1, Math.floor((sim.random ?? Math.random)() * modes.length))] : hero.targetMode;
+            const target = selectTarget(hero, enemies, hero.stats().range, mode);
             const attacksBefore = hero.attacks;
             update(dt, target ? [target] : [], (source, victim, attack, burst) => {
-                fire(source, victim, attack, burst);
+                fire(source, victim, abilitiesSuppressed(hero) ? { ...attack, burstMultiplier: 1, splashRadius: 0 } : attack,
+                    !abilitiesSuppressed(hero) && burst);
                 const projectile = sim.projectiles.at(-1);
                 if (projectile) { projectile.sourceHeroId = source.id; projectile.damageType = attack.damageType; }
                 // Base Hero assigns cooldown after firing; its stats supply the
@@ -65,14 +71,22 @@ export function installEnemySystem(scene) {
         if (sim.enemies.filter(e => e.alive && e.generated).length >= ENEMY_RULES.maxActiveSummons) return null;
         return sim.spawnEnemy(type, parent.slot, waveScaling(sim.wave), {
             ...options, progress: Math.min(sim.path.length - .01, Math.max(0, parent.progress + (options.offset ?? 0))),
-            maxHP: parent.maxHP * hpFraction, generated: true, abilitiesDisabled: true,
+            maxHP: parent.maxHP * hpFraction, generated: true,
+            abilitiesDisabled: options.abilitiesDisabled !== false || !['cardSwarm', 'ironChip', 'rushToken', 'barrierDie'].includes(type),
             reward: 0, summonerId: parent.id, radius: parent.radius * (options.sizeMultiplier ?? .65)
         });
     };
 
     sim.damage = (enemy, amount, explicitContext = {}) => {
         const context = { ...sim.damageContext, ...explicitContext };
+        if (enemy.illusion && enemy.alive && enemy.decoyHits > 0) {
+            enemy.decoyHits--; enemy.hitFlash = .15; enemy.hp = enemy.maxHP * enemy.decoyHits / 3;
+            sim.emit('hit', { x: enemy.x, y: enemy.y, amount: 0, absorbed: amount });
+            if (!enemy.decoyHits) { enemy.alive = false; enemyDefeated(sim, enemy); sim.emit('illusionGone', { x: enemy.x, y: enemy.y }); }
+            return { hit: true, absorbed: amount, applied: 0 };
+        }
         const source = sim.towers.find(hero => hero.id === context.sourceHeroId);
+        if (enemy.traits?.includes('flying') && context.groundEffect) return { hit: false, applied: 0, absorbed: 0, evaded: true };
         const result = resolveDamage(enemy, amount, context, source);
         if (!result.hit) return result;
         sim.emit('hit', { x: enemy.x, y: enemy.y, amount: result.applied + result.absorbed,
@@ -87,7 +101,8 @@ export function installEnemySystem(scene) {
         if (enemy.hp <= 0 && enemy.alive) {
             enemy.alive = false; sim.kills++;
             const rewarded = !enemy.generated && sim.economy.reward(sim.wave, enemy.slot, enemy.reward);
-            sim.emit('kill', { x: enemy.x, y: enemy.y, reward: rewarded ? enemy.reward : 0 });
+            sim.emit('kill', { x: enemy.x, y: enemy.y, reward: rewarded ? enemy.reward : 0,
+                boss: !!enemy.definition?.boss });
             enemyDefeated(sim, enemy);
         }
         return result;
@@ -112,6 +127,7 @@ export function installEnemySystem(scene) {
     };
 
     const clearBattleEffects = () => {
+        restoreShuffles(sim);
         sim.enemyTime = 0;
         for (const hero of sim.towers) { hero.statuses?.clear(); hero.controlImmunity = 0; }
     };
@@ -136,18 +152,20 @@ export function installEnemySystem(scene) {
         }
         if (sim.phase !== 'combat') return;
         sim.enemyTime += dt;
+        tickShuffles(sim, dt);
         sim.waves.update(dt, (slot, type, scaling) => sim.spawnEnemy(type, slot, scaling));
         for (const entity of [...sim.enemies, ...sim.towers]) tickStatuses(entity, dt);
         for (const enemy of [...sim.enemies]) if (enemy.alive) tickEnemyAbilities(sim, enemy, dt);
         for (const enemy of sim.enemies) {
             if (!enemy.alive) continue;
+            if (enemy.lifetime != null && (enemy.lifetime -= dt) <= 0) { enemy.alive = false; enemyDefeated(sim, enemy); continue; }
             enemy.update(dt, sim.path);
             if (enemy.progress >= sim.path.length) {
                 enemy.alive = false; sim.waves.escaped++; removeSourceEffects(sim, enemy.id);
                 enemy.statuses?.clear(); enemy.solarBurns?.clear(); enemy.solarIllumination?.clear();
                 sim.baseHP = Math.max(0, sim.baseHP - enemy.baseDamage);
                 sim.emit('escape', { damage: enemy.baseDamage });
-                if (!sim.baseHP) { sim.fail(); return; }
+                sim.fail(); return;
             }
         }
         for (const hero of sim.towers) hero.update(dt, sim.enemies, (source, target, stats, burst) => {
@@ -159,6 +177,19 @@ export function installEnemySystem(scene) {
         sim.projectiles = sim.projectiles.filter(p => p.alive);
         sim.enemies = sim.enemies.filter(e => e.alive);
         if (sim.waves.complete(sim.enemies.length)) sim.finishWave();
+    };
+    const move = sim.move.bind(sim);
+    sim.move = (id, ...args) => {
+        if ([...(sim.enemyShuffles?.values() ?? [])].some(s => s.originals.some(h => h.id === id))) {
+            sim.notify('This die returns to its original slot when Shuffle ends.'); return false;
+        }
+        return move(id, ...args);
+    };
+    const snapshot = sim.snapshot.bind(sim);
+    sim.snapshot = () => {
+        const saved = snapshot();
+        const originals = new Map([...(sim.enemyShuffles?.values() ?? [])].flatMap(s => s.originals).map(h => [h.id, h]));
+        return { ...saved, towers: saved.towers.map(h => originals.has(h.id) ? { ...h, ...originals.get(h.id) } : h) };
     };
     return sim;
 }

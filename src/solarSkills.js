@@ -3,6 +3,7 @@ import { Projectile } from './game/entities/Projectile.js';
 import { loadSave } from './game/systems/Save.js';
 import { selectTarget } from './game/combat/targeting.js';
 import { BLACK_CHIP_RULES } from './casino/blackChips.js';
+import { abilitiesSuppressed, auraSuppressed, buffMultiplier } from './game/combat/diceDebuffs.js';
 
 // Combat values and legacy chip refund amounts for Fire Die's tree live here.
 // New casino purchases use the black-chip gates in casino/blackChips.js.
@@ -119,7 +120,7 @@ export function installSolarSkills(scene) {
     function effectiveStats(hero, stats) {
         let rangeMultiplier = 1, attackSpeedMultiplier = 1;
         for (const ally of sim.towers) {
-            if (ally.id === hero.id || !isHyperion(ally)) continue;
+            if (ally.id === hero.id || !isHyperion(ally) || auraSuppressed(ally)) continue;
             const distance = Math.hypot(ally.x - hero.x, ally.y - hero.y);
             if (owns(ally, 'eternalDawn') && distance <= SOLAR_EFFECTS.dawn.auraRadius) rangeMultiplier = Math.max(rangeMultiplier, SOLAR_EFFECTS.dawn.rangeMultiplier);
             if (owns(ally, 'radiantBlessing') && distance <= SOLAR_EFFECTS.dawn.blessingRadius) {
@@ -127,14 +128,14 @@ export function installSolarSkills(scene) {
                 if (target && illuminated(target)) attackSpeedMultiplier = Math.max(attackSpeedMultiplier, SOLAR_EFFECTS.dawn.attackSpeedMultiplier);
             }
         }
-        return { ...stats, range: stats.range * rangeMultiplier, attacksPerSecond: stats.attacksPerSecond * attackSpeedMultiplier };
+        return { ...stats, range: stats.range * buffMultiplier(hero, rangeMultiplier), attacksPerSecond: stats.attacksPerSecond * buffMultiplier(hero, attackSpeedMultiplier) };
     }
 
     function withDamageSource(source, kind, work) {
         const previous = damageSource;
         const previousContext = sim.damageContext;
         damageSource = { id: source, kind };
-        sim.damageContext = { sourceHeroId: source, kind, damageType: kind === 'burn' || kind === 'trail' ? 'fire' : 'magical' };
+        sim.damageContext = { sourceHeroId: source, kind, groundEffect: kind === 'trail', damageType: kind === 'burn' || kind === 'trail' ? 'fire' : 'magical' };
         try { return work(); } finally { damageSource = previous; sim.damageContext = previousContext; }
     }
 
@@ -143,8 +144,8 @@ export function installSolarSkills(scene) {
         const activeSource = damageSource ?? { id: context?.sourceHeroId, kind: context?.kind };
         if (enemy.alive && activeSource?.id != null && activeSource.kind !== 'burn' && activeSource.kind !== 'trail' && enemy.solarIllumination) {
             for (const [sourceId, remaining] of enemy.solarIllumination) {
-                if (remaining > 0 && sourceId !== activeSource.id && owns(sourceHero(sourceId), 'firstLight')) {
-                    amount *= 1 + SOLAR_EFFECTS.dawn.alliedDamageBonus;
+                if (remaining > 0 && sourceId !== activeSource.id && owns(sourceHero(sourceId), 'firstLight') && !auraSuppressed(sourceHero(sourceId))) {
+                    amount *= buffMultiplier(sourceHero(activeSource.id), 1 + SOLAR_EFFECTS.dawn.alliedDamageBonus);
                     break;
                 }
             }
@@ -173,7 +174,7 @@ export function installSolarSkills(scene) {
         const wasBurning = hero && target.solarBurns?.has(hero.id);
         const impact = withDamageSource(hero?.id, projectile.circuit ? 'circuit' : 'projectile', () => originalImpact(projectile));
         if (impact?.evaded) return impact;
-        if (!hero || !isHyperion(hero)) return impact;
+        if (!hero || !isHyperion(hero) || abilitiesSuppressed(hero)) return impact;
         if (target.alive && owns(hero, 'sunscorch') && (projectile.burst || owns(hero, 'blazingShots'))) applyBurn(target, hero);
         if (wasBurning && owns(hero, 'solarFlare') && hero.solarRuntime.flareCooldown <= 0) {
             hero.solarRuntime.flareCooldown = SOLAR_EFFECTS.flare.cooldown;
@@ -344,9 +345,9 @@ export function installSolarSkills(scene) {
         for (const hero of sim.towers) prepareHero(hero);
         if (sim.phase === 'combat') {
             tickStatuses(dt);
-            for (const hero of sim.towers) if (isHyperion(hero)) {
+            for (const hero of sim.towers) if (isHyperion(hero) && !abilitiesSuppressed(hero)) {
                 hero.solarRuntime.flareCooldown = Math.max(0, hero.solarRuntime.flareCooldown - dt);
-                illuminateAura(hero);
+                if (!auraSuppressed(hero)) illuminateAura(hero);
                 tickSupernova(hero, dt);
                 tickChariot(hero, dt);
             }

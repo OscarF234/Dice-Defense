@@ -35,7 +35,7 @@
     color:#e6effc; background:#283953; border:1px solid #4b6384;
     border-radius:8px; padding:5px 10px; font-size:11px;
 }
-.casino-weapon-list button { grid-template-columns:minmax(120px,1fr) 76px; }
+.casino-weapon-list button { grid-template-columns:minmax(120px,1fr) 90px; }
 .casino-weapon-list button span,.casino-rune-list button span { display:flex; flex-direction:column; gap:3px; }
 .casino-weapon-list button strong,.casino-rune-list button strong { color:#f4e8c7; font-size:11px; }
 .casino-weapon-list button em,.casino-rune-list button small { color:#a8c8c5; font-size:9px; line-height:1.2; font-style:normal; }

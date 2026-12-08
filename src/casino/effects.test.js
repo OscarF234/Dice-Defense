@@ -7,7 +7,7 @@ function scene(reducedMotion = false) {
     const add = { graphics() {
         const g = { draws: [], destroyed: false };
         for (const method of ['setDepth', 'fillStyle', 'lineStyle', 'fillCircle', 'fillPoints', 'strokeCircle'])
-            g[method] = (...args) => { if (method.startsWith('fill') && method !== 'fillStyle' || method === 'strokeCircle') g.draws.push([method, ...args]); return g; };
+            g[method] = (...args) => { if (method.startsWith('fill') || method === 'strokeCircle') g.draws.push([method, ...args]); return g; };
         g.clear = () => { g.draws.length = 0; return g; };
         g.destroy = () => { g.destroyed = true; };
         graphics.push(g); return g;
@@ -21,7 +21,8 @@ test('rapid monster deaths shake at a controlled cadence and keep particle count
     const s = scene(), effects = createCasinoEffects(s);
     for (let i = 0; i < 30; i++) effects.onEvent({ type: 'kill', x: i * 2, y: 100, reward: 0 });
     assert.equal(s.shakes.length, 1);
-    assert.ok(s.shakes[0][0] >= 180 && s.shakes[0][1] >= .012, 'death shake moves the battlefield visibly');
+    assert.equal(s.shakes[0][1], CASINO_EFFECTS.deathShakeIntensity);
+    assert.ok(CASINO_EFFECTS.deathShakeIntensity < CASINO_EFFECTS.bossShakeIntensity);
     assert.ok(effects.particleCount > 0 && effects.particleCount <= CASINO_EFFECTS.maxParticles);
     effects.update(.016);
     assert.ok(s.graphics[1].draws.some(([kind, , , radius]) => kind === 'fillCircle' && radius >= 5),
@@ -30,6 +31,9 @@ test('rapid monster deaths shake at a controlled cadence and keep particle count
     assert.equal(s.shakes.length, 1);
     effects.update(.1); effects.onEvent({ type: 'kill', x: 10, y: 10 });
     assert.equal(s.shakes.length, 2);
+    effects.onEvent({ type: 'kill', x: 10, y: 10, boss: true });
+    assert.equal(s.shakes.at(-1)[1], CASINO_EFFECTS.bossShakeIntensity);
+    assert.equal(s.shakes.length, 3, 'boss death keeps its stronger shake during cooldown');
     effects.destroy(); assert.ok(s.graphics.every(g => g.destroyed));
 });
 
@@ -42,10 +46,13 @@ test('projectile trails, impact, level upgrades and tile unlocks draw distinct b
     const trailCount = effects.particleCount;
     effects.onEvent({ type: 'hit', x: 136, y: 100 });
     effects.onEvent({ type: 'upgrade', x: 100, y: 100 });
+    assert.equal(s.shakes.at(-1)[1], CASINO_EFFECTS.upgradeShakeIntensity);
     effects.onEvent({ type: 'tileUnlocked', x: 150, y: 150 });
     assert.ok(effects.particleCount > trailCount);
     effects.update(.016);
     assert.ok(s.graphics[1].draws.length > 0, 'purchase and impact particles render');
+    assert.ok(s.graphics[1].draws.some(([kind, color]) => kind === 'fillStyle' && color === 0xe24851),
+        'upgrade burst includes bright red particles');
     s.sim.projectiles = [];
     for (let i = 0; i < 12; i++) effects.update(.1);
     assert.equal(effects.particleCount, 0, 'short-lived particles release');

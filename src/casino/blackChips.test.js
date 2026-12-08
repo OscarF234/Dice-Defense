@@ -18,12 +18,12 @@ function setup(saved = null) {
     return { sim, scene };
 }
 
-test('every 25th wave ends in a boss, rotating all four boss archetypes', () => {
-    const expected = ['hydra', 'cyclops', 'medusa', 'cerberus', 'hydra'];
+test('every 25th wave ends in a boss, introducing then rotating all six new bosses', () => {
+    const expected = ['madJester', 'pitBoss', 'queenSpades', 'rouletteTitan', 'fortuneDragon', 'houseKing', 'madJester'];
     for (let i = 0; i < expected.length; i++) {
         const wave = (i + 1) * 25;
         assert.equal(enemyWaveDefinition(wave).roster.at(-1), expected[i]);
-        assert.equal(enemyWaveDefinition(wave - 1).roster.some(id => ['hydra', 'cyclops', 'medusa', 'cerberus'].includes(id)), false);
+        assert.equal(enemyWaveDefinition(wave - 1).roster.some(id => expected.includes(id)), false);
     }
 });
 
