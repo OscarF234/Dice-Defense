@@ -1,0 +1,27 @@
+<!doctype html>
+<html><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><link rel="stylesheet" href="/style.css"><title>Dice art review</title></head>
+<body><div id="app"></div><script type="module">
+import StartGame from '/src/game/main.js';
+window.reviewGame = StartGame();
+window.reviewErrors = [];
+window.addEventListener('error', event => window.reviewErrors.push(event.message));
+window.addEventListener('unhandledrejection', event => window.reviewErrors.push(String(event.reason)));
+const wait = setInterval(() => {
+    const scene = window.reviewGame.scene.scenes[0];
+    if (!scene?.casinoEffects) return;
+    clearInterval(wait);
+    scene.sim.paused = true; scene.persist = () => {};
+    const ids = ['hyperion','roster-dart','roster-flame','roster-frost','roster-cannon','roster-lucky','roster-flame-dragon','roster-haste','roster-dragon-emperor'];
+    scene.sim.summonedHeroIds.push(...ids); scene.sim.economy.gold = 1e12;
+    scene.sim.towers.length = 0;
+    const tiles = scene.sim.gridTiles.filter(tile => tile.y > 160 && tile.y < 500);
+    const selected = tiles.filter((tile, index) => index % 4 === 0).slice(0, ids.length);
+    ids.forEach((id, index) => { const tile = selected[index]; tile.unlocked = true; scene.sim.deployHero(tile.x, tile.y, id); });
+    ['chipling','rushToken','regrowthSlime','wingedJoker','ironChip','hexWitch','splitterDie','stunImp'].forEach((id, index) => {
+        const enemy = scene.sim.spawnEnemy(id, index, undefined, {progress: scene.sim.path.length * (.08 + index * .08)}); enemy.baseSpeed = 0;
+    });
+    scene.ui.select(scene.sim.towers[0].id); scene.handleEvents(); scene.ui.render();
+    if (new URL(location.href).searchParams.has('gallery')) document.querySelector('[aria-label="Open dice gallery"]').click();
+    document.body.dataset.reviewReady = 'true';
+}, 100);
+</script></body></html>

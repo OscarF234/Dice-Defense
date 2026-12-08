@@ -1,4 +1,4 @@
-import { ACTIVE_RUNE_LIMIT, POKER_WEAPONS, SYMBOL_RUNES, equipmentDamageMultiplier, equipmentPurchaseCost } from './equipment.js';
+import { ACTIVE_RUNE_LIMIT, POKER_WEAPONS, SYMBOL_RUNES, equipmentDamageMultiplier, equipmentPurchaseCost, equipmentCritDescription } from './equipment.js';
 import { DICE_LOOKS, chipPrice } from './config.js';
 import { formatNumber } from '../game/utils/format.js';
 import './equipment.css';
@@ -17,17 +17,15 @@ const icon = id => '<svg viewBox="0 0 32 32" aria-hidden="true">' + symbols[id] 
 export function installEquipmentUI(scene) {
     const root = scene.ui.root, detail = root.querySelector('.new-hero-dock');
     if (!detail) return;
-    const rail = document.createElement('section'); rail.className = 'casino-loadout-rail casino-static';
-    rail.innerHTML = '<small class="casino-loadout-label">LOADOUT</small>';
-    const actions = document.createElement('div'); actions.className = 'casino-equipment-actions';
     const weaponOpener = document.createElement('button'), runeOpener = document.createElement('button');
     for (const button of [weaponOpener, runeOpener]) {
-        button.type = 'button'; button.className = 'casino-loadout-open'; actions.append(button);
+        button.type = 'button'; button.className = 'new-dock-card casino-loadout-open casino-static';
     }
+    weaponOpener.classList.add('casino-weapon-open');
+    runeOpener.classList.add('casino-runes-open');
     weaponOpener.innerHTML = '<span>WEAPON</span><strong>HIGH CARD</strong>';
     runeOpener.innerHTML = '<span>RUNES</span><strong>0 / 3 ACTIVE</strong>';
-    rail.append(actions);
-    detail.append(rail);
+    detail.querySelector('#dock-skill-tree').after(weaponOpener, runeOpener);
 
     const panel = document.createElement('section');
     panel.className = 'casino-loadout-panel casino-static';
@@ -81,7 +79,8 @@ export function installEquipmentUI(scene) {
             (DICE_LOOKS.find(die => die.heroId === hero.definition.id)?.name ?? hero.definition.name).toUpperCase();
         panel.querySelector('.casino-rune-count').textContent = hero.equipment.activeRunes.length + ' / ' + ACTIVE_RUNE_LIMIT + ' ACTIVE';
         panel.querySelector('.casino-loadout-damage').textContent = Math.round(hero.stats().damage).toLocaleString()
-            + ' DAMAGE | +' + Math.round((equipmentDamageMultiplier(hero.equipment) - 1) * 100) + '% BASE';
+            + ' DAMAGE | +' + Math.round((equipmentDamageMultiplier(hero.equipment) - 1) * 100) + '% BASE'
+            + ` | ${Math.round(hero.stats().critChance * 1000) / 10}% CRIT · ${hero.stats().critMultiplier}×`;
         panel.querySelector('.casino-weapon-list').innerHTML = POKER_WEAPONS.map((weapon, index) => {
             const state = index === hero.equipment.weapon ? 'equipped'
                 : hero.equipment.ownedWeapons.includes(index) ? 'owned' : 'available';
@@ -89,7 +88,7 @@ export function installEquipmentUI(scene) {
             const label = state === 'equipped' ? 'EQUIPPED' : state === 'owned' ? 'EQUIP' : `${price} GOLD CHIPS`;
             return '<button type="button" data-weapon="' + index + '" class="' + state + '" '
                 + (state === 'equipped' || state === 'available' && scene.sim.economy.goldChips < price ? 'disabled' : '') + '><span><strong>'
-                + weapon.name + '</strong><em>' + weapon.description + '</em></span><small>' + label + '</small></button>';
+                + weapon.name + '</strong><em>' + equipmentCritDescription(weapon, hero.equipment.weapon === index ? hero.equipment.weaponTier ?? 1 : 1) + '</em></span><small>' + label + '</small></button>';
         }).join('');
         panel.querySelector('.casino-rune-list').innerHTML = SYMBOL_RUNES.map(rune => {
             const owned = hero.equipment.runes.includes(rune.id);
@@ -98,7 +97,7 @@ export function installEquipmentUI(scene) {
             const price = equipmentPurchaseCost(hero.equipment, 'runes', rune);
             return '<button type="button" data-rune="' + rune.id + '" class="' + (active ? 'equipped' : owned ? 'owned' : 'available') + '" '
                 + (!active && owned && full || !owned && scene.sim.economy.gold < price ? 'disabled' : '') + '>' + icon(rune.id)
-                + '<span><strong>' + rune.name + '</strong><small>' + rune.description + '</small></span><b>'
+                + '<span><strong>' + rune.name + '</strong><small>' + equipmentCritDescription(rune, hero.equipment.runeTiers?.[rune.id] ?? 1) + '</small></span><b>'
                 + (active ? 'UNEQUIP' : owned ? full ? '3 / 3 FULL' : 'EQUIP' : chipPrice(formatNumber(price))) + '</b></button>';
         }).join('');
     };

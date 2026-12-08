@@ -1,5 +1,28 @@
 # Dice Defense presentation
 
+## Collectible dice artwork
+
+All 100 numbered dice use original illustrated, expressive rounded die
+characters with shallow top/right faces, recessed pips and sculpted motifs.
+Each 384×384 transparent WebP is shared by battlefield, Gallery, draw, deck
+and upgrade portraits. IDs, rarity values, abilities and saves are unchanged.
+
+- `assets/roster/manifest.json`: all 100 registry IDs, names, rarities, master
+  files, exact source cells/crops, alpha bounds and SHA-256 hashes.
+- `artwork/roster-sources/collectible/`: generated PNG masters, reviewed pilot,
+  style guide and exact built-in imagegen prompts, including corrections.
+- `python scripts/build-collectible-dice.py`: rebuild the current individual
+  exports and contact sheet. The older `build-roster-art.py` exports archived
+  flat artwork; use the new command for the current art direction.
+- `diceArtStyle.js`: visual palettes, idle/recoil profiles, separate rarity
+  aura strengths, common lighting notes, sprite dimensions and shadows.
+- `effects.js`: capped smoke, frost, sparks, embers and breath activations.
+  All respect the FX toggle and do not change combat values.
+- `artwork/dice-roster-contact-sheet.png`: complete 100-die thumbnail review.
+- `artwork/roster-sources/collectible/review.html`: developer-only seeded game
+  preview of representative dice beside enemies. Test placements are not saved.
+
+
 The active casino direction is installed last in `src/game/main.js`.
 Combat, scaling, Push/Farm, ownership, slot purchases, the ability tree, currency
 accounting and saves retain their existing IDs and logic. Hyperion is displayed
@@ -12,9 +35,11 @@ as **Fire Die**, gold as **chips**, and scrolls as **summon tickets**.
 | `config.js` | Palette, sprite sizes, particle cap, dice names and display-name translations |
 | `diceDefinitions.js` | Dice statistics, enemy trait specialties, innate effects, ability upgrade costs and effect values |
 | `balance.js` | Exponential reward, level upgrade and slot cost growth factors; legacy skill chip refunds |
+| `rosterBalance.js` | All 100 per-die DPS/cadence/range/role profiles, one level price curve, and shared ability tuning |
 | `blackChips.js` | Boss black-chip rewards, replay halving, and die skill level/currency requirements |
 | `diceAbilities.js` | Dice combat effects, aura cleanup, ability purchase and persistence |
 | `equipment.js` | Gear base prices and price growth, specialties, active-slot rules and save data |
+| `criticals.js` | Normal-hit base crit chance (5%), damage multiplier (2×), and chance cap (75%) |
 | `equipmentUI.js`, `equipment.css` | Selected-die loadout controls and symbol artwork |
 | `gear.js` | First-clear chest contents, merge rules, shared inventory, tiers and farm chip rate |
 | `gearUI.js`, `gear.css` | Gear inventory, chest progress, merge and equip menu |
@@ -50,6 +75,37 @@ Enemy HP, chip rewards, die damage, level upgrade costs and slot costs
 compound exponentially. Enemy count and movement speed keep their existing
 caps so high waves remain playable and performant.
 
+Regular-chip drops grow by 28% per wave (`CASINO_BALANCE.waveRewardGrowth`
+in `balance.js`). Wave 1 keeps its original drops. This raises a full wave-67
+Farm clear from about 101 million to 7.18 billion chips, before economy-die
+bonuses; failed-wave reward credits still prevent duplicate payouts. Farm
+retains its 72% reward rate. Rare-currency rewards are unchanged.
+
+Every normal die level has the same price: `ceil(75 × 1.5^(level−1))`, including
+Fire and legacy dice. Skill gates still use their existing black-chip rules.
+The reduced curve lowers a level-44 upgrade from 56.9 billion to 2.8 billion
+regular chips. Existing saved dice use the new prices automatically.
+All dice gain 32% damage and 4.5% base attack speed per level. The attack-speed
+cap is four times each die's own base cadence, keeping fast and heavy dice's
+damage growth comparable. Fire's extra burst multiplier stops at 3.5× instead
+of growing forever. Gear, purchased skills and auras apply through the existing
+systems. Coupon/Cashback remain situational team discounts/refunds.
+
+`rosterBalance.js` gives every numbered die a separate role and stat budget.
+Thunder Dragon chains farther, strikes more targets and empowers its whole
+chain on high rolls. Haste, Jade Dragon, Amplifier, Scope and Relay have stronger
+team contributions. Economy ability bonuses scale with credited kills and are
+capped at 30% in Push / 12% in Farm; failed-wave credits and generated enemies
+cannot mint repeat bonuses. Dividend pays on successful Farm clears too.
+Displacement has a shared 1.8-second recovery, preventing attack-speed upgrades
+from turning a single pull die into an infinite path lock.
+
+Run `node scripts/benchmark-dice.mjs` for deterministic 24-second encounters
+against singles, dense/spread groups, armor, flying enemies, bosses and allied
+teams at levels 1, 10 and 25. Results are in `artwork/balance/after.json`.
+These are training targets without gear/skills; actual path coverage, support,
+enemy abilities and equipment still determine the best lineup.
+
 Each die has an innate enemy matchup in `DICE_SPECIALTIES`. These use the
 existing trait and damage resolver; matching two traits on the same enemy
 applies the specialty only once. The ability panel and die deck describe
@@ -67,6 +123,15 @@ grants a chest containing 2 Tier 1 weapons and 5 Tier 1 runes. Draws are
 deterministic for the wave and uniform within each category; reruns grant no
 chest. Two copies of the same item and tier merge into the next tier, up to
 Tier 6. The strongest owned tier powers that item on each die where equipped.
+Normal projectiles roll a 5% chance for double damage, shown as large yellow
+numbers. Straight adds 4 percentage points and Royal Flush 8; Star adds 3 and
+Seven 5 at Tier 1, against all targets. Only equipped items count. Merging scales
+these bonuses using the existing gear tier factor, capped at 75% total chance.
+The abilities box and equipment footer show the selected die's total chance.
+Guaranteed critical abilities keep their own multipliers; normal crit rolls do
+not double those again. Damage-over-time ticks cannot randomly crit. Armor and
+shields still apply normally. Existing loadouts gain these effects automatically.
+
 Tap **Gear** in the top HUD to view counts, merge, and equip. Old purchased
 equipment is migrated. Repeat Farm clears give 72% of normal enemy chips.
 Slower reward growth and faster upgrade, gear, and slot costs make repeat

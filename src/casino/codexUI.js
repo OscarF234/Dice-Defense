@@ -9,7 +9,7 @@ import './codex.css';
 import './fieldGuide.css';
 
 const categories = ['Basic Combat', 'Elemental', 'Dragons', 'Arcane', 'Roll & Probability', 'Control & Utility', 'Support & Synergy', 'Economy', 'Nature & Creatures', 'Legendary & Cosmic'];
-const counter = enemy => enemy.traits.includes('armored') ? 'Bring Acid, Obsidian Dragon or magical damage to get through physical armor.'
+const counter = enemy => enemy.traits.includes('armored') ? 'Use magical or fire damage, Acid, Obsidian Dragon, or a die/equipment effect with armor piercing.'
     : enemy.traits.includes('support') || enemy.traits.includes('summoner') ? 'Focus this enemy first. Silence can interrupt its special abilities.'
         : enemy.traits.includes('regenerating') ? 'Burn and healing suppression keep its recovery under control.'
             : enemy.traits.includes('flying') ? 'Use aerial tracking, direct shots or chains. Ground effects miss.'

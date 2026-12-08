@@ -82,7 +82,7 @@ export const ENEMY_RULES = {
 };
 
 export const ABILITY_INFO = {
-    sprint: ['Sprint', 'Periodically sprints along the path.'], armor: ['Stone Armor', 'Reduces physical damage; magic bypasses armor.'],
+    sprint: ['Sprint', 'Periodically sprints along the path.'], armor: ['Stone Armor', 'Blocks physical damage unless the attack has armor piercing. Magic and fire bypass physical armor.'],
     horde: ['Horde', 'Arrives in tightly spaced groups.'], regeneration: ['Regeneration', 'Recovers a percentage of maximum HP. Burning suppresses recovery.'],
     dodge: ['Evasive Flight', 'Periodically avoids one direct projectile. Area damage still hits.'], barrier: ['Protective Barrier', 'A scaling shield regrows after a damage-free delay.'],
     restoration: ['Dark Restoration', 'Periodically heals nearby living allies.'], phase: ['Phase Shift', 'Temporarily reduces damage, without immunity.'],

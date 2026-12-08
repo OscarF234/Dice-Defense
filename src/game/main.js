@@ -13,6 +13,7 @@ import { installCasinoPresentation } from '../casino/index.js';
 import { installDiceAbilities } from '../casino/diceAbilities.js';
 import { installRosterAbilities } from '../casino/rosterAbilities.js';
 import { installCasinoEquipment } from '../casino/equipment.js';
+import { installCasinoCriticals } from '../casino/criticals.js';
 import { installEquipmentUI } from '../casino/equipmentUI.js';
 import { installGearProgression } from '../casino/gear.js';
 import { installGearUI } from '../casino/gearUI.js';
@@ -40,6 +41,7 @@ export default function StartGame() {
     installBackgroundProgress(scene);
     installCasinoPresentation(scene);
     installCasinoEquipment(scene);
+    installCasinoCriticals(scene);
     installGearProgression(scene);
     installEquipmentUI(scene);
     installGearUI(scene);

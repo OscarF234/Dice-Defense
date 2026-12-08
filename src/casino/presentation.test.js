@@ -57,7 +57,7 @@ test('dice and projectile visuals preserve coordinates, levels, targeting and at
     const scene = sceneMock(), hero = { id: 1, x: 320, y: 288, level: 8, attacks: 4, definition: { id: 'hyperion' }, statuses: new Map() };
     scene.sim.towers = [hero]; scene.shotPulses.set(1, .7); paintDice(scene, 1000); paintDice(scene, 1500);
     assert.deepEqual([hero.x, hero.y, hero.level, hero.attacks], [320, 288, 8, 4]);
-    assert.equal(scene.casinoDice.get(1).sprite.key, CASINO_ART.dice.key); assert.equal(scene.casinoDice.get(1).level.text, '8');
+    assert.equal(scene.casinoDice.get(1).sprite.key, DICE_LOOKS[0].texture); assert.equal(scene.casinoDice.get(1).level.text, '8');
     const display = scene.casinoDice.get(1); scene.sim.towers = []; paintDice(scene, 1700);
     assert.equal(scene.casinoDice.size, 0); assert.ok(display.sprite.destroyed && display.level.destroyed);
     const projectile = { x: 20, y: 30, target: { x: 50, y: 60 }, burst: true };

@@ -1,0 +1,2602 @@
+[
+  {
+    "number": 1,
+    "id": "roster-dart",
+    "name": "Dart",
+    "rarity": "Common",
+    "file": "001.webp",
+    "source": "representatives.png",
+    "sourceCell": 0,
+    "sourceBounds": [
+      0,
+      0,
+      444,
+      444
+    ],
+    "width": 384,
+    "height": 384,
+    "alphaBounds": [
+      27,
+      18,
+      356,
+      366
+    ],
+    "sha256": "3b4fbd33c5c8d2adf81297b0ab47502c1d0210d532e8ce84a86ab894c4fa183a",
+    "transparent": true,
+    "artDirection": "collectible-toy-v1"
+  },
+  {
+    "number": 2,
+    "id": "roster-cannon",
+    "name": "Cannon",
+    "rarity": "Common",
+    "file": "002.webp",
+    "source": "representatives.png",
+    "sourceCell": 3,
+    "sourceBounds": [
+      1330,
+      0,
+      1774,
+      444
+    ],
+    "width": 384,
+    "height": 384,
+    "alphaBounds": [
+      33,
+      18,
+      351,
+      366
+    ],
+    "sha256": "18906865dab145c694c1c8a62dfb7a83bac79f3b13fcb4df2a79812b82e59de5",
+    "transparent": true,
+    "artDirection": "collectible-toy-v1"
+  },
+  {
+    "number": 3,
+    "id": "roster-sniper",
+    "name": "Sniper",
+    "rarity": "Common",
+    "file": "003.webp",
+    "source": "combat-01-10.png",
+    "sourceCell": 2,
+    "sourceBounds": [
+      793,
+      0,
+      1190,
+      396
+    ],
+    "width": 384,
+    "height": 384,
+    "alphaBounds": [
+      18,
+      32,
+      366,
+      352
+    ],
+    "sha256": "c22abb3967e9e596adc02d3cebdf267cf023783564dde843d48748a5bf1672c3",
+    "transparent": true,
+    "artDirection": "collectible-toy-v1"
+  },
+  {
+    "number": 4,
+    "id": "roster-gatling",
+    "name": "Gatling",
+    "rarity": "Rare",
+    "file": "004.webp",
+    "source": "combat-01-10.png",
+    "sourceCell": 3,
+    "sourceBounds": [
+      1190,
+      0,
+      1586,
+      396
+    ],
+    "width": 384,
+    "height": 384,
+    "alphaBounds": [
+      18,
+      55,
+      366,
+      329
+    ],
+    "sha256": "efdfba6fbc698c676b159fb040f37fc951599bb5c36e7f4c401297a276068534",
+    "transparent": true,
+    "artDirection": "collectible-toy-v1"
+  },
+  {
+    "number": 5,
+    "id": "roster-piercing",
+    "name": "Piercing",
+    "rarity": "Common",
+    "file": "005.webp",
+    "source": "combat-01-10.png",
+    "sourceCell": 4,
+    "sourceBounds": [
+      1586,
+      0,
+      1983,
+      396
+    ],
+    "width": 384,
+    "height": 384,
+    "alphaBounds": [
+      18,
+      49,
+      366,
+      335
+    ],
+    "sha256": "060617902d62617488a2312f31092d38e9615f56371eb20930be59f339e1ad01",
+    "transparent": true,
+    "artDirection": "collectible-toy-v1"
+  },
+  {
+    "number": 6,
+    "id": "roster-scatter",
+    "name": "Scatter",
+    "rarity": "Common",
+    "file": "006.webp",
+    "source": "combat-01-10.png",
+    "sourceCell": 5,
+    "sourceBounds": [
+      0,
+      396,
+      397,
+      793
+    ],
+    "width": 384,
+    "height": 384,
+    "alphaBounds": [
+      21,
+      37,
+      363,
+      347
+    ],
+    "sha256": "3e30bc261898731d37014bbd0b923640939767a3bf502aedce65a4294c0bba6f",
+    "transparent": true,
+    "artDirection": "collectible-toy-v1"
+  },
+  {
+    "number": 7,
+    "id": "roster-ricochet",
+    "name": "Ricochet",
+    "rarity": "Common",
+    "file": "007.webp",
+    "source": "combat-01-10.png",
+    "sourceCell": 6,
+    "sourceBounds": [
+      397,
+      396,
+      793,
+      793
+    ],
+    "width": 384,
+    "height": 384,
+    "alphaBounds": [
+      28,
+      39,
+      355,
+      345
+    ],
+    "sha256": "a1190b972e23817cc98ed5d46b3a5ed44b813a054ea652e68944b83578fb1c79",
+    "transparent": true,
+    "artDirection": "collectible-toy-v1"
+  },
+  {
+    "number": 8,
+    "id": "roster-mortar",
+    "name": "Mortar",
+    "rarity": "Rare",
+    "file": "008.webp",
+    "source": "combat-01-10.png",
+    "sourceCell": 7,
+    "sourceBounds": [
+      793,
+      396,
+      1190,
+      793
+    ],
+    "width": 384,
+    "height": 384,
+    "alphaBounds": [
+      27,
+      18,
+      356,
+      366
+    ],
+    "sha256": "7bbc332456a56a02be4c70ae22b5e1616a1152261cb87ca6fd6e8cfca3ff317e",
+    "transparent": true,
+    "artDirection": "collectible-toy-v1"
+  },
+  {
+    "number": 9,
+    "id": "roster-boomerang",
+    "name": "Boomerang",
+    "rarity": "Rare",
+    "file": "009.webp",
+    "source": "combat-01-10.png",
+    "sourceCell": 8,
+    "sourceBounds": [
+      1190,
+      396,
+      1586,
+      793
+    ],
+    "width": 384,
+    "height": 384,
+    "alphaBounds": [
+      18,
+      39,
+      365,
+      345
+    ],
+    "sha256": "a67a64efe88ca25abcb0cb1621b92c19c3974c4f426c622a9962d072a838ba69",
+    "transparent": true,
+    "artDirection": "collectible-toy-v1"
+  },
+  {
+    "number": 10,
+    "id": "roster-executioner",
+    "name": "Executioner",
+    "rarity": "Rare",
+    "file": "010.webp",
+    "source": "combat-01-10.png",
+    "sourceCell": 9,
+    "sourceBounds": [
+      1586,
+      396,
+      1983,
+      793
+    ],
+    "width": 384,
+    "height": 384,
+    "alphaBounds": [
+      20,
+      37,
+      364,
+      347
+    ],
+    "sha256": "c959a592d5823db12e9bb3f51e74e62f0f67e06e406e672d112b5dc43726df73",
+    "transparent": true,
+    "artDirection": "collectible-toy-v1"
+  },
+  {
+    "number": 11,
+    "id": "roster-flame",
+    "name": "Flame",
+    "rarity": "Common",
+    "file": "011.webp",
+    "source": "representatives.png",
+    "sourceCell": 1,
+    "sourceBounds": [
+      444,
+      0,
+      887,
+      444
+    ],
+    "width": 384,
+    "height": 384,
+    "alphaBounds": [
+      37,
+      18,
+      347,
+      366
+    ],
+    "sha256": "50861a4f83ff1f07a57c723ef6ea4d7fb88d1f52aa014f7bbe4860b371c11384",
+    "transparent": true,
+    "artDirection": "collectible-toy-v1"
+  },
+  {
+    "number": 12,
+    "id": "roster-frost",
+    "name": "Frost",
+    "rarity": "Common",
+    "file": "012.webp",
+    "source": "representatives.png",
+    "sourceCell": 2,
+    "sourceBounds": [
+      887,
+      0,
+      1330,
+      444
+    ],
+    "width": 384,
+    "height": 384,
+    "alphaBounds": [
+      18,
+      34,
+      366,
+      349
+    ],
+    "sha256": "dd81ac105f969b9d1ccba8c509115ed1d6c2e21f5ee5a244233c140951aa3cbe",
+    "transparent": true,
+    "artDirection": "collectible-toy-v1"
+  },
+  {
+    "number": 13,
+    "id": "roster-lightning",
+    "name": "Lightning",
+    "rarity": "Common",
+    "file": "013.webp",
+    "source": "elemental-11-20.png",
+    "sourceCell": 2,
+    "sourceBounds": [
+      793,
+      0,
+      1190,
+      396
+    ],
+    "width": 384,
+    "height": 384,
+    "alphaBounds": [
+      32,
+      44,
+      351,
+      340
+    ],
+    "sha256": "107ef9cfc2824115c53e3de5a0fbd18aad0f06e52d56ee068096e7b8c28b9b11",
+    "transparent": true,
+    "artDirection": "collectible-toy-v1"
+  },
+  {
+    "number": 14,
+    "id": "roster-venom",
+    "name": "Venom",
+    "rarity": "Common",
+    "file": "014.webp",
+    "source": "elemental-11-20.png",
+    "sourceCell": 3,
+    "sourceBounds": [
+      1190,
+      0,
+      1586,
+      396
+    ],
+    "width": 384,
+    "height": 384,
+    "alphaBounds": [
+      35,
+      34,
+      348,
+      350
+    ],
+    "sha256": "dbd6f446eb973f067876bc1431dd4fa368cce4627e56cb2fdffdfa1523da9d27",
+    "transparent": true,
+    "artDirection": "collectible-toy-v1"
+  },
+  {
+    "number": 15,
+    "id": "roster-acid",
+    "name": "Acid",
+    "rarity": "Rare",
+    "file": "015.webp",
+    "source": "elemental-11-20.png",
+    "sourceCell": 4,
+    "sourceBounds": [
+      1586,
+      0,
+      1983,
+      396
+    ],
+    "width": 384,
+    "height": 384,
+    "alphaBounds": [
+      28,
+      38,
+      355,
+      346
+    ],
+    "sha256": "e25f07aaecc4c0abc5648236652d7a68330663eebc804189b1c203d9ea74aa86",
+    "transparent": true,
+    "artDirection": "collectible-toy-v1"
+  },
+  {
+    "number": 16,
+    "id": "roster-gale",
+    "name": "Gale",
+    "rarity": "Rare",
+    "file": "016.webp",
+    "source": "elemental-11-20.png",
+    "sourceCell": 5,
+    "sourceBounds": [
+      0,
+      396,
+      397,
+      793
+    ],
+    "width": 384,
+    "height": 384,
+    "alphaBounds": [
+      19,
+      40,
+      365,
+      344
+    ],
+    "sha256": "9bd41a7ce14d0b8fb23c855514677e62185eb6d76b4f70a99678912a6d492a41",
+    "transparent": true,
+    "artDirection": "collectible-toy-v1"
+  },
+  {
+    "number": 17,
+    "id": "roster-earthquake",
+    "name": "Earthquake",
+    "rarity": "Rare",
+    "file": "017.webp",
+    "source": "elemental-11-20.png",
+    "sourceCell": 6,
+    "sourceBounds": [
+      397,
+      396,
+      793,
+      793
+    ],
+    "width": 384,
+    "height": 384,
+    "alphaBounds": [
+      26,
+      39,
+      358,
+      344
+    ],
+    "sha256": "78286487bd35300f2acc6ffca4587a2fd559dbf402185593eed81e2824a60b5b",
+    "transparent": true,
+    "artDirection": "collectible-toy-v1"
+  },
+  {
+    "number": 18,
+    "id": "roster-tidal",
+    "name": "Tidal",
+    "rarity": "Rare",
+    "file": "018.webp",
+    "source": "elemental-11-20.png",
+    "sourceCell": 7,
+    "sourceBounds": [
+      793,
+      396,
+      1190,
+      793
+    ],
+    "width": 384,
+    "height": 384,
+    "alphaBounds": [
+      26,
+      40,
+      357,
+      343
+    ],
+    "sha256": "3476a31a2a425e0ee5d511811492752e36e85dd409808a6a55e901832028a89d",
+    "transparent": true,
+    "artDirection": "collectible-toy-v1"
+  },
+  {
+    "number": 19,
+    "id": "roster-solar",
+    "name": "Solar",
+    "rarity": "Rare",
+    "file": "019.webp",
+    "source": "elemental-11-20.png",
+    "sourceCell": 8,
+    "sourceBounds": [
+      1190,
+      396,
+      1586,
+      793
+    ],
+    "width": 384,
+    "height": 384,
+    "alphaBounds": [
+      27,
+      37,
+      357,
+      347
+    ],
+    "sha256": "1b6b2113062d6bf9aaee1cf049dc9e8e68574cf00b174b53064d009a6761f4ff",
+    "transparent": true,
+    "artDirection": "collectible-toy-v1"
+  },
+  {
+    "number": 20,
+    "id": "roster-lunar",
+    "name": "Lunar",
+    "rarity": "Epic",
+    "file": "020.webp",
+    "source": "elemental-11-20.png",
+    "sourceCell": 9,
+    "sourceBounds": [
+      1586,
+      396,
+      1983,
+      793
+    ],
+    "width": 384,
+    "height": 384,
+    "alphaBounds": [
+      29,
+      40,
+      355,
+      343
+    ],
+    "sha256": "75c425d876a0ff7e95cb43efa74111c583c8da1da60320c5a2f19bfb3d6db5e6",
+    "transparent": true,
+    "artDirection": "collectible-toy-v1"
+  },
+  {
+    "number": 21,
+    "id": "roster-flame-dragon",
+    "name": "Flame Dragon",
+    "rarity": "Epic",
+    "file": "021.webp",
+    "source": "representatives.png",
+    "sourceCell": 5,
+    "sourceBounds": [
+      444,
+      444,
+      887,
+      887
+    ],
+    "width": 384,
+    "height": 384,
+    "alphaBounds": [
+      18,
+      43,
+      366,
+      341
+    ],
+    "sha256": "491224c1a72c1b9823b1c36737b7b8d1f8180ce9aaf0f3d2f0c03d6c32cf4c39",
+    "transparent": true,
+    "artDirection": "collectible-toy-v1"
+  },
+  {
+    "number": 22,
+    "id": "roster-frost-dragon",
+    "name": "Frost Dragon",
+    "rarity": "Epic",
+    "file": "022.webp",
+    "source": "dragon-21-30.png",
+    "sourceCell": 1,
+    "sourceBounds": [
+      397,
+      0,
+      793,
+      396
+    ],
+    "width": 384,
+    "height": 384,
+    "alphaBounds": [
+      22,
+      40,
+      362,
+      344
+    ],
+    "sha256": "2818bd4641b588fe3e4cd6f9489032691ddfb5393540b914c87341793363933c",
+    "transparent": true,
+    "artDirection": "collectible-toy-v1"
+  },
+  {
+    "number": 23,
+    "id": "roster-thunder-dragon",
+    "name": "Thunder Dragon",
+    "rarity": "Epic",
+    "file": "023.webp",
+    "source": "dragon-21-30.png",
+    "sourceCell": 2,
+    "sourceBounds": [
+      793,
+      0,
+      1190,
+      396
+    ],
+    "width": 384,
+    "height": 384,
+    "alphaBounds": [
+      18,
+      44,
+      366,
+      340
+    ],
+    "sha256": "5c992ef711f2db993d00e8ce617b64c2aa27a902d040eebfe8ed3c65637e28dd",
+    "transparent": true,
+    "artDirection": "collectible-toy-v1"
+  },
+  {
+    "number": 24,
+    "id": "roster-jade-dragon",
+    "name": "Jade Dragon",
+    "rarity": "Epic",
+    "file": "024.webp",
+    "source": "dragon-21-30.png",
+    "sourceCell": 3,
+    "sourceBounds": [
+      1190,
+      0,
+      1586,
+      396
+    ],
+    "width": 384,
+    "height": 384,
+    "alphaBounds": [
+      18,
+      54,
+      366,
+      329
+    ],
+    "sha256": "fb5f52254c9399613571ca25181d8a65a0e6c7281f251e96ca6aa91a2bb51c9a",
+    "transparent": true,
+    "artDirection": "collectible-toy-v1"
+  },
+  {
+    "number": 25,
+    "id": "roster-obsidian-dragon",
+    "name": "Obsidian Dragon",
+    "rarity": "Epic",
+    "file": "025.webp",
+    "source": "dragon-21-30.png",
+    "sourceCell": 4,
+    "sourceBounds": [
+      1586,
+      0,
+      1983,
+      396
+    ],
+    "width": 384,
+    "height": 384,
+    "alphaBounds": [
+      18,
+      49,
+      366,
+      335
+    ],
+    "sha256": "a1adb6d5c83d1db4dd2c383fe2994ad959f42259f818b0bd0609db131850eaa1",
+    "transparent": true,
+    "artDirection": "collectible-toy-v1"
+  },
+  {
+    "number": 26,
+    "id": "roster-crystal-dragon",
+    "name": "Crystal Dragon",
+    "rarity": "Epic",
+    "file": "026.webp",
+    "source": "dragon-21-30.png",
+    "sourceCell": 5,
+    "sourceBounds": [
+      0,
+      396,
+      397,
+      793
+    ],
+    "width": 384,
+    "height": 384,
+    "alphaBounds": [
+      18,
+      43,
+      366,
+      341
+    ],
+    "sha256": "8476e969619b7f13aae85e18d679483a020097df3afa3c5824e214dcb75a2add",
+    "transparent": true,
+    "artDirection": "collectible-toy-v1"
+  },
+  {
+    "number": 27,
+    "id": "roster-golden-dragon",
+    "name": "Golden Dragon",
+    "rarity": "Legendary",
+    "file": "027.webp",
+    "source": "dragon-21-30.png",
+    "sourceCell": 6,
+    "sourceBounds": [
+      397,
+      396,
+      793,
+      793
+    ],
+    "width": 384,
+    "height": 384,
+    "alphaBounds": [
+      18,
+      43,
+      366,
+      341
+    ],
+    "sha256": "aa8c80b868a5a6bb216ae3ce9957614a9fc218608da1c32bca276a9c1fe49617",
+    "transparent": true,
+    "artDirection": "collectible-toy-v1"
+  },
+  {
+    "number": 28,
+    "id": "roster-hydra-dragon",
+    "name": "Hydra Dragon",
+    "rarity": "Legendary",
+    "file": "028.webp",
+    "source": "dragon-21-30.png",
+    "sourceCell": 7,
+    "sourceBounds": [
+      793,
+      396,
+      1190,
+      793
+    ],
+    "width": 384,
+    "height": 384,
+    "alphaBounds": [
+      18,
+      54,
+      366,
+      329
+    ],
+    "sha256": "0bff3a3e4816974feeaad8a1910448f5ed50fd01549985ab91796b52a9083ae9",
+    "transparent": true,
+    "artDirection": "collectible-toy-v1"
+  },
+  {
+    "number": 29,
+    "id": "roster-moon-dragon",
+    "name": "Moon Dragon",
+    "rarity": "Legendary",
+    "file": "029.webp",
+    "source": "dragon-21-30.png",
+    "sourceCell": 8,
+    "sourceBounds": [
+      1190,
+      396,
+      1586,
+      793
+    ],
+    "width": 384,
+    "height": 384,
+    "alphaBounds": [
+      18,
+      56,
+      366,
+      328
+    ],
+    "sha256": "295d7b770912973cebe7ffb2b7242b8458c8d514e746987d31238b57387626eb",
+    "transparent": true,
+    "artDirection": "collectible-toy-v1"
+  },
+  {
+    "number": 30,
+    "id": "roster-ancient-dragon",
+    "name": "Ancient Dragon",
+    "rarity": "Mythic",
+    "file": "030.webp",
+    "source": "dragon-21-30.png",
+    "sourceCell": 9,
+    "sourceBounds": [
+      1586,
+      396,
+      1983,
+      793
+    ],
+    "width": 384,
+    "height": 384,
+    "alphaBounds": [
+      18,
+      47,
+      366,
+      336
+    ],
+    "sha256": "7cf08953fe804173fd8a88b6d0ad931a8d32401f2247d3a799f2ff95c3da0e0b",
+    "transparent": true,
+    "artDirection": "collectible-toy-v1"
+  },
+  {
+    "number": 31,
+    "id": "roster-rune",
+    "name": "Rune",
+    "rarity": "Rare",
+    "file": "031.webp",
+    "source": "arcane-31-40.png",
+    "sourceCell": 0,
+    "sourceBounds": [
+      0,
+      0,
+      397,
+      396
+    ],
+    "width": 384,
+    "height": 384,
+    "alphaBounds": [
+      20,
+      33,
+      364,
+      350
+    ],
+    "sha256": "8790779202c23fe0b467387eca0d63d2bbbd18180231f66793325f49d008bf34",
+    "transparent": true,
+    "artDirection": "collectible-toy-v1"
+  },
+  {
+    "number": 32,
+    "id": "roster-curse",
+    "name": "Curse",
+    "rarity": "Rare",
+    "file": "032.webp",
+    "source": "arcane-31-40.png",
+    "sourceCell": 1,
+    "sourceBounds": [
+      397,
+      0,
+      793,
+      396
+    ],
+    "width": 384,
+    "height": 384,
+    "alphaBounds": [
+      18,
+      35,
+      366,
+      348
+    ],
+    "sha256": "2c784285de368b33f0aaa849e141d213aec4640365d7dbdedbde830cdb909f42",
+    "transparent": true,
+    "artDirection": "collectible-toy-v1"
+  },
+  {
+    "number": 33,
+    "id": "roster-gravity",
+    "name": "Gravity",
+    "rarity": "Rare",
+    "file": "033.webp",
+    "source": "arcane-31-40.png",
+    "sourceCell": 2,
+    "sourceBounds": [
+      793,
+      0,
+      1190,
+      396
+    ],
+    "width": 384,
+    "height": 384,
+    "alphaBounds": [
+      23,
+      33,
+      361,
+      351
+    ],
+    "sha256": "38b6e99b3b6d906a5f46112a364b2ee3cf4274c037a0c25353ead28db6fce1af",
+    "transparent": true,
+    "artDirection": "collectible-toy-v1"
+  },
+  {
+    "number": 34,
+    "id": "roster-time",
+    "name": "Time",
+    "rarity": "Epic",
+    "file": "034.webp",
+    "source": "arcane-31-40.png",
+    "sourceCell": 3,
+    "sourceBounds": [
+      1190,
+      0,
+      1586,
+      396
+    ],
+    "width": 384,
+    "height": 384,
+    "alphaBounds": [
+      31,
+      33,
+      353,
+      351
+    ],
+    "sha256": "e47d51a77ac81d809ccf7468422a69d808378f59f236823fccf8831daa277a25",
+    "transparent": true,
+    "artDirection": "collectible-toy-v1"
+  },
+  {
+    "number": 35,
+    "id": "roster-mirror",
+    "name": "Mirror",
+    "rarity": "Epic",
+    "file": "035.webp",
+    "source": "arcane-31-40.png",
+    "sourceCell": 4,
+    "sourceBounds": [
+      1586,
+      0,
+      1983,
+      396
+    ],
+    "width": 384,
+    "height": 384,
+    "alphaBounds": [
+      26,
+      30,
+      358,
+      354
+    ],
+    "sha256": "9bf590329d41b6864783a72fe485b202b22ec6681aff97de7238610d0f28770c",
+    "transparent": true,
+    "artDirection": "collectible-toy-v1"
+  },
+  {
+    "number": 36,
+    "id": "roster-portal",
+    "name": "Portal",
+    "rarity": "Epic",
+    "file": "036.webp",
+    "source": "arcane-31-40.png",
+    "sourceCell": 5,
+    "sourceBounds": [
+      0,
+      396,
+      397,
+      793
+    ],
+    "width": 384,
+    "height": 384,
+    "alphaBounds": [
+      20,
+      28,
+      363,
+      356
+    ],
+    "sha256": "77e606702d16f969738b445a47f909cc5dffad271dc10f3b35ea74c2517a8e76",
+    "transparent": true,
+    "artDirection": "collectible-toy-v1"
+  },
+  {
+    "number": 37,
+    "id": "roster-hex",
+    "name": "Hex",
+    "rarity": "Epic",
+    "file": "037.webp",
+    "source": "arcane-31-40.png",
+    "sourceCell": 6,
+    "sourceBounds": [
+      397,
+      396,
+      793,
+      793
+    ],
+    "width": 384,
+    "height": 384,
+    "alphaBounds": [
+      21,
+      31,
+      362,
+      352
+    ],
+    "sha256": "828134cd8ffd4dffb12e6572f5fd82e494923996c0a67b0bb5eac9e03e886874",
+    "transparent": true,
+    "artDirection": "collectible-toy-v1"
+  },
+  {
+    "number": 38,
+    "id": "roster-prism",
+    "name": "Prism",
+    "rarity": "Epic",
+    "file": "038.webp",
+    "source": "arcane-31-40.png",
+    "sourceCell": 7,
+    "sourceBounds": [
+      793,
+      396,
+      1190,
+      793
+    ],
+    "width": 384,
+    "height": 384,
+    "alphaBounds": [
+      21,
+      31,
+      362,
+      352
+    ],
+    "sha256": "961868d2c7afe3d8aae9ca01d04b123cc2e3e44224de7dd35bcc1fd24d250e39",
+    "transparent": true,
+    "artDirection": "collectible-toy-v1"
+  },
+  {
+    "number": 39,
+    "id": "roster-silence",
+    "name": "Silence",
+    "rarity": "Legendary",
+    "file": "039.webp",
+    "source": "arcane-31-40.png",
+    "sourceCell": 8,
+    "sourceBounds": [
+      1190,
+      396,
+      1586,
+      793
+    ],
+    "width": 384,
+    "height": 384,
+    "alphaBounds": [
+      20,
+      28,
+      363,
+      355
+    ],
+    "sha256": "b83c43308261ff143e629ef1fd2a50546a3c717d6a11b1f0b5b77b09fe2be2df",
+    "transparent": true,
+    "artDirection": "collectible-toy-v1"
+  },
+  {
+    "number": 40,
+    "id": "roster-spellbook",
+    "name": "Spellbook",
+    "rarity": "Legendary",
+    "file": "040.webp",
+    "source": "arcane-31-40.png",
+    "sourceCell": 9,
+    "sourceBounds": [
+      1586,
+      396,
+      1983,
+      793
+    ],
+    "width": 384,
+    "height": 384,
+    "alphaBounds": [
+      18,
+      31,
+      366,
+      353
+    ],
+    "sha256": "1864dee680b7b5e562ff45696c2ae1cdf3b362dc048f4b67998e33d66cd3f55b",
+    "transparent": true,
+    "artDirection": "collectible-toy-v1"
+  },
+  {
+    "number": 41,
+    "id": "roster-lucky",
+    "name": "Lucky",
+    "rarity": "Legendary",
+    "file": "041.webp",
+    "source": "representatives.png",
+    "sourceCell": 4,
+    "sourceBounds": [
+      0,
+      444,
+      444,
+      887
+    ],
+    "width": 384,
+    "height": 384,
+    "alphaBounds": [
+      18,
+      28,
+      366,
+      356
+    ],
+    "sha256": "7f858e15d4a3dbd5f6c8f1143f66a1372015f7e511c80f5d042043898e18ba27",
+    "transparent": true,
+    "artDirection": "collectible-toy-v1"
+  },
+  {
+    "number": 42,
+    "id": "roster-loaded",
+    "name": "Loaded",
+    "rarity": "Legendary",
+    "file": "042.webp",
+    "source": "casino-41-50.png",
+    "sourceCell": 1,
+    "sourceBounds": [
+      397,
+      0,
+      793,
+      396
+    ],
+    "width": 384,
+    "height": 384,
+    "alphaBounds": [
+      27,
+      23,
+      357,
+      360
+    ],
+    "sha256": "752898d19e854683dbb29ec8d41fd20eb46744f45125aecb972bc21ce9890409",
+    "transparent": true,
+    "artDirection": "collectible-toy-v1"
+  },
+  {
+    "number": 43,
+    "id": "roster-snake-eyes",
+    "name": "Snake Eyes",
+    "rarity": "Rare",
+    "file": "043.webp",
+    "source": "casino-41-50.png",
+    "sourceCell": 2,
+    "sourceBounds": [
+      793,
+      0,
+      1190,
+      396
+    ],
+    "width": 384,
+    "height": 384,
+    "alphaBounds": [
+      22,
+      22,
+      362,
+      362
+    ],
+    "sha256": "717694e7cd38bb09f5943a22f5841a96ca194e3cbb7098944d7c514a2f68fca9",
+    "transparent": true,
+    "artDirection": "collectible-toy-v1"
+  },
+  {
+    "number": 44,
+    "id": "roster-doubles",
+    "name": "Doubles",
+    "rarity": "Rare",
+    "file": "044.webp",
+    "source": "casino-41-50.png",
+    "sourceCell": 3,
+    "sourceBounds": [
+      1190,
+      0,
+      1586,
+      396
+    ],
+    "width": 384,
+    "height": 384,
+    "alphaBounds": [
+      22,
+      23,
+      362,
+      361
+    ],
+    "sha256": "cf32313d559c0d0184d4cc1bf4a079c3bcc62a7bb3c030718855571d13033b41",
+    "transparent": true,
+    "artDirection": "collectible-toy-v1"
+  },
+  {
+    "number": 45,
+    "id": "roster-jackpot",
+    "name": "Jackpot",
+    "rarity": "Epic",
+    "file": "045.webp",
+    "source": "casino-41-50.png",
+    "sourceCell": 4,
+    "sourceBounds": [
+      1586,
+      0,
+      1983,
+      396
+    ],
+    "width": 384,
+    "height": 384,
+    "alphaBounds": [
+      23,
+      23,
+      360,
+      361
+    ],
+    "sha256": "70cb2e5e93b630bc9b03ce071b91b52101ab05c7551609f2899c5e7ae5498a47",
+    "transparent": true,
+    "artDirection": "collectible-toy-v1"
+  },
+  {
+    "number": 46,
+    "id": "roster-roulette",
+    "name": "Roulette",
+    "rarity": "Rare",
+    "file": "046.webp",
+    "source": "casino-41-50.png",
+    "sourceCell": 5,
+    "sourceBounds": [
+      0,
+      396,
+      397,
+      793
+    ],
+    "width": 384,
+    "height": 384,
+    "alphaBounds": [
+      20,
+      18,
+      363,
+      366
+    ],
+    "sha256": "977847ec305e08384736e98df3c2ca4452727023a692597dde4c142e260a8a29",
+    "transparent": true,
+    "artDirection": "collectible-toy-v1"
+  },
+  {
+    "number": 47,
+    "id": "roster-coinflip",
+    "name": "Coinflip",
+    "rarity": "Common",
+    "file": "047.webp",
+    "source": "casino-41-50.png",
+    "sourceCell": 6,
+    "sourceBounds": [
+      397,
+      396,
+      793,
+      793
+    ],
+    "width": 384,
+    "height": 384,
+    "alphaBounds": [
+      21,
+      22,
+      362,
+      362
+    ],
+    "sha256": "cf427bf709ec229783cd47e04f05ccbb08362eece116b9354b288cc91df6070d",
+    "transparent": true,
+    "artDirection": "collectible-toy-v1"
+  },
+  {
+    "number": 48,
+    "id": "roster-high-roller",
+    "name": "High Roller",
+    "rarity": "Epic",
+    "file": "048.webp",
+    "source": "casino-41-50.png",
+    "sourceCell": 7,
+    "sourceBounds": [
+      793,
+      396,
+      1190,
+      793
+    ],
+    "width": 384,
+    "height": 384,
+    "alphaBounds": [
+      21,
+      20,
+      363,
+      364
+    ],
+    "sha256": "4526818ee866d81238d1142b45ac62499e1d805dec04a919704f1f1281775274",
+    "transparent": true,
+    "artDirection": "collectible-toy-v1"
+  },
+  {
+    "number": 49,
+    "id": "roster-comeback",
+    "name": "Comeback",
+    "rarity": "Rare",
+    "file": "049.webp",
+    "source": "casino-41-50.png",
+    "sourceCell": 8,
+    "sourceBounds": [
+      1190,
+      396,
+      1586,
+      793
+    ],
+    "width": 384,
+    "height": 384,
+    "alphaBounds": [
+      18,
+      37,
+      366,
+      347
+    ],
+    "sha256": "e032ac45097c36815d6748e5716444bab9f7a485cf8cdd3b16be2c59488810da",
+    "transparent": true,
+    "artDirection": "collectible-toy-v1"
+  },
+  {
+    "number": 50,
+    "id": "roster-wildcard",
+    "name": "Wildcard",
+    "rarity": "Mythic",
+    "file": "050.webp",
+    "source": "casino-41-50.png",
+    "sourceCell": 9,
+    "sourceBounds": [
+      1586,
+      396,
+      1983,
+      793
+    ],
+    "width": 384,
+    "height": 384,
+    "alphaBounds": [
+      18,
+      21,
+      366,
+      363
+    ],
+    "sha256": "83c6f326c3b4fc5d445b6f7addcf6d94c8e12a2425a5d51f3458bb3f2b2be095",
+    "transparent": true,
+    "artDirection": "collectible-toy-v1"
+  },
+  {
+    "number": 51,
+    "id": "roster-glue",
+    "name": "Glue",
+    "rarity": "Common",
+    "file": "051.webp",
+    "source": "control-51-60.png",
+    "sourceCell": 0,
+    "sourceBounds": [
+      0,
+      0,
+      397,
+      396
+    ],
+    "width": 384,
+    "height": 384,
+    "alphaBounds": [
+      19,
+      23,
+      365,
+      360
+    ],
+    "sha256": "70055927232cbd8e17b575d3b7d26216f07331ade66f60c0ee0872f97d8a0a58",
+    "transparent": true,
+    "artDirection": "collectible-toy-v1"
+  },
+  {
+    "number": 52,
+    "id": "roster-chain",
+    "name": "Chain",
+    "rarity": "Rare",
+    "file": "052.webp",
+    "source": "control-51-60.png",
+    "sourceCell": 1,
+    "sourceBounds": [
+      397,
+      0,
+      793,
+      396
+    ],
+    "width": 384,
+    "height": 384,
+    "alphaBounds": [
+      21,
+      32,
+      363,
+      352
+    ],
+    "sha256": "56897ba94ff148566655d6098ad0d4fcbc010263cc11ba8cb0c10a57f5851bf8",
+    "transparent": true,
+    "artDirection": "collectible-toy-v1"
+  },
+  {
+    "number": 53,
+    "id": "roster-quicksand",
+    "name": "Quicksand",
+    "rarity": "Rare",
+    "file": "053.webp",
+    "source": "control-51-60.png",
+    "sourceCell": 2,
+    "sourceBounds": [
+      793,
+      0,
+      1190,
+      396
+    ],
+    "width": 384,
+    "height": 384,
+    "alphaBounds": [
+      20,
+      28,
+      364,
+      355
+    ],
+    "sha256": "d79669832be8fbfd3f302d1c463c6010360eb5d7bdb474d67e8883fd22261e62",
+    "transparent": true,
+    "artDirection": "collectible-toy-v1"
+  },
+  {
+    "number": 54,
+    "id": "roster-mine",
+    "name": "Mine",
+    "rarity": "Common",
+    "file": "054.webp",
+    "source": "control-51-60.png",
+    "sourceCell": 3,
+    "sourceBounds": [
+      1190,
+      0,
+      1586,
+      396
+    ],
+    "width": 384,
+    "height": 384,
+    "alphaBounds": [
+      24,
+      18,
+      360,
+      366
+    ],
+    "sha256": "44d314c3a3b1e0506c88c0915e579e4d1c40d7e01dcc73341b9f5a309ee3638d",
+    "transparent": true,
+    "artDirection": "collectible-toy-v1"
+  },
+  {
+    "number": 55,
+    "id": "roster-magnet",
+    "name": "Magnet",
+    "rarity": "Epic",
+    "file": "055.webp",
+    "source": "control-51-60.png",
+    "sourceCell": 4,
+    "sourceBounds": [
+      1586,
+      0,
+      1983,
+      396
+    ],
+    "width": 384,
+    "height": 384,
+    "alphaBounds": [
+      22,
+      31,
+      362,
+      352
+    ],
+    "sha256": "9f9da37505fe79c96e1f0432f0d65d67cac638b41cc38dd65bc32675d1bbdd8c",
+    "transparent": true,
+    "artDirection": "collectible-toy-v1"
+  },
+  {
+    "number": 56,
+    "id": "roster-repulsion",
+    "name": "Repulsion",
+    "rarity": "Epic",
+    "file": "056.webp",
+    "source": "control-51-60.png",
+    "sourceCell": 5,
+    "sourceBounds": [
+      0,
+      396,
+      397,
+      793
+    ],
+    "width": 384,
+    "height": 384,
+    "alphaBounds": [
+      20,
+      28,
+      364,
+      355
+    ],
+    "sha256": "ae5c96ce7d5666aebf9f3bd82532fcffbd241c250d6906a1138d6e842876ff84",
+    "transparent": true,
+    "artDirection": "collectible-toy-v1"
+  },
+  {
+    "number": 57,
+    "id": "roster-frostbite",
+    "name": "Frostbite",
+    "rarity": "Common",
+    "file": "057.webp",
+    "source": "control-51-60.png",
+    "sourceCell": 6,
+    "sourceBounds": [
+      397,
+      396,
+      793,
+      793
+    ],
+    "width": 384,
+    "height": 384,
+    "alphaBounds": [
+      24,
+      27,
+      360,
+      356
+    ],
+    "sha256": "8bf25156972c7c86e5cd5d53d1cb33cb48746f07020d4104381ff9b5533f3e5a",
+    "transparent": true,
+    "artDirection": "collectible-toy-v1"
+  },
+  {
+    "number": 58,
+    "id": "roster-beacon",
+    "name": "Beacon",
+    "rarity": "Rare",
+    "file": "058.webp",
+    "source": "control-51-60.png",
+    "sourceCell": 7,
+    "sourceBounds": [
+      793,
+      396,
+      1190,
+      793
+    ],
+    "width": 384,
+    "height": 384,
+    "alphaBounds": [
+      27,
+      20,
+      356,
+      363
+    ],
+    "sha256": "769e536083ad9d6d2bba715608fbb5d6e581cb85e7aff283931c1c9831f5179d",
+    "transparent": true,
+    "artDirection": "collectible-toy-v1"
+  },
+  {
+    "number": 59,
+    "id": "roster-dispel",
+    "name": "Dispel",
+    "rarity": "Rare",
+    "file": "059.webp",
+    "source": "control-51-60.png",
+    "sourceCell": 8,
+    "sourceBounds": [
+      1190,
+      396,
+      1586,
+      793
+    ],
+    "width": 384,
+    "height": 384,
+    "alphaBounds": [
+      24,
+      28,
+      359,
+      356
+    ],
+    "sha256": "ee27f4f8b59abae8be8eabe438c1ebbd7bfe55e36b765b9255d18a5f2e5ee1fb",
+    "transparent": true,
+    "artDirection": "collectible-toy-v1"
+  },
+  {
+    "number": 60,
+    "id": "roster-warden",
+    "name": "Warden",
+    "rarity": "Epic",
+    "file": "060.webp",
+    "source": "control-51-60.png",
+    "sourceCell": 9,
+    "sourceBounds": [
+      1586,
+      396,
+      1983,
+      793
+    ],
+    "width": 384,
+    "height": 384,
+    "alphaBounds": [
+      23,
+      18,
+      361,
+      366
+    ],
+    "sha256": "eada7fac6d745c768f91cc151e14d4671dae7dfbad82c571b27f07cff69f6e9f",
+    "transparent": true,
+    "artDirection": "collectible-toy-v1"
+  },
+  {
+    "number": 61,
+    "id": "roster-haste",
+    "name": "Haste",
+    "rarity": "Common",
+    "file": "061.webp",
+    "source": "representatives.png",
+    "sourceCell": 6,
+    "sourceBounds": [
+      887,
+      444,
+      1330,
+      887
+    ],
+    "width": 384,
+    "height": 384,
+    "alphaBounds": [
+      18,
+      30,
+      366,
+      353
+    ],
+    "sha256": "7c13c3880aa4e4aa0762e61eb51966af80aefcfafba7aa47c1a952be9ded6eda",
+    "transparent": true,
+    "artDirection": "collectible-toy-v1"
+  },
+  {
+    "number": 62,
+    "id": "roster-scope",
+    "name": "Scope",
+    "rarity": "Common",
+    "file": "062.webp",
+    "source": "support-61-70.png",
+    "sourceCell": 1,
+    "sourceBounds": [
+      397,
+      0,
+      793,
+      396
+    ],
+    "width": 384,
+    "height": 384,
+    "alphaBounds": [
+      18,
+      27,
+      366,
+      356
+    ],
+    "sha256": "690086f27f53b36e4bfc7828ea86476229216a6919019ff7196adfe195f044ee",
+    "transparent": true,
+    "artDirection": "collectible-toy-v1"
+  },
+  {
+    "number": 63,
+    "id": "roster-amplifier",
+    "name": "Amplifier",
+    "rarity": "Common",
+    "file": "063.webp",
+    "source": "support-61-70.png",
+    "sourceCell": 2,
+    "sourceBounds": [
+      793,
+      0,
+      1190,
+      396
+    ],
+    "width": 384,
+    "height": 384,
+    "alphaBounds": [
+      18,
+      50,
+      366,
+      334
+    ],
+    "sha256": "3b47f20aff61b45e512db345decf4878203453c9d1cd556a3458da809775e63b",
+    "transparent": true,
+    "artDirection": "collectible-toy-v1"
+  },
+  {
+    "number": 64,
+    "id": "roster-catalyst",
+    "name": "Catalyst",
+    "rarity": "Rare",
+    "file": "064.webp",
+    "source": "support-61-70.png",
+    "sourceCell": 3,
+    "sourceBounds": [
+      1190,
+      0,
+      1586,
+      396
+    ],
+    "width": 384,
+    "height": 384,
+    "alphaBounds": [
+      22,
+      31,
+      362,
+      353
+    ],
+    "sha256": "564fe6f5426805d8a655f04cbd3d700fcca5f9bd4b177dcac4b957e602d9a676",
+    "transparent": true,
+    "artDirection": "collectible-toy-v1"
+  },
+  {
+    "number": 65,
+    "id": "roster-conductor",
+    "name": "Conductor",
+    "rarity": "Rare",
+    "file": "065.webp",
+    "source": "support-61-70.png",
+    "sourceCell": 4,
+    "sourceBounds": [
+      1586,
+      0,
+      1983,
+      396
+    ],
+    "width": 384,
+    "height": 384,
+    "alphaBounds": [
+      22,
+      32,
+      361,
+      351
+    ],
+    "sha256": "a73d5543cd9c6ba925c72f0420b76c485d0d06a3bbbc8890c17282bd9ef88716",
+    "transparent": true,
+    "artDirection": "collectible-toy-v1"
+  },
+  {
+    "number": 66,
+    "id": "roster-echo",
+    "name": "Echo",
+    "rarity": "Rare",
+    "file": "066.webp",
+    "source": "support-61-70.png",
+    "sourceCell": 5,
+    "sourceBounds": [
+      0,
+      396,
+      397,
+      793
+    ],
+    "width": 384,
+    "height": 384,
+    "alphaBounds": [
+      18,
+      35,
+      366,
+      348
+    ],
+    "sha256": "5d854cbbd232f7335bb701cc9988ba76d0d7436a07a8a512685b84f6dedc2d6c",
+    "transparent": true,
+    "artDirection": "collectible-toy-v1"
+  },
+  {
+    "number": 67,
+    "id": "roster-harmony",
+    "name": "Harmony",
+    "rarity": "Rare",
+    "file": "067.webp",
+    "source": "support-61-70.png",
+    "sourceCell": 6,
+    "sourceBounds": [
+      397,
+      396,
+      793,
+      793
+    ],
+    "width": 384,
+    "height": 384,
+    "alphaBounds": [
+      26,
+      31,
+      358,
+      352
+    ],
+    "sha256": "79f95cf5874536e4486eba3b3bf315216a13d07462c8a45f67f90c4ac8f647e4",
+    "transparent": true,
+    "artDirection": "collectible-toy-v1"
+  },
+  {
+    "number": 68,
+    "id": "roster-battery",
+    "name": "Battery",
+    "rarity": "Epic",
+    "file": "068.webp",
+    "source": "support-61-70.png",
+    "sourceCell": 7,
+    "sourceBounds": [
+      793,
+      396,
+      1190,
+      793
+    ],
+    "width": 384,
+    "height": 384,
+    "alphaBounds": [
+      18,
+      27,
+      366,
+      356
+    ],
+    "sha256": "0e6a63ea8b6d3cc27045a80a5825683341e89ea596dbaa475a2118b3e11f1b4d",
+    "transparent": true,
+    "artDirection": "collectible-toy-v1"
+  },
+  {
+    "number": 69,
+    "id": "roster-relay",
+    "name": "Relay",
+    "rarity": "Epic",
+    "file": "069.webp",
+    "source": "support-61-70.png",
+    "sourceCell": 8,
+    "sourceBounds": [
+      1190,
+      396,
+      1586,
+      793
+    ],
+    "width": 384,
+    "height": 384,
+    "alphaBounds": [
+      22,
+      27,
+      362,
+      356
+    ],
+    "sha256": "5da9a2c8300a5052bd44abff9c0bc66c38a19ddcb01ed287f9b271bbeb88b4cb",
+    "transparent": true,
+    "artDirection": "collectible-toy-v1"
+  },
+  {
+    "number": 70,
+    "id": "roster-tempo",
+    "name": "Tempo",
+    "rarity": "Epic",
+    "file": "070.webp",
+    "source": "support-61-70.png",
+    "sourceCell": 9,
+    "sourceBounds": [
+      1586,
+      396,
+      1983,
+      793
+    ],
+    "width": 384,
+    "height": 384,
+    "alphaBounds": [
+      22,
+      29,
+      361,
+      354
+    ],
+    "sha256": "95bff2ca889c9420880d15e8402e695fddbe71292d61e3c73dcc85d72b6891c0",
+    "transparent": true,
+    "artDirection": "collectible-toy-v1"
+  },
+  {
+    "number": 71,
+    "id": "roster-mint",
+    "name": "Mint",
+    "rarity": "Common",
+    "file": "071.webp",
+    "source": "economy-71-80.png",
+    "sourceCell": 0,
+    "sourceBounds": [
+      0,
+      0,
+      397,
+      396
+    ],
+    "width": 384,
+    "height": 384,
+    "alphaBounds": [
+      33,
+      18,
+      351,
+      366
+    ],
+    "sha256": "9cba9ffa89d60e5077e1f4bda9976ecec9ef09673960b7153f7cc71131a7b1c2",
+    "transparent": true,
+    "artDirection": "collectible-toy-v1"
+  },
+  {
+    "number": 72,
+    "id": "roster-bounty",
+    "name": "Bounty",
+    "rarity": "Common",
+    "file": "072.webp",
+    "source": "economy-71-80.png",
+    "sourceCell": 1,
+    "sourceBounds": [
+      397,
+      0,
+      793,
+      396
+    ],
+    "width": 384,
+    "height": 384,
+    "alphaBounds": [
+      24,
+      27,
+      360,
+      356
+    ],
+    "sha256": "3925168caf7f75fca966c5b448ee9185adc6c082674dcd95302d9162459c7940",
+    "transparent": true,
+    "artDirection": "collectible-toy-v1"
+  },
+  {
+    "number": 73,
+    "id": "roster-vault",
+    "name": "Vault",
+    "rarity": "Rare",
+    "file": "073.webp",
+    "source": "economy-71-80.png",
+    "sourceCell": 2,
+    "sourceBounds": [
+      793,
+      0,
+      1190,
+      396
+    ],
+    "width": 384,
+    "height": 384,
+    "alphaBounds": [
+      25,
+      29,
+      358,
+      355
+    ],
+    "sha256": "870c1468d8a9e020e99eb22aa3f55eadfb6ecfb6816fae4364f2930458f9d521",
+    "transparent": true,
+    "artDirection": "collectible-toy-v1"
+  },
+  {
+    "number": 74,
+    "id": "roster-coupon",
+    "name": "Coupon",
+    "rarity": "Rare",
+    "file": "074.webp",
+    "source": "economy-71-80.png",
+    "sourceCell": 3,
+    "sourceBounds": [
+      1190,
+      0,
+      1586,
+      396
+    ],
+    "width": 384,
+    "height": 384,
+    "alphaBounds": [
+      21,
+      32,
+      362,
+      351
+    ],
+    "sha256": "82b144453e1964486bc2e53fbf423483148172f9f4f9c882d6722f38919de523",
+    "transparent": true,
+    "artDirection": "collectible-toy-v1"
+  },
+  {
+    "number": 75,
+    "id": "roster-dividend",
+    "name": "Dividend",
+    "rarity": "Legendary",
+    "file": "075.webp",
+    "source": "economy-71-80.png",
+    "sourceCell": 4,
+    "sourceBounds": [
+      1586,
+      0,
+      1983,
+      396
+    ],
+    "width": 384,
+    "height": 384,
+    "alphaBounds": [
+      28,
+      18,
+      356,
+      366
+    ],
+    "sha256": "f18be19bc12ede55926d438dc2532e5b0ce01d5fddaa26f7325dd8525303998a",
+    "transparent": true,
+    "artDirection": "collectible-toy-v1"
+  },
+  {
+    "number": 76,
+    "id": "roster-treasure",
+    "name": "Treasure",
+    "rarity": "Rare",
+    "file": "076.webp",
+    "source": "economy-71-80.png",
+    "sourceCell": 5,
+    "sourceBounds": [
+      0,
+      396,
+      397,
+      793
+    ],
+    "width": 384,
+    "height": 384,
+    "alphaBounds": [
+      18,
+      26,
+      366,
+      357
+    ],
+    "sha256": "14fe71dc74a193f8d8f1a75a4eaa75938ff5dcd05bf81cd0f34b4199c224b271",
+    "transparent": true,
+    "artDirection": "collectible-toy-v1"
+  },
+  {
+    "number": 77,
+    "id": "roster-gambit",
+    "name": "Gambit",
+    "rarity": "Rare",
+    "file": "077.webp",
+    "source": "economy-71-80.png",
+    "sourceCell": 6,
+    "sourceBounds": [
+      397,
+      396,
+      793,
+      793
+    ],
+    "width": 384,
+    "height": 384,
+    "alphaBounds": [
+      20,
+      26,
+      363,
+      357
+    ],
+    "sha256": "95d7e35386dcb80623ad127bbc5d78018a18db870f521c344b5c862669a84f32",
+    "transparent": true,
+    "artDirection": "collectible-toy-v1"
+  },
+  {
+    "number": 78,
+    "id": "roster-cashback",
+    "name": "Cashback",
+    "rarity": "Rare",
+    "file": "078.webp",
+    "source": "economy-71-80.png",
+    "sourceCell": 7,
+    "sourceBounds": [
+      793,
+      396,
+      1190,
+      793
+    ],
+    "width": 384,
+    "height": 384,
+    "alphaBounds": [
+      18,
+      30,
+      366,
+      354
+    ],
+    "sha256": "f1b09b41600fd545f248d90d01a44f65f8a785fe9cc24f5830c67577c4769f7f",
+    "transparent": true,
+    "artDirection": "collectible-toy-v1"
+  },
+  {
+    "number": 79,
+    "id": "roster-interest",
+    "name": "Interest",
+    "rarity": "Epic",
+    "file": "079.webp",
+    "source": "economy-71-80.png",
+    "sourceCell": 8,
+    "sourceBounds": [
+      1190,
+      396,
+      1586,
+      793
+    ],
+    "width": 384,
+    "height": 384,
+    "alphaBounds": [
+      23,
+      26,
+      361,
+      357
+    ],
+    "sha256": "51af696d77d51efe01b0e7d692d442426ad606b2d44b9aac858680a66ed2f0a5",
+    "transparent": true,
+    "artDirection": "collectible-toy-v1"
+  },
+  {
+    "number": 80,
+    "id": "roster-collector",
+    "name": "Collector",
+    "rarity": "Legendary",
+    "file": "080.webp",
+    "source": "economy-71-80.png",
+    "sourceCell": 9,
+    "sourceBounds": [
+      1586,
+      396,
+      1983,
+      793
+    ],
+    "width": 384,
+    "height": 384,
+    "alphaBounds": [
+      18,
+      27,
+      366,
+      357
+    ],
+    "sha256": "b728439f5f8b38e03eb7dc699d48677dcbd7028bf7fed6548437a61bb9905c37",
+    "transparent": true,
+    "artDirection": "collectible-toy-v1"
+  },
+  {
+    "number": 81,
+    "id": "roster-thorn",
+    "name": "Thorn",
+    "rarity": "Common",
+    "file": "081.webp",
+    "source": "nature-81-90.png",
+    "sourceCell": 0,
+    "sourceBounds": [
+      0,
+      0,
+      397,
+      396
+    ],
+    "width": 384,
+    "height": 384,
+    "alphaBounds": [
+      23,
+      21,
+      361,
+      362
+    ],
+    "sha256": "d6132e539fa724729630a93a0cd0c36a20d41bb0414d570c0577da3138e1cf4d",
+    "transparent": true,
+    "artDirection": "collectible-toy-v1"
+  },
+  {
+    "number": 82,
+    "id": "roster-vine",
+    "name": "Vine",
+    "rarity": "Common",
+    "file": "082.webp",
+    "source": "nature-81-90.png",
+    "sourceCell": 1,
+    "sourceBounds": [
+      397,
+      0,
+      793,
+      396
+    ],
+    "width": 384,
+    "height": 384,
+    "alphaBounds": [
+      25,
+      22,
+      358,
+      361
+    ],
+    "sha256": "db65428f03bfa690942b62f71c6f27b0ee9aa346b32f751aac0110a8cb0538a4",
+    "transparent": true,
+    "artDirection": "collectible-toy-v1"
+  },
+  {
+    "number": 83,
+    "id": "roster-spore",
+    "name": "Spore",
+    "rarity": "Common",
+    "file": "083.webp",
+    "source": "nature-81-90.png",
+    "sourceCell": 2,
+    "sourceBounds": [
+      793,
+      0,
+      1190,
+      396
+    ],
+    "width": 384,
+    "height": 384,
+    "alphaBounds": [
+      24,
+      34,
+      359,
+      349
+    ],
+    "sha256": "cf73577bc6317caef1029628d4473fe2ffc302512c1bfff370ca4687b53c8807",
+    "transparent": true,
+    "artDirection": "collectible-toy-v1"
+  },
+  {
+    "number": 84,
+    "id": "roster-bee",
+    "name": "Bee",
+    "rarity": "Common",
+    "file": "084.webp",
+    "source": "nature-81-90.png",
+    "sourceCell": 3,
+    "sourceBounds": [
+      1190,
+      0,
+      1586,
+      396
+    ],
+    "width": 384,
+    "height": 384,
+    "alphaBounds": [
+      18,
+      35,
+      365,
+      348
+    ],
+    "sha256": "8dc8c272bbcef13dc04c53ec30995df7e39db8ee9dfd8e4f954bdb8287ab72c4",
+    "transparent": true,
+    "artDirection": "collectible-toy-v1"
+  },
+  {
+    "number": 85,
+    "id": "roster-mushroom",
+    "name": "Mushroom",
+    "rarity": "Common",
+    "file": "085.webp",
+    "source": "nature-81-90.png",
+    "sourceCell": 4,
+    "sourceBounds": [
+      1586,
+      0,
+      1983,
+      396
+    ],
+    "width": 384,
+    "height": 384,
+    "alphaBounds": [
+      19,
+      35,
+      364,
+      349
+    ],
+    "sha256": "c77d1548c62d91ff3934b63d7eebd4c9611b42dfd92f37e75aaa2fd2afb6d7d7",
+    "transparent": true,
+    "artDirection": "collectible-toy-v1"
+  },
+  {
+    "number": 86,
+    "id": "roster-phoenix",
+    "name": "Phoenix",
+    "rarity": "Rare",
+    "file": "086.webp",
+    "source": "nature-81-90.png",
+    "sourceCell": 5,
+    "sourceBounds": [
+      0,
+      396,
+      397,
+      793
+    ],
+    "width": 384,
+    "height": 384,
+    "alphaBounds": [
+      22,
+      18,
+      361,
+      366
+    ],
+    "sha256": "080584adea68a2186c33f500292e54fa1c35a01d32b0d1ab78c3dfca31b045fa",
+    "transparent": true,
+    "artDirection": "collectible-toy-v1"
+  },
+  {
+    "number": 87,
+    "id": "roster-wolf",
+    "name": "Wolf",
+    "rarity": "Common",
+    "file": "087.webp",
+    "source": "nature-81-90.png",
+    "sourceCell": 6,
+    "sourceBounds": [
+      397,
+      396,
+      793,
+      793
+    ],
+    "width": 384,
+    "height": 384,
+    "alphaBounds": [
+      22,
+      26,
+      361,
+      357
+    ],
+    "sha256": "c8907b5c291205a9e76c861865f6061146dbd293e1bda50055b380c9947a51f4",
+    "transparent": true,
+    "artDirection": "collectible-toy-v1"
+  },
+  {
+    "number": 88,
+    "id": "roster-serpent",
+    "name": "Serpent",
+    "rarity": "Epic",
+    "file": "088.webp",
+    "source": "nature-81-90.png",
+    "sourceCell": 7,
+    "sourceBounds": [
+      793,
+      396,
+      1190,
+      793
+    ],
+    "width": 384,
+    "height": 384,
+    "alphaBounds": [
+      18,
+      28,
+      366,
+      355
+    ],
+    "sha256": "dbe0d27e04c06f585ef4eced119ac3d605466c0a825eb95bdd43d9fc9588a8c8",
+    "transparent": true,
+    "artDirection": "collectible-toy-v1"
+  },
+  {
+    "number": 89,
+    "id": "roster-coral",
+    "name": "Coral",
+    "rarity": "Epic",
+    "file": "089.webp",
+    "source": "nature-81-90.png",
+    "sourceCell": 8,
+    "sourceBounds": [
+      1190,
+      396,
+      1586,
+      793
+    ],
+    "width": 384,
+    "height": 384,
+    "alphaBounds": [
+      19,
+      26,
+      365,
+      357
+    ],
+    "sha256": "9d27fee7fefc1fb4dd41bfed0986dddb89b82efd04b15bfca4f4661f1f5a5f7b",
+    "transparent": true,
+    "artDirection": "collectible-toy-v1"
+  },
+  {
+    "number": 90,
+    "id": "roster-leviathan",
+    "name": "Leviathan",
+    "rarity": "Legendary",
+    "file": "090.webp",
+    "source": "nature-81-90.png",
+    "sourceCell": 9,
+    "sourceBounds": [
+      1586,
+      396,
+      1983,
+      793
+    ],
+    "width": 384,
+    "height": 384,
+    "alphaBounds": [
+      18,
+      38,
+      366,
+      345
+    ],
+    "sha256": "5fee39f7d92afe1a10d7d7d39cf0ddfa849e5cf852cd462f7f3bc18fabd35b83",
+    "transparent": true,
+    "artDirection": "collectible-toy-v1"
+  },
+  {
+    "number": 91,
+    "id": "roster-comet",
+    "name": "Comet",
+    "rarity": "Epic",
+    "file": "091.webp",
+    "source": "cosmic-91-100.png",
+    "sourceCell": 0,
+    "sourceBounds": [
+      0,
+      0,
+      397,
+      396
+    ],
+    "width": 384,
+    "height": 384,
+    "alphaBounds": [
+      31,
+      33,
+      353,
+      350
+    ],
+    "sha256": "6eb9640ce95886cdee3485fa2e7e1f832d431976f5a59b4ef317ce67dc3c87c9",
+    "transparent": true,
+    "artDirection": "collectible-toy-v1"
+  },
+  {
+    "number": 92,
+    "id": "roster-black-hole",
+    "name": "Black Hole",
+    "rarity": "Epic",
+    "file": "092.webp",
+    "source": "cosmic-91-100.png",
+    "sourceCell": 1,
+    "sourceBounds": [
+      397,
+      0,
+      793,
+      396
+    ],
+    "width": 384,
+    "height": 384,
+    "alphaBounds": [
+      25,
+      33,
+      359,
+      351
+    ],
+    "sha256": "caa08712ecbb2f7fbe3e182b03bccf3974d39f69b543a60dd543c811a3336e20",
+    "transparent": true,
+    "artDirection": "collectible-toy-v1"
+  },
+  {
+    "number": 93,
+    "id": "roster-eclipse",
+    "name": "Eclipse",
+    "rarity": "Legendary",
+    "file": "093.webp",
+    "source": "cosmic-91-100.png",
+    "sourceCell": 2,
+    "sourceBounds": [
+      793,
+      0,
+      1190,
+      396
+    ],
+    "width": 384,
+    "height": 384,
+    "alphaBounds": [
+      27,
+      33,
+      357,
+      350
+    ],
+    "sha256": "fcc7ff32f9e3d997665b90efb879e436a002e1f98451af577412d3ee35ef2e7e",
+    "transparent": true,
+    "artDirection": "collectible-toy-v1"
+  },
+  {
+    "number": 94,
+    "id": "roster-quantum",
+    "name": "Quantum",
+    "rarity": "Legendary",
+    "file": "094.webp",
+    "source": "cosmic-91-100.png",
+    "sourceCell": 3,
+    "sourceBounds": [
+      1190,
+      0,
+      1586,
+      396
+    ],
+    "width": 384,
+    "height": 384,
+    "alphaBounds": [
+      18,
+      45,
+      366,
+      339
+    ],
+    "sha256": "15c98347ce71a6722db8869b999b2f8fe294fd25320b5088588aa88cee7d19ce",
+    "transparent": true,
+    "artDirection": "collectible-toy-v1"
+  },
+  {
+    "number": 95,
+    "id": "roster-chronos",
+    "name": "Chronos",
+    "rarity": "Legendary",
+    "file": "095.webp",
+    "source": "cosmic-91-100.png",
+    "sourceCell": 4,
+    "sourceBounds": [
+      1586,
+      0,
+      1983,
+      396
+    ],
+    "width": 384,
+    "height": 384,
+    "alphaBounds": [
+      20,
+      33,
+      363,
+      351
+    ],
+    "sha256": "da3eec52c3e2e15e3ed9c7ab9c01801496f1713114dbff98ee03a96a2ac38ba2",
+    "transparent": true,
+    "artDirection": "collectible-toy-v1"
+  },
+  {
+    "number": 96,
+    "id": "roster-void",
+    "name": "Void",
+    "rarity": "Legendary",
+    "file": "096.webp",
+    "source": "cosmic-91-100.png",
+    "sourceCell": 5,
+    "sourceBounds": [
+      0,
+      396,
+      397,
+      793
+    ],
+    "width": 384,
+    "height": 384,
+    "alphaBounds": [
+      25,
+      31,
+      358,
+      352
+    ],
+    "sha256": "58416460756eea4fe9297ca8a497a9b9b1f264f0c8442ec3a5cd9d6deb3d32ae",
+    "transparent": true,
+    "artDirection": "collectible-toy-v1"
+  },
+  {
+    "number": 97,
+    "id": "roster-oracle",
+    "name": "Oracle",
+    "rarity": "Legendary",
+    "file": "097.webp",
+    "source": "cosmic-91-100.png",
+    "sourceCell": 6,
+    "sourceBounds": [
+      397,
+      396,
+      793,
+      793
+    ],
+    "width": 384,
+    "height": 384,
+    "alphaBounds": [
+      23,
+      29,
+      361,
+      354
+    ],
+    "sha256": "579b6ed2a3d4eee4562cac81567a7b77a8c5d369e81db2da97f909681982ce54",
+    "transparent": true,
+    "artDirection": "collectible-toy-v1"
+  },
+  {
+    "number": 98,
+    "id": "roster-constellation",
+    "name": "Constellation",
+    "rarity": "Mythic",
+    "file": "098.webp",
+    "source": "cosmic-91-100.png",
+    "sourceCell": 7,
+    "sourceBounds": [
+      793,
+      396,
+      1190,
+      793
+    ],
+    "width": 384,
+    "height": 384,
+    "alphaBounds": [
+      18,
+      45,
+      366,
+      339
+    ],
+    "sha256": "9a2d7c6beabd831b12b5ce36e582d100ccc53d9b4baae486f11cec4967b68851",
+    "transparent": true,
+    "artDirection": "collectible-toy-v1"
+  },
+  {
+    "number": 99,
+    "id": "roster-crown",
+    "name": "Crown",
+    "rarity": "Mythic",
+    "file": "099.webp",
+    "source": "cosmic-91-100.png",
+    "sourceCell": 8,
+    "sourceBounds": [
+      1190,
+      396,
+      1586,
+      793
+    ],
+    "width": 384,
+    "height": 384,
+    "alphaBounds": [
+      18,
+      51,
+      366,
+      332
+    ],
+    "sha256": "f0be578e2ce8deda7a6a4426b1624278a1c3acbfa375546284824e3786f2ec77",
+    "transparent": true,
+    "artDirection": "collectible-toy-v1"
+  },
+  {
+    "number": 100,
+    "id": "roster-dragon-emperor",
+    "name": "Dragon Emperor",
+    "rarity": "Mythic",
+    "file": "100.webp",
+    "source": "representatives.png",
+    "sourceCell": 7,
+    "sourceBounds": [
+      1330,
+      444,
+      1774,
+      887
+    ],
+    "width": 384,
+    "height": 384,
+    "alphaBounds": [
+      18,
+      33,
+      366,
+      351
+    ],
+    "sha256": "ffa7f2d26180fb2c56dc16aa7b9039f78ff013f06e688933098681d601085cf5",
+    "transparent": true,
+    "artDirection": "collectible-toy-v1"
+  }
+]

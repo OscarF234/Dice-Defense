@@ -1,4 +1,5 @@
 import { CASINO_STYLE, DICE_LOOKS } from './config.js';
+import { DICE_ART_STYLE } from './diceArtStyle.js';
 
 // Visual timing and density are kept here, away from combat and wave balance.
 export const CASINO_EFFECTS = Object.freeze({
@@ -20,7 +21,7 @@ const palette = {
 export function createCasinoEffects(scene) {
     const trailLayer = scene.add.graphics().setDepth(10.5);
     const burstLayer = scene.add.graphics().setDepth(21);
-    const particles = [], rings = [], lastProjectiles = new Map();
+    const particles = [], rings = [], lastProjectiles = new Map(), lastActivations = new Map();
     let elapsedMs = 0, nextShakeMs = 0, nextUpgradeShakeMs = 0;
 
     function addParticle(p, important = false) {
@@ -49,7 +50,31 @@ export function createCasinoEffects(scene) {
     function ring(x, y, color, from, to, life = .36) {
         if (!scene.reducedMotion && rings.length < 12) rings.push({ x, y, color, from, to, life, age: 0 });
     }
+    function activate(id) {
+        if (scene.reducedMotion || elapsedMs < (lastActivations.get(id) ?? 0)) return;
+        const hero = scene.sim.towers.find(unit => unit.id === id);
+        const look = DICE_LOOKS.find(die => die.heroId === hero?.definition.id);
+        if (!hero || !look?.artEffect) return;
+        lastActivations.set(id, elapsedMs + DICE_ART_STYLE.activationIntervalMs);
+        const projectile = scene.sim.projectiles.find(shot => shot.alive && shot.sourceHeroId === id);
+        const target = projectile?.target;
+        const direction = target ? Math.atan2(target.y - hero.y, target.x - hero.x) : -Math.PI / 2;
+        const style = look.artEffect, color = Number.parseInt(look.color.slice(1), 16);
+        const count = style === 'dragon' ? 5 : style === 'smoke' ? 4 : 3;
+        for (let i = 0; i < count; i++) {
+            const angle = direction + (i - (count - 1) / 2) * .22;
+            const speed = style === 'smoke' ? 22 : style === 'dragon' ? 54 : 34;
+            addParticle({ kind: 'activation', shape: style,
+                x: hero.x + Math.cos(angle) * 19, y: hero.y - 7 + Math.sin(angle) * 19,
+                vx: Math.cos(angle) * speed, vy: Math.sin(angle) * speed - (style === 'smoke' ? 18 : 3),
+                age: 0, life: style === 'smoke' ? .38 : .26,
+                size: style === 'smoke' ? 3.8 : style === 'dragon' ? 3.2 : 2.5,
+                color: style === 'smoke' ? (i ? 0xc8c4d2 : 0xffd079) : i % 2 ? 0xfff7dc : color,
+                diamond: ['ice', 'arcane', 'sparkle'].includes(style), gravity: style === 'ember' ? -35 : 0 });
+        }
+    }
     function onEvent(event) {
+        if (event.type === 'fire') { activate(event.id); return; }
         if (!Number.isFinite(event.x) || !Number.isFinite(event.y)) return;
         if (event.type === 'kill') {
             burst(event.x, event.y, 'death', CASINO_EFFECTS.deathPieces, 130);
@@ -108,8 +133,15 @@ export function createCasinoEffects(scene) {
         const x = particle.x + particle.vx * particle.age;
         const y = particle.y + particle.vy * particle.age + .5 * particle.gravity * particle.age ** 2;
         const size = particle.size * (particle.kind === 'trail' ? 1 - progress * .5 : 1 - progress * .25);
-        graphics.fillStyle(particle.color, fade * (particle.kind === 'trail' ? .78 : 1));
-        if (particle.diamond) graphics.fillPoints([
+        graphics.fillStyle(particle.color, fade * (particle.shape === 'smoke' ? .45 : particle.kind === 'trail' ? .78 : 1));
+        if (particle.shape === 'electric') {
+            graphics.lineStyle(1.5, particle.color, fade).lineBetween(x - size, y - size, x + size, y)
+                .lineBetween(x + size, y, x - size, y + size);
+        } else if (particle.shape === 'wind') {
+            graphics.lineStyle(1.3, particle.color, fade * .7).lineBetween(x - size * 2, y, x + size, y - size);
+        } else if (particle.shape === 'ember' || particle.shape === 'dragon') {
+            graphics.fillTriangle(x - size, y + size, x, y - size * 1.6, x + size, y + size);
+        } else if (particle.diamond) graphics.fillPoints([
             { x, y: y - size * 1.6 }, { x: x + size, y }, { x, y: y + size * 1.6 }, { x: x - size, y }
         ], true);
         else graphics.fillCircle(x, y, size);
@@ -118,6 +150,8 @@ export function createCasinoEffects(scene) {
         dt = Math.min(.1, Math.max(0, dt || 0)); elapsedMs += dt * 1000;
         if (!scene.reducedMotion) trail();
         else lastProjectiles.clear();
+        const live = new Set(scene.sim.towers.map(hero => hero.id));
+        for (const id of lastActivations.keys()) if (!live.has(id)) lastActivations.delete(id);
         trailLayer.clear(); burstLayer.clear();
         for (let i = particles.length - 1; i >= 0; i--) {
             const particle = particles[i]; particle.age += dt;
@@ -134,6 +168,6 @@ export function createCasinoEffects(scene) {
     }
     return { onEvent, update,
         get particleCount() { return particles.length; },
-        destroy() { particles.length = 0; rings.length = 0; lastProjectiles.clear(); trailLayer.destroy(); burstLayer.destroy(); }
+        destroy() { particles.length = 0; rings.length = 0; lastProjectiles.clear(); lastActivations.clear(); trailLayer.destroy(); burstLayer.destroy(); }
     };
 }

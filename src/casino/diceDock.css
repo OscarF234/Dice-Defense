@@ -1,0 +1,146 @@
+/* The selected die is one ordered row. Small screens pan the row instead of
+   compressing descriptions or separating the unit's controls into uneven rows. */
+.mythbound-game.casino-game.buildable-altars-enabled.casino-die-selected {
+    --dock-height:164px;
+}
+.mythbound-game.casino-game.casino-die-selected .management-dock {
+    overflow-x:auto; overflow-y:hidden;
+}
+.mythbound-game.casino-game .new-hero-dock {
+    --die-card-height:128px;
+    box-sizing:border-box; width:100%; max-width:none; min-width:1230px;
+    height:var(--die-card-height); min-height:var(--die-card-height);
+    margin:0; padding:0 29px 0 0; gap:9px;
+    display:grid; align-items:stretch;
+    grid-template-columns:82px 195px minmax(320px,1fr) 165px 130px 130px 125px;
+    grid-template-rows:var(--die-card-height);
+}
+.mythbound-game.casino-game .new-hero-dock>.new-dock-card {
+    box-sizing:border-box; grid-column:auto; grid-row:1; height:var(--die-card-height);
+    min-height:var(--die-card-height); max-height:var(--die-card-height);
+    align-self:stretch; border:1px solid #5b4b4f; border-radius:11px;
+}
+.mythbound-game.casino-game .new-hero-dock>.hero-image {
+    padding:4px; /* Preserve the portrait, move control and their existing scale. */
+}
+.mythbound-game.casino-game .new-hero-dock>.hero-identity {
+    overflow:hidden; padding:12px; gap:10px; justify-content:center;
+    background:linear-gradient(155deg,#292326,#1d191b);
+}
+.mythbound-game.casino-game .hero-identity>div:first-child {
+    display:flex; flex-direction:row; align-items:center; flex-wrap:wrap; gap:5px 7px;
+}
+.mythbound-game.casino-game .hero-identity>div:first-child>small { display:none; }
+.mythbound-game.casino-game .hero-identity>div:first-child strong {
+    flex-basis:100%; font-size:19px; line-height:1.12; overflow-wrap:anywhere;
+}
+.mythbound-game.casino-game .new-hero-stats {
+    display:grid; grid-template-columns:1fr 1fr 1fr; margin:0; gap:8px;
+}
+.mythbound-game.casino-game .new-hero-stats small { font-size:7px; letter-spacing:0; white-space:nowrap; }
+.mythbound-game.casino-game .new-hero-stats b { font-size:14px; margin:0; }
+.mythbound-game.casino-game .casino-die-abilities {
+    display:flex; flex-direction:column; overflow:hidden; padding:10px 12px; gap:7px;
+    background:linear-gradient(155deg,#292326,#1d191b);
+}
+.casino-die-abilities header { display:flex; align-items:center; justify-content:space-between; gap:10px; }
+.casino-die-abilities header b { color:#efb7bc; font-size:9px; letter-spacing:1px; }
+.casino-die-abilities header small { color:#a99ca1; font-size:9px; font-weight:500; }
+.casino-die-details {
+    min-height:0; overflow-y:auto; overscroll-behavior:contain; scrollbar-width:thin;
+    scrollbar-color:#a15b64 #221b1e; padding-right:8px;
+    font-size:11px; line-height:1.45; font-weight:500; color:#d2c9ce;
+}
+.casino-die-details p { margin:0 0 8px; }
+.casino-die-details p:last-child { margin-bottom:0; }
+.casino-die-details strong { color:#fff3f5; font-weight:800; }
+.casino-die-details .dice-effect-state {
+    display:inline-block; margin-left:5px; color:#df929c; font-size:9px; font-weight:800;
+}
+.casino-die-details .dice-effect-locked .dice-effect-state { color:#a99ca1; }
+.mythbound-game.casino-game .new-hero-dock>.new-big-button {
+    justify-content:center; padding:10px 12px; gap:7px; transform:none;
+}
+.mythbound-game.casino-game .new-hero-dock>.new-big-button strong { font-size:16px; }
+.mythbound-game.casino-game .new-hero-dock>.casino-loadout-open {
+    display:flex; flex-direction:column; align-items:flex-start; justify-content:center;
+    text-align:left; gap:10px; padding:12px; background:linear-gradient(155deg,#30282c,#211b1e);
+    box-shadow:0 3px #100c0e,inset 0 1px #ffffff12;
+}
+.mythbound-game.casino-game .new-hero-dock>.casino-loadout-open span {
+    color:#c5b9bf; font-size:10px; letter-spacing:1px;
+}
+.mythbound-game.casino-game .new-hero-dock>.casino-loadout-open strong {
+    color:#f9edf2; font-size:12px; line-height:1.4; white-space:normal; overflow-wrap:anywhere;
+}
+/* A purchase can disable the held button when chips run out. Keep every state
+   red, including that disabled-under-pointer case, with shade-only feedback. */
+.mythbound-game.casino-game .new-hero-dock>#new-upgrade {
+    background:linear-gradient(#d8424d,#a92530); border-color:#f0737a;
+    opacity:1; filter:none; transform:none; color:#fff;
+    box-shadow:0 3px #641c24,inset 0 1px #ffffff38;
+}
+.mythbound-game.casino-game .new-hero-dock>#new-upgrade:hover:enabled { background:linear-gradient(#e14c57,#b32d38); filter:none; }
+.mythbound-game.casino-game .new-hero-dock>#new-upgrade:active {
+    background:linear-gradient(#bd3540,#92202b); filter:none; transform:none;
+}
+.mythbound-game.casino-game .new-hero-dock>#new-upgrade:disabled {
+    background:linear-gradient(#ad3b46,#852831); border-color:#ad5d65;
+    opacity:1; filter:none; transform:none;
+}
+@media (max-width:760px) {
+    .mythbound-game.casino-game.buildable-altars-enabled.casino-die-selected { --dock-height:164px; }
+    .mythbound-game.casino-game .new-hero-dock>.hero-image .new-square-portrait { width:74px; height:74px; }
+    .mythbound-game.casino-game .new-hero-dock>.hero-image { grid-column:1; grid-row:1; }
+}
+
+/* Empty positions stay compact. The collection opens as its own gallery. */
+.mythbound-game.casino-game .new-altar-picker {
+    box-sizing:border-box; min-width:0; width:min(100%,850px); min-height:100px;
+    justify-content:center; gap:18px; overflow:visible; padding:8px 38px 8px 10px;
+}
+.mythbound-game.casino-game.casino-empty-slot-selected .management-dock { overflow:hidden; }
+.mythbound-game.casino-game .new-picker-title { flex:1 1 240px; min-width:0; }
+.mythbound-game.casino-game #add-dice-to-slot {
+    width:230px; min-width:180px; min-height:78px; flex:0 0 auto;
+    border-radius:13px; cursor:pointer;
+}
+.mythbound-game.casino-game #add-dice-to-slot[hidden] { display:none !important; }
+.mythbound-game.casino-game #unlock-grid-tile[hidden] { display:none !important; }
+.mythbound-game.casino-game .casino-remove-die {
+    width:74px; min-height:23px; padding:3px 6px; border:1px solid #a84952; border-radius:7px;
+    color:#f5dfe1; background:#352125; font-size:8px; font-weight:900; letter-spacing:.8px; cursor:pointer;
+}
+.mythbound-game.casino-game .casino-remove-die:hover { background:#633038; border-color:#ed6a73; }
+.mythbound-game.casino-game .dice-place-gallery {
+    position:fixed; z-index:70; left:50%; top:50%; transform:translate(-50%,-50%);
+    width:min(900px,calc(100vw - 28px)); max-height:min(82dvh,760px); box-sizing:border-box;
+    display:flex; flex-direction:column; overflow:hidden; border:2px solid #8f4149; border-radius:20px;
+    color:#f7eff0; background:linear-gradient(155deg,#292326,#151214);
+    box-shadow:0 0 0 100vmax #090708cc,0 12px 34px #0009;
+}
+.mythbound-game.casino-game .dice-place-gallery[hidden] { display:none !important; }
+.dice-place-gallery>header { display:flex; align-items:center; justify-content:space-between; gap:20px; padding:17px 20px; border-bottom:1px solid #554247; }
+.dice-place-gallery>header small { color:#ee858c; font-size:9px; font-weight:900; letter-spacing:1.7px; }
+.dice-place-gallery>header h2 { margin:4px 0; font-size:23px; }
+.dice-place-gallery>header p { margin:0; color:#bbb0b3; font-size:11px; }
+.dice-place-gallery-close { width:34px; height:34px; border:1px solid #6f5155; border-radius:9px; color:#f6e8e9; background:#211a1d; font-size:24px; cursor:pointer; }
+.dice-place-gallery-grid { display:grid; grid-template-columns:repeat(auto-fill,minmax(175px,1fr)); gap:10px; padding:15px; overflow:auto; overscroll-behavior:contain; }
+.dice-place-card { min-height:102px; display:flex; align-items:center; gap:10px; padding:10px; border:1px solid #624147; border-top:3px solid var(--place-die-color); border-radius:12px; color:#f5eff0; text-align:left; background:#211b1e; cursor:pointer; }
+.dice-place-card:hover { border-color:#ee6a73; background:#382529; }
+.dice-place-card>.casino-die-art { flex:0 0 54px; width:54px; height:54px; }
+.dice-place-card-copy { min-width:0; display:flex; flex-direction:column; gap:4px; }
+.dice-place-card-copy small { color:var(--place-die-color); font-size:8px; font-weight:900; letter-spacing:.8px; }
+.dice-place-card-copy strong { font-size:13px; line-height:1.15; }
+.dice-place-card-copy>span { max-height:30px; overflow:hidden; color:#bcb2b5; font-size:9px; line-height:1.35; }
+.dice-place-card-copy b { color:#f0848b; font-size:8px; letter-spacing:.7px; }
+.dice-place-empty { grid-column:1/-1; padding:30px; color:#c9bec1; text-align:center; }
+@media (max-width:600px) {
+    .mythbound-game.casino-game .new-altar-picker { flex-wrap:nowrap; gap:8px; padding:6px 28px 6px 4px; }
+    .mythbound-game.casino-game .new-picker-title { flex-basis:auto; }
+    .mythbound-game.casino-game #add-dice-to-slot { width:148px; min-width:132px; min-height:66px; }
+    .dice-place-gallery>header { padding:12px; }
+    .dice-place-gallery-grid { grid-template-columns:repeat(2,minmax(0,1fr)); gap:7px; padding:9px; }
+    .dice-place-card { min-height:84px; padding:7px; gap:6px; }
+    .dice-place-card>.casino-die-art { flex-basis:42px; width:42px; height:42px; }
+}

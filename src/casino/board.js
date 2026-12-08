@@ -23,18 +23,30 @@ export function createBoardMaterials(scene) {
 
   // Render at the tile's world size so seams stay crisp at normal camera zoom.
   const size = GRID_RULES.tileSize;
+  const checker = canvas(scene, 'casino-board-checker', size * 2, size, (ctx) => {
+    for (let i = 0; i < 2; i += 1) {
+      const x = i * size;
+      const face = i ? '#77747a' : '#89868c';
+      ctx.fillStyle = '#4b484e'; ctx.fillRect(x, 0, size, size);
+      ctx.fillStyle = face; ctx.fillRect(x + 2, 2, size - 4, size - 4);
+      ctx.fillStyle = i ? '#8b888e' : '#99969c'; ctx.fillRect(x + 3, 3, size - 6, 4);
+      ctx.fillStyle = '#5d5a60'; ctx.fillRect(x + size - 6, 7, 3, size - 13);
+      ctx.fillStyle = '#68656b'; ctx.fillRect(x + 3, size - 7, size - 6, 4);
+    }
+  });
+  if (!checker.has('light')) {
+    checker.add('light', 0, 0, 0, size, size);
+    checker.add('dark', 0, size, 0, size, size);
+  }
+  checker.setFilter(Textures.FilterMode.NEAREST);
   for (const unlocked of [true, false]) {
     const key = unlocked ? 'casino-tile-open' : 'casino-tile-locked';
     const texture = canvas(scene, key, size * 2, size, (ctx) => {
       for (let i = 0; i < 2; i += 1) {
         const x = i * size;
         const [face, highlight, side, shade] = unlocked
-          ? (i
-            ? ['#4e4951', '#77717b', '#39343c', '#302c33']
-            : ['#e3e1e5', '#faf9fb', '#c5c2c9', '#b9b6bd'])
-          : (i
-            ? ['#302c32', '#49444c', '#252128', '#211d23']
-            : ['#79757e', '#9f9aa4', '#615d65', '#56525a']);
+          ? ['#f3f2f1', '#ffffff', '#d1cfd0', '#dfddde']
+          : ['#e5e3e4', '#f2f0f1', '#c8c6c7', '#d8d6d7'];
         ctx.fillStyle = '#171317';
         ctx.fillRect(x, 0, size, size);
         ctx.fillStyle = face;
@@ -61,12 +73,13 @@ export function createCasinoFloor(scene, { tileDepth = -40, selectionDepth = -31
   createBoardMaterials(scene);
   scene.casinoSelection = scene.add.graphics().setDepth(selectionDepth);
   scene.casinoTiles = new Map();
-  for (const tile of scene.sim.gridTiles) {
+  for (const tile of scene.sim.boardTiles ?? scene.sim.gridTiles) {
     const frame = (tile.row + tile.column) % 2 ? 'dark' : 'light';
+    const texture = tile.playable ? (tile.unlocked ? 'casino-tile-open' : 'casino-tile-locked') : 'casino-board-checker';
     const image = scene.add.image(
       tile.x,
       tile.y,
-      tile.unlocked ? 'casino-tile-open' : 'casino-tile-locked',
+      texture,
       frame,
     ).setDisplaySize(GRID_RULES.tileSize, GRID_RULES.tileSize).setDepth(tileDepth);
     scene.casinoTiles.set(tile.id, image);

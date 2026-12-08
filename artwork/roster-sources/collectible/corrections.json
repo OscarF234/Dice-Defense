@@ -1,0 +1,9 @@
+{
+  "controlTransparency": {
+    "source": "control-51-60.png",
+    "prompt": "Use case: background-extraction. Edit ONLY the supplied TEN dice sprite sheet. Remove ALL of the pale white/gray background, its haze, rectangular matte, and ground/cast shadows. Everything outside the ten clean dark outlines MUST be genuinely fully transparent alpha=0, including the gaps between sprites and all four corners. Retain the EXACT same ten dice designs, colors, faces, dimensional shading, poses and relative scale. Retain EXACT five equal columns by two equal rows, same order and positions, same landscape 5:2 dimensions. Do not repaint, relight, add glows, add another backdrop, or change the subjects. Keep their artwork fully opaque inside their silhouettes and antialias only at silhouette edges. Deliver real RGBA transparency, no checkerboard rendered into pixels. Production game cutout sprites."
+  },
+  "starter": {
+    "source": "starter-fire.png"
+  }
+}

@@ -1,6 +1,7 @@
 import { transformBattlefieldPoint } from './battlefieldLayout.js';
 
 export const GRID_RULES = Object.freeze({ tileSize: 64, unlockCost: 90, unlockCostIncrease: 25, top: 64, roadGap: 6, inset: 1 });
+export const PLAY_SPOT_COUNT = 16;
 
 // All purchased squares share one price progression, including restored tiles.
 export const gridUnlockCost = unlockedCount => GRID_RULES.unlockCost + unlockedCount * GRID_RULES.unlockCostIncrease;
@@ -37,6 +38,23 @@ export function createChessGrid(path) {
     return tiles;
 }
 
+// Pick a stable, evenly scattered subset of legal floor cells for actual dice.
+export function selectPlaySpots(tiles, count = PLAY_SPOT_COUNT) {
+    if (tiles.length <= count) return tiles.map(tile => Object.assign(tile, { playable: true }));
+    const chosen = [tiles[0]];
+    const remaining = new Set(tiles.slice(1));
+    while (chosen.length < count && remaining.size) {
+        let best = null, bestDistance = -1;
+        for (const tile of remaining) {
+            const nearest = Math.min(...chosen.map(other => (tile.x - other.x) ** 2 + (tile.y - other.y) ** 2));
+            if (nearest > bestDistance) { best = tile; bestDistance = nearest; }
+        }
+        chosen.push(best); remaining.delete(best);
+    }
+    return chosen.sort((a, b) => a.row - b.row || a.column - b.column)
+        .map(tile => Object.assign(tile, { playable: true }));
+}
+
 export const gridTileAt = (tiles, x, y) => Number.isFinite(x) && Number.isFinite(y)
     ? tiles.find(tile => Math.abs(x - tile.x) < GRID_RULES.tileSize / 2 && Math.abs(y - tile.y) < GRID_RULES.tileSize / 2) ?? null : null;
 
@@ -52,13 +70,15 @@ export function migrateAltarTiles(altars, tiles, oldLayout, layout) {
     return mapping;
 }
 
-export function installGridState(sim, tiles) {
+export function installGridState(sim, tiles, boardTiles = tiles) {
     sim.gridTiles = tiles;
+    sim.boardTiles = boardTiles;
     sim.altars = tiles.filter(tile => tile.unlocked); // Legacy skill/UI slot compatibility only.
     sim.gridRevision = 0;
     Object.defineProperty(sim, 'tileUnlockCost', { configurable: true, get: () => gridUnlockCost(sim.altars.length) });
     sim.unlockTile = id => {
         const tile = tiles.find(tile => tile.id === id);
+        if (sim.altars.length >= PLAY_SPOT_COUNT) return false;
         if (!tile || tile.unlocked || !sim.economy.spend(sim.tileUnlockCost)) return false;
         tile.unlocked = true; sim.altars.push(tile); sim.gridRevision++;
         sim.emit('tileUnlocked', { id, x: tile.x, y: tile.y });

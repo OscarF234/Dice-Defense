@@ -77,7 +77,12 @@ test('all active and legacy archetypes spawn, scale with waves and follow the pa
 test('trait bonuses deduplicate, add across different IDs, and do not grant classified abilities', () => {
     const { sim, hero } = setup(); const e = spawn(sim, 'stoneGolem'); e.hp = e.maxHP = 1000; e.traits.push('regenerating');
     hero.combatModifiers = [{ id: 'one', traits: ['armored', 'regenerating'], damageBonus: .5 }, { id: 'one', traits: ['armored'], damageBonus: .5 }];
-    close(sim.damage(e, 100, { sourceHeroId: hero.id, damageType: 'physical' }).applied, 93);
+    const blocked = sim.damage(e, 100, { sourceHeroId: hero.id, damageType: 'physical' });
+    assert.equal(blocked.blocked, 'armor');
+    close(blocked.applied, 0);
+    // Check specialty deduplication with damage that passes the current armor
+    // rule; unpierced physical shots are blocked before reaching HP.
+    close(sim.damage(e, 100, { sourceHeroId: hero.id, damageType: 'fire' }).applied, 150);
     assert.equal(e.abilityState.regeneration, undefined);
     hero.combatModifiers.push({ id: 'two', traits: ['armored'], damageBonus: .25 });
     close(sim.damage(e, 100, { sourceHeroId: hero.id, damageType: 'magical' }).applied, 175);

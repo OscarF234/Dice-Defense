@@ -1,6 +1,7 @@
 import { ROSTER_100 } from './roster100.js';
 import { addStatus, strongestStatus } from '../game/combat/statuses.js';
 import { abilitiesSuppressed, auraSuppressed, consumeMisroll } from '../game/combat/diceDebuffs.js';
+import { DICE_LEVEL_BALANCE as LEVEL, ROSTER_ABILITY_BALANCE as BALANCE } from './rosterBalance.js';
 
 const byId = new Map(ROSTER_100.map(die => [die.id, die]));
 const distance = (a, b) => Math.hypot(a.x - b.x, a.y - b.y);
@@ -41,6 +42,9 @@ export function installRosterAbilities(scene) {
         status(hero, enemy, label, { rosterVulnerability: amount }, duration);
     const pull = (enemy, amount) => {
         if (!enemy.alive) return;
+        if (strongestStatus(enemy, 'rosterDisplacementCooldown', 0, 'max') > 0) return;
+        addStatus(enemy, 'roster:displacement-recovery', { name: 'Displacement recovery',
+            rosterDisplacementCooldown: 1, remaining: BALANCE.displacementCooldown });
         enemy.progress = Math.max(0, enemy.progress - amount * (enemy.traits?.includes('boss') ? .25 : 1));
         Object.assign(enemy, sim.path.at(enemy.progress));
     };
@@ -71,28 +75,150 @@ export function installRosterAbilities(scene) {
         zones.push({ owner: hero.id, x: target.x, y: target.y, radius, remaining: duration, damage, movement });
     };
     const grant = amount => {
-        if (sim.progression.mode === 'farm') return 0;
-        const limit = Math.max(0, Math.floor(earnedBase * .3) - earnedBonus);
+        const bonusCap = sim.progression.mode === 'farm' ? LEVEL.farmBonusCap : LEVEL.pushBonusCap;
+        const limit = Math.max(0, Math.floor(earnedBase * bonusCap) - earnedBonus);
         const paid = Math.min(limit, Math.max(0, Math.floor(amount)));
         if (paid) { earnedBonus += paid; sim.economy.gold += paid; sim.emit('chipBonus', { amount: paid }); }
         return paid;
+    };
+    const applySkillEffect = (hero, die, target, roll) => {
+        const level = tier(hero);
+        if (!level || !target?.alive) return;
+        const runtime = hero.roster;
+        runtime.skillHits = (runtime.skillHits ?? 0) + 1;
+        const cadence = die.category === 2 || die.category === 9 ? 5 : 4;
+        const pulse = runtime.skillHits % (die.category === 6 && level >= 3 ? 4 : cadence) === 0;
+        const nearby = radius => aliveNear(target, radius, target);
+        const root = (enemy, duration) => slow(hero, enemy, 0,
+            enemy.traits?.includes('boss') ? Math.min(duration, .5) : duration, 'Skill root');
+        const color = [0x74d8ff, 0x86e5b1, 0xff9b54, 0xb99cff, 0xffd56f,
+            0x6bd4d0, 0xf5d278, 0xffc45e, 0x91db75, 0xd5a6ff][die.category];
+
+        switch (die.category) {
+        case 0: // Combat: set up focused shots, then disable the marked target.
+            if (!pulse) return;
+            mark(hero, target, .12, 3, 'Combat skill mark');
+            if (level >= 2) {
+                const second = nearby(85).sort((a, b) => distance(a, target) - distance(b, target))[0];
+                if (second) { mark(hero, second, .12, 3, 'Combat skill mark'); slow(hero, target, .72, 1.5, 'Skill stagger'); slow(hero, second, .72, 1.5, 'Skill stagger'); }
+            }
+            if (level >= 3) root(target, 1);
+            emit(target, 48 + level * 8, color);
+            break;
+        case 1: // Elemental: spread control and the die's existing damage-over-time element.
+            if (!pulse) return;
+            mark(hero, target, .1, 3, 'Elemental skill mark');
+            for (const enemy of nearby(level >= 2 ? 78 : 48)) {
+                slow(hero, enemy, .78, 1.4, 'Elemental skill slow');
+                if (level >= 3) {
+                    const dot = hero.definition.damageType === 'fire' ? burn : poison;
+                    dot(hero, enemy, .07, 2.5, 'Elemental aftereffect');
+                }
+            }
+            if (level >= 2) zone(hero, target, 52, 2, 0, .72);
+            emit(target, level >= 2 ? 70 : 48, color);
+            break;
+        case 2: // Dragons: area presence plus a short allied attack-speed rally.
+            if (!pulse) return;
+            burn(hero, target, .1, 2.5, 'Dragon skill scorch');
+            for (const enemy of nearby(58)) slow(hero, enemy, .78, 1.2, 'Dragon skill wake');
+            if (level >= 2) for (const ally of nearbyAllies(hero, 145)) addStatus(ally, `${sourceKey(hero)}:dragon-rally`, {
+                name: 'Dragon rally', diceSource: hero.id, rosterAura: true, diceHaste: 1.15,
+                remaining: level >= 3 ? 3 : 2
+            });
+            if (level >= 3) for (const enemy of nearby(72)) {
+                status(hero, enemy, 'Dragon skill silence', { silenced: true }, 1);
+                mark(hero, enemy, .12, 3, 'Dragon skill mark');
+            }
+            emit(target, level >= 3 ? 78 : 55, color);
+            break;
+        case 3: // Arcane: displace, interrupt, then expose clustered enemies.
+            if (!pulse) return;
+            pull(target, 24 + level * 5);
+            status(hero, target, 'Arcane skill silence', { silenced: true }, 1);
+            if (level >= 2) for (const enemy of nearby(68)) {
+                pull(enemy, 18); slow(hero, enemy, .72, 1.5, 'Rift slow');
+            }
+            if (level >= 3) mark(hero, target, .2, 3, 'Spellbreak mark');
+            emit(target, 50 + level * 12, color);
+            break;
+        case 4: // Casino: make sixes create a control combo instead of only a damage spike.
+            if (roll !== 6) return;
+            mark(hero, target, .15, 3, 'Lucky skill mark');
+            if (level >= 1) {
+                const second = nearby(82).sort((a, b) => distance(a, target) - distance(b, target))[0];
+                if (second) { slow(hero, second, .68, 1.5, 'Lucky skill slow'); if (level >= 2) pull(second, 16); }
+            }
+            if (level >= 2) for (const enemy of nearby(65)) pull(enemy, 15);
+            if (level >= 3) for (const enemy of nearby(72)) {
+                mark(hero, enemy, .15, 3, 'Jackpot mark');
+                root(enemy, .8);
+            }
+            emit(target, 58 + level * 12, color);
+            break;
+        case 5: // Control: each pulse increasingly gathers and pins a group.
+            if (!pulse) return;
+            for (const enemy of nearby(level >= 2 ? 86 : 62)) {
+                slow(hero, enemy, .58, 2, 'Control pulse');
+                if (level >= 2) pull(enemy, 20);
+                if (level >= 3) root(enemy, .8);
+            }
+            emit(target, level >= 2 ? 90 : 65, color);
+            break;
+        case 6: { // Support: short, timed buffs make skill levels change team behavior.
+            if (!pulse) return;
+            for (const ally of nearbyAllies(hero, 145)) addStatus(ally, `${sourceKey(hero)}:skill-rally`, {
+                name: 'Skill rally', diceSource: hero.id, rosterAura: true,
+                diceHaste: 1.12, ...(level >= 2 ? { dicePower: 1.1 } : {}),
+                remaining: level >= 3 ? 3 : 2
+            });
+            emit(hero, 55 + level * 8, color);
+            break;
+        }
+        case 7: // Economy: bounty marks use the shared per-wave bonus cap.
+            if (!pulse) return;
+            status(hero, target, 'Skill bounty', { rosterBounty: .2,
+                ...(level >= 3 ? { rosterBossBounty: .15 } : {}) }, level >= 2 ? 5 : 3);
+            if (level >= 2) {
+                const second = nearby(72).sort((a, b) => distance(a, target) - distance(b, target))[0];
+                if (second) status(hero, second, 'Skill bounty', { rosterBounty: .2 }, 5);
+            }
+            emit(target, 42, color);
+            break;
+        case 8: // Nature: control the victim while poison spreads through the pack.
+            if (!pulse) return;
+            poison(hero, target, .1, level >= 2 ? 4 : 3, 'Wild growth poison');
+            root(target, level >= 3 ? 1 : .55);
+            if (level >= 2) for (const enemy of nearby(level >= 3 ? 82 : 60))
+                poison(hero, enemy, .07, 3, 'Spreading wild growth');
+            emit(target, level >= 3 ? 82 : 58, color);
+            break;
+        case 9: // Cosmic: link targets, gather them, and briefly lock down the group.
+            if (!pulse) return;
+            mark(hero, target, .14, 3, 'Cosmic skill mark');
+            chain(hero, target, level >= 2 ? 2 : 1, 95, .32);
+            for (const enemy of nearby(level >= 2 ? 88 : 64)) {
+                if (level >= 2) { pull(enemy, 16); slow(hero, enemy, .75, 1.4, 'Cosmic drag'); }
+                if (level >= 3) root(enemy, .8);
+            }
+            emit(target, level >= 3 ? 92 : 62, color);
+            break;
+        default: break;
+        }
     };
 
     function prepare(hero) {
         const die = dieOf(hero);
         if (!die || prepared.has(hero)) return hero;
         prepared.add(hero);
-        hero.roster = { target: null, focus: 0, lastRoll: 0, high: 0, low: 0, frost: new Map(),
+        hero.roster = { target: null, focus: 0, lastRoll: 0, high: 0, low: 0, skillHits: 0, frost: new Map(),
             poison: new Map(), acid: new Map(), energy: 0, time: 0, attacks: 0, vault: 0 };
         if (die.name === 'Mortar') { hero.targetMode = 'trait'; hero.targetTrait = 'support'; }
         if (die.name === 'Portal') { hero.targetMode = 'trait'; hero.targetTrait = 'fast'; }
         const stats = hero.stats.bind(hero);
         hero.stats = level => {
-            const value = stats(level), t = tier(hero);
-            value.damage *= 1 + t * .08;
-            value.range += t * 4;
+            const value = stats(level);
             if (die.name === 'Ancient Dragon' && !abilitiesSuppressed(hero)) value.damage *= 1 + Math.min(.85, hero.roster.time / 35);
-            if (die.name === 'Jade Dragon' || die.name === 'Haste') value.attacksPerSecond *= .8;
             return value;
         };
         const update = hero.update.bind(hero);
@@ -143,7 +269,7 @@ export function installRosterAbilities(scene) {
             if (die.name === 'High Roller') projectile.stats.damage *= 1 + runtime.high * .18;
             if (die.name === 'Loaded') projectile.stats.damage *= 1 + (roll - 1) * .13;
             if (die.name === 'Lucky' && roll >= 5) projectile.stats.damage *= roll === 6 ? 2.5 : 1.7;
-            if (die.name === 'Thunder Dragon' && roll >= 5) projectile.stats.damage *= 1.35;
+            if (die.name === 'Thunder Dragon' && roll >= 5) projectile.stats.damage *= BALANCE.thunder.highRollMultiplier;
             if (die.name === 'Ancient Dragon' && runtime.time >= 30 && runtime.attacks % 4 === 0) projectile.rosterDragonfire = true;
             if (die.name === 'Crown' && runtime.energy >= 4) { projectile.stats.damage *= 1 + runtime.energy * .55; runtime.energy = 0; }
             });
@@ -181,6 +307,8 @@ export function installRosterAbilities(scene) {
             if (credited === 'Golden Dragon' || marks.some(s => s.rosterGolden)) bonus += rewardEvent.reward * (enemy.definition.boss ? .2 : .08);
             if (enemy.definition.boss && (credited === 'Treasure' || marks.some(s => s.rosterTreasure))) bonus += rewardEvent.reward * .15;
             for (const marked of marks) if (marked.rosterBounty && heroOf(marked.sourceId)) bonus += rewardEvent.reward * marked.rosterBounty;
+            if (enemy.definition.boss) for (const marked of marks) if (marked.rosterBossBounty && heroOf(marked.sourceId))
+                bonus += rewardEvent.reward * marked.rosterBossBounty;
             for (const ally of sim.towers) if (dieOf(ally)?.name === 'Vault' && !abilitiesSuppressed(ally) && distance(ally, enemy) < 145) {
                 ally.roster.vault += rewardEvent.reward * .04;
                 if (ally.roster.vault >= 5) { bonus += ally.roster.vault; ally.roster.vault = 0; }
@@ -248,8 +376,14 @@ export function installRosterAbilities(scene) {
                 hit(hero, enemy, name === 'Tidal' ? .65 : .7); break;
         case 'Scatter': case 'Bee':
             for (const enemy of aliveNear(target, 58, target).slice(0, 2)) hit(hero, enemy, match ? .7 : .5); break;
-        case 'Ricochet': case 'Lightning': case 'Thunder Dragon': case 'Prism': case 'Conductor':
-            chain(hero, target, 1 + (match ? 2 : 1) + (name === 'Thunder Dragon' && roll >= 5 ? 1 : 0), 95 + t * 8, .53); break;
+        case 'Ricochet': case 'Lightning': case 'Prism': case 'Conductor':
+            chain(hero, target, 1 + (match ? 2 : 1), 95 + t * 8, .53); break;
+        case 'Thunder Dragon': {
+            const c = BALANCE.thunder;
+            chain(hero, target, (match ? c.matchJumps : c.jumps) + (roll >= 5 ? 1 : 0),
+                c.range + t * 8, c.ratio * (roll >= 5 ? c.highRollMultiplier : 1));
+            break;
+        }
         case 'Mortar': delayed(hero, target, .65, 72 + t * 4, .85); break;
         case 'Boomerang': delayed(hero, target, .35, 1, .8, 'return'); break;
         case 'Executioner': if (match) status(hero, target, 'Healing blocked', { burning: true }, 2); break;
@@ -367,6 +501,7 @@ export function installRosterAbilities(scene) {
             break;
         default: break;
         }
+        applySkillEffect(hero, die, target, roll);
         if (name !== 'Conductor') for (const ally of nearbyAllies(hero, 125))
             if (dieOf(ally)?.name === 'Conductor' && !auraSuppressed(ally)) { chain(ally, target, matching(dieOf(ally), target) ? 2 : 1, 80, .32); break; }
         return result;
@@ -412,13 +547,13 @@ export function installRosterAbilities(scene) {
                 const allies = nearbyAllies(hero, 140), power = 1 + tier(hero) * .025;
                 let aura = null;
                 switch (die.name) {
-                case 'Jade Dragon': case 'Haste': aura = { diceHaste: (die.name === 'Jade Dragon' ? 1.18 : 1.14) * power }; break;
-                case 'Scope': case 'Relay': aura = { diceRange: (die.name === 'Relay' ? 28 : 20)
+                case 'Jade Dragon': case 'Haste': aura = { diceHaste: (die.name === 'Jade Dragon' ? BALANCE.jadeHaste : BALANCE.haste) * power }; break;
+                case 'Scope': case 'Relay': aura = { diceRange: (die.name === 'Relay' ? BALANCE.relayRange : BALANCE.scopeRange)
                     + tier(hero) * 4 + (sim.enemies.some(enemy => enemy.alive && matching(die, enemy)
                         && distance(enemy, hero) <= 180) ? 15 : 0) }; break;
-                case 'Amplifier': aura = { dicePower: 1.12 * power }; break;
-                case 'Harmony': aura = { diceHaste: 1 + Math.min(.24, new Set(allies.map(ally => ally.definition.id)).size * .04) }; break;
-                case 'Tempo': aura = { diceHaste: 1.1 * power, dicePower: 1.05 * power }; break;
+                case 'Amplifier': aura = { dicePower: BALANCE.amplifier * power }; break;
+                case 'Harmony': aura = { diceHaste: 1 + Math.min(.30, new Set(allies.map(ally => ally.definition.id)).size * .05) }; break;
+                case 'Tempo': aura = { diceHaste: 1.12 * power, dicePower: 1.09 * power }; break;
                 case 'Warden':
                     for (const ally of allies) { addStatus(ally, `${sourceKey(hero)}:ward`, { diceSource: hero.id, rosterAura: true, debuffProtected: true, name: 'Warden protection', remaining: .15 });
                         for (const [key, effect] of ally.statuses ?? []) if (effect.debuff || effect.stunned || effect.attackSpeedMultiplier < 1) ally.statuses.delete(key); }
@@ -452,7 +587,7 @@ export function installRosterAbilities(scene) {
             pending.length = 0; zones.length = 0; collected = new Set(); earnedBase = 0; earnedBonus = 0;
             for (const hero of sim.towers) if (dieOf(hero)) {
                 hero.roster ??= {}; Object.assign(hero.roster, { target: null, focus: 0, lastRoll: 0,
-                    high: 0, low: 0, energy: 0, time: 0, attacks: 0, vault: 0,
+                    high: 0, low: 0, skillHits: 0, energy: 0, time: 0, attacks: 0, vault: 0,
                     frost: new Map(), poison: new Map(), acid: new Map() });
             }
             return previous(...args);
@@ -460,12 +595,12 @@ export function installRosterAbilities(scene) {
     }
     const finish = sim.finishWave.bind(sim);
     sim.finishWave = (...args) => {
-        const wave = sim.wave, record = sim.progression.highestCleared;
+        const eventStart = sim.events.length;
         const result = finish(...args);
-        if (sim.progression.highestCleared > record && sim.progression.highestCleared >= wave) {
+        if (sim.events.slice(eventStart).some(event => event.type === 'clear')) {
             for (const hero of sim.towers) {
                 const name = dieOf(hero)?.name;
-                if (name === 'Dividend') grant(Math.min(earnedBase * .15, (25 + wave * 3) * hero.level));
+                if (name === 'Dividend') grant(earnedBase * .15);
                 if (name === 'Interest') grant(Math.min(earnedBase * .1, sim.economy.gold * .015));
             }
         }

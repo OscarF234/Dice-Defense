@@ -11,6 +11,7 @@ import { icon } from './game/ui/GameUI.js';
 import { MEADOW_ART, MEADOW_ALTARS } from './meadowV2/MapArt.js';
 import { contactShadow } from './meadowV2/ContactShadow.js';
 import { GRID_RULES } from './chessGrid.js';
+import { DICE_LOOKS, diePortrait } from './casino/config.js';
 import './buildableAltars.css';
 
 // This module owns the new placement flow while the legacy scene and save format
@@ -90,7 +91,7 @@ export function installBuildableAltars(scene) {
             }
             if (restored) {
                 sim.altars = altars; sim.towers = heroes;
-                sim.economy = new Economy(restored.gold, restored.credits);
+                sim.economy = new Economy(restored.gold, restored.credits, restored.goldChips);
                 sim.progression = new Progression(restored.progression);
                 try { localStorage.setItem(GAME.saveKey, JSON.stringify(legacyProjection(restored))); }
                 catch { /* Continue with the restored companion save. */ }
@@ -213,7 +214,13 @@ export function installDock(scene) {
     const idle = document.createElement('section'); idle.className = 'new-idle-dock';
     idle.innerHTML = `<button id="wave-start" class="dock-wave-action start">${icon('play')}<span>START WAVE</span></button><button id="wave-stop" class="dock-wave-action stop">${icon('pause')}<span>STOP WAVE</span></button>`;
     const picker = document.createElement('section'); picker.className = 'new-altar-picker'; picker.hidden = true;
-    picker.innerHTML = `<div class="new-picker-title"><small>CHESS TILE <b id="chosen-altar-number"></b></small><strong id="tile-picker-title">Choose a hero</strong><span id="tile-picker-hint">Each obtained hero can be placed once.</span></div><button id="unlock-grid-tile" class="new-dock-card new-big-button tile-unlock-button"><small>PERMANENT ACCESS</small><strong>UNLOCK TILE</strong><b>${GRID_RULES.unlockCost} GOLD</b></button><div class="new-hero-choices">${heroChoices.map(choice => `<button ${choice.starter ? 'id="deploy-hyperion"' : ''} data-deploy-hero-id="${choice.id}" class="new-hero-choice"><span class="new-square-portrait">${choice.portrait ? `<img src="${choice.portrait}" alt="">` : '✦'}</span><span><strong>${choice.name}</strong><small>${choice.title ?? ''}</small><b class="new-deploy-label">PLACE HERO</b></span></button>`).join('')}</div><button id="close-altar-picker" class="dock-close" aria-label="Close tile selection">${icon('close')}</button>`;
+    picker.innerHTML = `<div class="new-picker-title"><small>DICE SLOT <b id="chosen-altar-number"></b></small><strong id="tile-picker-title">Empty space</strong><span id="tile-picker-hint">Add one of your collected dice here.</span></div><button id="unlock-grid-tile" class="new-dock-card new-big-button tile-unlock-button"><small>PERMANENT ACCESS</small><strong>UNLOCK SLOT</strong><b>${GRID_RULES.unlockCost} GOLD</b></button><button id="add-dice-to-slot" class="new-dock-card new-big-button add-dice-button"><small>EMPTY SLOT</small><strong>ADD DICE</strong><span>Choose from your collection</span></button><button id="close-altar-picker" class="dock-close" aria-label="Close slot selection">${icon('close')}</button>`;
+    const gallery = document.createElement('section');
+    gallery.className = 'dice-place-gallery'; gallery.hidden = true;
+    gallery.setAttribute('role', 'dialog'); gallery.setAttribute('aria-modal', 'true');
+    gallery.setAttribute('aria-label', 'Choose a die to place');
+    gallery.innerHTML = `<header><div><small>YOUR COLLECTION</small><h2>Choose a die</h2><p>Collected dice that are not on the board are ready to place.</p></div><button type="button" class="dice-place-gallery-close" aria-label="Close dice picker">×</button></header><div class="dice-place-gallery-grid"></div>`;
+    root.append(gallery);
     const detail = document.createElement('section'); detail.className = 'new-hero-dock'; detail.hidden = true;
     detail.innerHTML = `<div class="new-dock-card hero-image"><span class="new-square-portrait"><img src="${HERO_ART[HYPERION.id].portrait}" alt=""></span></div>
         <div class="new-dock-card hero-identity"><div><small>DEPLOYED HERO <span id="new-hero-level"></span></small><strong id="new-hero-name">Hyperion</strong></div><div class="new-hero-stats"><span><small>DAMAGE</small><b id="new-damage"></b></span><span><small>ATTACK SPEED</small><b id="new-speed"></b></span><span><small>RANGE</small><b id="new-range"></b></span></div></div>
@@ -223,6 +230,9 @@ export function installDock(scene) {
         <button id="new-upgrade" class="new-dock-card new-big-button"><small>LEVEL UP</small><strong>UPGRADE</strong><span id="new-upgrade-damage"></span><b id="new-upgrade-cost"></b></button>
         <button id="dock-skill-tree" class="new-dock-card new-big-button skill-button"><small>ABILITIES</small><strong>SKILL TREE</strong><span>Choose a solar path</span></button>
         <button id="close-new-hero" class="dock-close" aria-label="Close hero details">${icon('close')}</button>`;
+    const removeDie = document.createElement('button');
+    removeDie.type = 'button'; removeDie.id = 'remove-die-from-board'; removeDie.className = 'casino-remove-die'; removeDie.textContent = 'REMOVE';
+    detail.querySelector('.hero-image').append(removeDie);
     dock.append(idle, picker, detail);
     const el = Object.fromEntries([...dock.querySelectorAll('.new-idle-dock [id], .new-altar-picker [id], .new-hero-dock [id]')].map(node => [node.id, node]));
     el['wave-stop'].title = 'Pause the current wave. Start Wave resumes it.';
@@ -230,8 +240,35 @@ export function installDock(scene) {
     el['unlock-grid-tile'].onclick = () => {
         if (sim.unlockTile(ui.selectedSpotId)) { scene.persist(); ui.render(); }
     };
+    el['add-dice-to-slot'].onclick = () => { renderPlaceGallery(); gallery.hidden = false; gallery.querySelector('.dice-place-gallery-close').focus(); };
+    gallery.querySelector('.dice-place-gallery-close').onclick = () => { gallery.hidden = true; el['add-dice-to-slot'].focus(); };
+    gallery.addEventListener('click', event => {
+        const choice = event.target.closest('[data-place-die-id]');
+        if (!choice) return;
+        const tile = sim.gridTiles.find(item => item.id === ui.selectedSpotId);
+        const hero = tile && sim.deployHero(tile.x, tile.y, choice.dataset.placeDieId);
+        if (!hero) return;
+        gallery.hidden = true; ui.select(hero.id); scene.persist(); ui.render();
+    });
+    function renderPlaceGallery() {
+        const grid = gallery.querySelector('.dice-place-gallery-grid');
+        const candidates = heroChoices.filter(choice => {
+            const owned = choice.starter || sim.summonedHeroIds?.includes(choice.id);
+            return owned && !sim.towers.some(hero => hero.definition.id === choice.id);
+        });
+        grid.innerHTML = candidates.length ? candidates.map(choice => {
+            const look = DICE_LOOKS.find(die => die.heroId === choice.id) ?? DICE_LOOKS[0];
+            const detailText = choice.definition?.special ?? choice.definition?.description ?? choice.title ?? look.type;
+            return `<button type="button" class="dice-place-card" data-place-die-id="${choice.id}" style="--place-die-color:${look.color ?? '#e24851'}">${diePortrait(look)}<span class="dice-place-card-copy"><small>${look.rarity}</small><strong>${choice.name}</strong><span>${detailText}</span><b>PLACE DICE</b></span></button>`;
+        }).join('') : '<p class="dice-place-empty">All collected dice are already on the board.</p>';
+    }
+    removeDie.onclick = () => {
+        const hero = sim.removeHero(ui.selectedId);
+        if (!hero) return;
+        ui.select(null); scene.persist(); ui.render();
+    };
     el['wave-start'].onclick = () => {
-        if (!sim.towers.length) { sim.notify('Unlock a chess tile and place a hero first.'); return; }
+        if (!sim.towers.length) { sim.notify('Unlock a dice slot and add a die first.'); return; }
         sim.paused = false;
         if (sim.phase === 'ready' || sim.phase === 'intermission') sim.startWave();
         scene.persist(); ui.render();
@@ -239,20 +276,9 @@ export function installDock(scene) {
     el['wave-stop'].onclick = () => { if (sim.phase === 'combat') sim.paused = true; ui.render(); };
     el['close-altar-picker'].onclick = () => ui.select(null);
     el['close-new-hero'].onclick = () => ui.select(null);
-    picker.addEventListener('click', event => {
-        const choice = event.target.closest('[data-deploy-hero-id]');
-        if (!choice || choice.disabled) return;
-        const altar = sim.gridTiles.find(item => item.id === ui.selectedSpotId);
-        if (!altar) return;
-        const heroId = choice.dataset.deployHeroId;
-        const existing = sim.towers.find(hero => hero.definition.id === heroId);
-        const hero = existing ? (sim.move(existing.id, altar.x, altar.y) ? existing : null) : sim.deployHero(altar.x, altar.y, heroId);
-        if (!hero) return;
-        ui.select(hero.id); scene.persist(); ui.render();
-    });
     el['new-upgrade'].onclick = () => ui.upgrade();
     el['dock-skill-tree'].onclick = () => dock.querySelector('.solar-tree-open')?.click();
-    ui.toggleSummon = () => sim.notify('Click a chess tile to unlock it and place a hero.');
+    ui.toggleSummon = () => sim.notify('Select an empty dice slot to add a die from your collection.');
     const oldSelect = ui.select.bind(ui);
     ui.select = id => { ui.selectedSpotId = null; oldSelect(id); };
     ui.selectTile = id => {
@@ -269,31 +295,22 @@ export function installDock(scene) {
         }
         const hero = sim.towers.find(item => item.id === ui.selectedId);
         const altar = sim.gridTiles.find(item => item.id === ui.selectedSpotId);
+        const occupiedTile = altar && sim.towers.some(item => item.slotId === altar.id);
+        root.classList.toggle('casino-empty-slot-selected', !!altar && !occupiedTile);
         idle.hidden = !!hero || !!altar; picker.hidden = !altar; detail.hidden = !hero;
         el['wave-start'].disabled = !sim.towers.length || (sim.phase === 'combat' && !sim.paused);
         el['wave-stop'].disabled = sim.phase !== 'combat' || sim.paused;
         el['wave-start'].querySelector('span').textContent = sim.phase === 'combat' && sim.paused ? 'RESUME WAVE' : 'START WAVE';
         if (altar) {
             el['chosen-altar-number'].textContent = altar.label;
-            el['tile-picker-title'].textContent = altar.unlocked ? 'Choose a hero' : 'Unlock this square';
-            el['tile-picker-hint'].textContent = altar.unlocked ? 'Each obtained hero can be placed once.' : `Unlock permanently. Each purchase raises the next tile's price by ${GRID_RULES.unlockCostIncrease} gold.`;
+            const occupied = sim.towers.some(item => item.slotId === altar.id);
+            el['tile-picker-title'].textContent = occupied ? 'Dice slot occupied' : altar.unlocked ? 'Empty space' : 'Locked dice slot';
+            el['tile-picker-hint'].textContent = occupied ? 'Select a die to view or drag it to another slot.' : altar.unlocked ? 'Add a collected die to this space.' : `Unlock this slot. Each purchase raises the next slot's price by ${GRID_RULES.unlockCostIncrease} chips.`;
             el['unlock-grid-tile'].hidden = altar.unlocked;
+            el['add-dice-to-slot'].hidden = !altar.unlocked || occupied;
             el['unlock-grid-tile'].querySelector('b').textContent = `${sim.tileUnlockCost} GOLD`;
             el['unlock-grid-tile'].disabled = sim.economy.gold < sim.tileUnlockCost;
-            picker.querySelector('.new-hero-choices').hidden = !altar.unlocked;
-            const occupied = sim.towers.some(item => item.slotId === altar.id);
-            for (const card of picker.querySelectorAll('[data-deploy-hero-id]')) {
-                const id = card.dataset.deployHeroId;
-                const entry = heroChoices.find(choice => choice.id === id);
-                const existing = sim.towers.find(item => item.definition.id === id);
-                const owned = entry.starter || sim.summonedHeroIds?.includes(id);
-                const playable = entry.starter || !!(entry.definition?.id === id && (HERO_ART[id] || entry.art));
-                card.hidden = !owned;
-                card.disabled = !altar.unlocked || occupied || !owned || !playable;
-                card.querySelector('.new-deploy-label').textContent = !playable ? 'COMING LATER'
-                    : !owned ? 'LOCKED' : existing?.slotId === altar.id ? 'ALREADY HERE'
-                        : existing ? 'MOVE HERE' : 'DEPLOY · OWNED';
-            }
+            if (!altar.unlocked) gallery.hidden = true;
         }
         if (hero) {
             const current = hero.stats(), next = hero.stats(hero.level + 1);
@@ -316,35 +333,67 @@ export function installDock(scene) {
 export function installPointer(scene) {
     const sim = scene.sim, ui = scene.ui, stage = ui.root.querySelector('#game-container');
     stage.setAttribute('aria-label', 'Chess battlefield. Click a tile, unlock it with gold, and place an obtained hero. The road gaps cannot be built on.');
+    let drag = null;
+    const worldPoint = event => {
+        const bounds = scene.game.canvas.getBoundingClientRect();
+        return scene.cameras.main.getWorldPoint((event.clientX - bounds.left) * scene.scale.width / bounds.width,
+            (event.clientY - bounds.top) * scene.scale.height / bounds.height);
+    };
     function onPointerDown(event) {
         if (event.target !== scene.game?.canvas || ![0, 2].includes(event.button)) return;
         event.preventDefault(); event.stopPropagation();
         if (event.button === 2) { scene.cancelPlacement(); return; }
-        const bounds = scene.game.canvas.getBoundingClientRect();
-        const point = scene.cameras.main.getWorldPoint((event.clientX - bounds.left) * scene.scale.width / bounds.width,
-            (event.clientY - bounds.top) * scene.scale.height / bounds.height);
+        const point = worldPoint(event);
         scene.previewPoint = { x: point.x, y: point.y };
         if (scene.placement === 'move') {
             if (sim.move(ui.selectedId, point.x, point.y)) { scene.placement = null; scene.persist(); }
-            else sim.notify('Choose an unlocked, unoccupied chess tile.');
+            else sim.notify('Drop the die on an unlocked dice slot.');
         } else {
             const hero = sim.towers.find(item => Math.hypot(item.x - point.x, item.y - point.y) < HYPERION.radius + 12);
             const altar = sim.path.spotAt(point.x, point.y);
-            if (hero) ui.select(hero.id);
+            if (hero) { ui.select(hero.id); drag = { id: hero.id, startX: event.clientX, startY: event.clientY, active: false }; }
             else if (altar) ui.selectTile(altar.id);
             else ui.select(null);
         }
         ui.render(); scene.updatePointer();
     }
+    function onPointerMove(event) {
+        if (!drag) return;
+        if (!drag.active && Math.hypot(event.clientX - drag.startX, event.clientY - drag.startY) > 7) drag.active = true;
+        if (!drag.active) return;
+        const point = worldPoint(event);
+        scene.previewPoint = { x: point.x, y: point.y };
+        scene.game.canvas.style.cursor = 'grabbing';
+        scene.updatePointer();
+    }
+    function onPointerUp(event) {
+        if (!drag) return;
+        const state = drag; drag = null;
+        if (!state.active) return;
+        const point = worldPoint(event), tile = sim.path.spotAt(point.x, point.y);
+        if (tile?.unlocked && sim.move(state.id, tile.x, tile.y)) {
+            scene.persist();
+            scene.events?.emit?.('diceMoved');
+        } else sim.notify('Drop the die on an unlocked dice slot.');
+        ui.render(); scene.updatePointer();
+    }
     stage.addEventListener('pointerdown', onPointerDown, true);
+    window.addEventListener('pointermove', onPointerMove, true);
+    window.addEventListener('pointerup', onPointerUp, true);
     scene.updatePointer = () => {
         if (!scene.game?.canvas) return;
         const point = scene.previewPoint;
         const hero = point && sim.towers.some(item => Math.hypot(item.x - point.x, item.y - point.y) < HYPERION.radius + 12);
+        if (drag?.active) { scene.game.canvas.style.cursor = 'grabbing'; return; }
         scene.game.canvas.style.cursor = hero || point && sim.path.spotAt(point.x, point.y) ? 'pointer' : scene.placement ? 'not-allowed' : 'default';
     };
     const oldDestroy = ui.destroy.bind(ui);
-    ui.destroy = () => { stage.removeEventListener('pointerdown', onPointerDown, true); oldDestroy(); };
+    ui.destroy = () => {
+        stage.removeEventListener('pointerdown', onPointerDown, true);
+        window.removeEventListener('pointermove', onPointerMove, true);
+        window.removeEventListener('pointerup', onPointerUp, true);
+        oldDestroy();
+    };
 }
 
 function installAltarRendering(scene) {

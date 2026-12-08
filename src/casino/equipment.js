@@ -1,5 +1,6 @@
 // A die equips one poker hand and three of the six available symbols.
 // Every paid hand doubles base damage before its situational specialty.
+import { CRITICAL_RULES } from './criticals.js';
 export const ACTIVE_RUNE_LIMIT = 3;
 export const EQUIPMENT_PRICE_RULES = Object.freeze({ weaponBase: 3, weaponStep: 1, runeBase: 500,
     runeGrowth: 1.8, maxCost: 1e250 });
@@ -11,7 +12,7 @@ export const POKER_WEAPONS = Object.freeze([
         modifier: { traits: ['shielded'], shieldDamageBonus: .30 } },
     { id: 'three-kind', name: 'Three of a Kind', cost: EQUIPMENT_PRICE_RULES.weaponBase, baseDamage: 1, description: '25% more damage and 25% armor pierce against armored enemies.',
         modifier: { traits: ['armored'], damageBonus: .25, armorPiercing: .25 } },
-    { id: 'straight', name: 'Straight', cost: EQUIPMENT_PRICE_RULES.weaponBase, baseDamage: 1, description: '25% more direct damage in the final third of the path.',
+    { id: 'straight', name: 'Straight', cost: EQUIPMENT_PRICE_RULES.weaponBase, baseDamage: 1, critChance: .04, description: '25% more direct damage in the final third of the path. +4 percentage points of crit chance at Tier 1.',
         direct: 'late', directBonus: .25 },
     { id: 'flush', name: 'Flush', cost: EQUIPMENT_PRICE_RULES.weaponBase, baseDamage: 1, description: '25% more damage against flying or ethereal enemies.',
         modifier: { traits: ['flying', 'ethereal'], damageBonus: .25 } },
@@ -21,7 +22,7 @@ export const POKER_WEAPONS = Object.freeze([
         modifier: { traits: ['boss'], damageBonus: .25 } },
     { id: 'straight-flush', name: 'Straight Flush', cost: EQUIPMENT_PRICE_RULES.weaponBase, baseDamage: 1, description: '25% more damage against regenerating or undead enemies.',
         modifier: { traits: ['regenerating', 'undead'], damageBonus: .25 } },
-    { id: 'royal-flush', name: 'Royal Flush', cost: EQUIPMENT_PRICE_RULES.weaponBase, baseDamage: 1, description: '16% more damage and 8% faster attacks against magical enemies.',
+    { id: 'royal-flush', name: 'Royal Flush', cost: EQUIPMENT_PRICE_RULES.weaponBase, baseDamage: 1, critChance: .08, description: '16% more damage and 8% faster attacks against magical enemies. +8 percentage points of crit chance at Tier 1.',
         modifier: { traits: ['magical'], damageBonus: .16, attackSpeedBonus: .08 } }
 ]);
 
@@ -32,11 +33,11 @@ export const SYMBOL_RUNES = Object.freeze([
         modifier: { traits: ['regenerating'], damageBonus: .12, onHitStatus: { burning: true, name: 'Lemon scorch', remaining: 1.5 } } },
     { id: 'bell', name: 'Bell', cost: EQUIPMENT_PRICE_RULES.runeBase, baseDamage: .02, description: '25% more shield damage against shielded enemies.',
         modifier: { traits: ['shielded'], shieldDamageBonus: .25 } },
-    { id: 'star', name: 'Star', cost: EQUIPMENT_PRICE_RULES.runeBase, baseDamage: .02, description: '18% more damage against bosses.',
+    { id: 'star', name: 'Star', cost: EQUIPMENT_PRICE_RULES.runeBase, baseDamage: .02, critChance: .03, description: '18% more damage against bosses. +3 percentage points of crit chance at Tier 1.',
         modifier: { traits: ['boss'], damageBonus: .18 } },
     { id: 'diamond', name: 'Diamond', cost: EQUIPMENT_PRICE_RULES.runeBase, baseDamage: .02, description: '15% more damage and 25% armor pierce against armored enemies.',
         modifier: { traits: ['armored'], damageBonus: .15, armorPiercing: .25 } },
-    { id: 'seven', name: 'Seven', cost: EQUIPMENT_PRICE_RULES.runeBase, baseDamage: .02, description: '20% more direct damage below 35% enemy HP.',
+    { id: 'seven', name: 'Seven', cost: EQUIPMENT_PRICE_RULES.runeBase, baseDamage: .02, critChance: .05, description: '20% more direct damage below 35% enemy HP. +5 percentage points of crit chance at Tier 1.',
         direct: 'execute', directBonus: .20 }
 ]);
 const runeById = new Map(SYMBOL_RUNES.map(rune => [rune.id, rune]));
@@ -81,6 +82,20 @@ export function equipmentDamageMultiplier(raw) {
             * gearTierFactor(loadout.runeTiers?.[id]), 0);
 }
 
+export function equipmentCritChance(raw) {
+    const loadout = normalizeEquipment(raw), weapon = POKER_WEAPONS[loadout.weapon];
+    const bonus = (weapon.critChance ?? 0) * gearTierFactor(loadout.weaponTier)
+        + loadout.activeRunes.reduce((sum, id) => sum + (runeById.get(id).critChance ?? 0)
+            * gearTierFactor(loadout.runeTiers?.[id]), 0);
+    return Math.min(CRITICAL_RULES.maxChance, CRITICAL_RULES.baseChance + bonus);
+}
+
+export function equipmentCritDescription(item, tier = 1) {
+    if (!item.critChance) return item.description;
+    const amount = Math.round(item.critChance * gearTierFactor(tier) * 1000) / 10;
+    return `${item.description} At Tier ${tier}: +${amount} percentage points to normal-hit crit chance, against all enemies. Total chance is capped at ${CRITICAL_RULES.maxChance * 100}%.`;
+}
+
 export function equipmentModifiers(raw) {
     const loadout = normalizeEquipment(raw), weapon = POKER_WEAPONS[loadout.weapon];
     return [
@@ -116,6 +131,8 @@ export function installCasinoEquipment(scene) {
         hero.stats = level => {
             const current = stats(level);
             current.damage *= equipmentDamageMultiplier(hero.equipment);
+            current.critChance = equipmentCritChance(hero.equipment);
+            current.critMultiplier = CRITICAL_RULES.multiplier;
             return current;
         };
         refresh(hero);

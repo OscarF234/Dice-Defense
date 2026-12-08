@@ -8,7 +8,7 @@ export class Hero {
             damage: d.damage * u.damageGrowth ** n,
             attacksPerSecond: Math.min(u.maxAttacksPerSecond, d.attacksPerSecond * u.speedGrowth ** n),
             range: Math.min(u.maxRange, d.range + u.rangePerLevel * n),
-            burstMultiplier: d.burstMultiplier + u.burstPerLevel * n,
+            burstMultiplier: Math.min(u.maxBurstMultiplier ?? Infinity, d.burstMultiplier + u.burstPerLevel * n),
             splashRadius: d.splashRadius + u.splashPerLevel * n,
             burstEvery: d.burstEvery, splashRatio: d.splashRatio
         };

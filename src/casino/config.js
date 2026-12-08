@@ -2,6 +2,7 @@ import { formatNumber } from '../game/utils/format.js';
 import { ROSTER_100 } from './roster100.js';
 import { rosterArtUrl } from './rosterArt.js';
 import { CASINO_ENEMIES } from '../game/enemies/casinoRoster.js';
+import { collectibleLook } from './diceArtStyle.js';
 
 export const CASINO_ART = Object.freeze({
     dice: { key: 'casino-dice', url: new URL('./assets/dice-atlas-flat.png', import.meta.url).href, columns: 4, rows: 2 },
@@ -12,13 +13,14 @@ export const CASINO_ART = Object.freeze({
 export const CASINO_STYLE = {
     ink: 0x100d0f, backdrop: 0x100d0f, felt: 0x292528, gold: 0xe24851,
     mint: 0xe8e6e7, pink: 0xd9434d, blue: 0xbfc0c3, route: 0xe4e1e2,
-    dieSize: 57, enemySize: 37, bossSize: 67, maxParticles: 128
+    dieSize: 57, enemySize: 54, bossSize: 88, maxParticles: 128
 };
 export const CHIP_SYMBOL = '◉';
 export const chipPrice = amount => `${CHIP_SYMBOL} ${amount}`;
 export const chipIcon = (black = false, gold = false) => `<span class="casino-chip-icon${black ? ' black' : gold ? ' gold' : ''}" aria-hidden="true"></span>`;
 export const DICE_LOOKS = [
-    { id: 'fire', name: 'Fire Die', type: 'BURN / AREA', color: '#ff9755', rarity: 'STARTER', frame: 0, heroId: 'hyperion' },
+    { id: 'fire', name: 'Fire Die', type: 'BURN / AREA', color: '#ff9755', rarity: 'STARTER', frame: 0, heroId: 'hyperion',
+        texture: 'starter-fire', artUrl: new URL('./assets/starter-fire.webp', import.meta.url).href, artMotion: 'flame', artEffect: 'ember' },
     { id: 'ice', name: 'Ice Die', type: 'FREEZE', color: '#5ae5ff', rarity: 'SUMMONABLE', frame: 1, heroId: 'ice' },
     { id: 'storm', name: 'Storm Die', type: 'CHAIN', color: '#73a0ff', rarity: 'SUMMONABLE', frame: 2, heroId: 'storm' },
     { id: 'venom', name: 'Venom Die', type: 'POISON', color: '#c1f550', rarity: 'SUMMONABLE', frame: 3, heroId: 'venom' },
@@ -32,7 +34,7 @@ export const DICE_LOOKS = [
     { id: 'roulette', name: 'Roulette Die', type: 'ROTATING EFFECT', color: '#ff6d91', rarity: 'SUMMONABLE', frame: 3, atlas: 'diceExtra', heroId: 'roulette' },
     ...ROSTER_100.map(die => ({ id: die.id, heroId: die.id, name: die.name, type: die.ability,
         color: die.color, rarity: die.rarity.toUpperCase(), texture: `roster-die-${die.number}`,
-        artUrl: rosterArtUrl(die), roster: true, dragon: die.dragon }))
+        artUrl: rosterArtUrl(die), roster: true, dragon: die.dragon, ...collectibleLook(die) }))
 ];
 export const ENEMY_NAMES = {
     slime: 'Chip Slime', satyr: 'Speed Imp', stoneGolem: 'Vault Guard', goblin: 'Chip Goblin', troll: 'Troll',

@@ -1,7 +1,11 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import { HYPERION, WAVES } from '../game/config.js';
-import { waveScaling } from '../game/enemies/scaling.js';
+import { waveScaling, scaledEnemyStats } from '../game/enemies/scaling.js';
+import { enemyWaveDefinition } from '../game/enemies/compositions.js';
+import { ENEMY_ARCHETYPES } from '../game/enemies/archetypes.js';
+import { GEAR_RULES } from './gear.js';
+import { Economy } from '../game/systems/Economy.js';
 import { DICE_CATALOG, DICE_SKILLS } from './diceDefinitions.js';
 import { CASINO_BALANCE, applyCasinoBalance, applyCasinoTileBalance, casinoTileUnlockCost } from './balance.js';
 import { BLACK_CHIP_RULES } from './blackChips.js';
@@ -30,4 +34,33 @@ test('casino progression compounds HP, chip rewards, upgrades, skills and slots'
     const soloGrowth = CASINO_BALANCE.upgradeDamageGrowth **
         (Math.log(CASINO_BALANCE.waveRewardGrowth) / Math.log(CASINO_BALANCE.upgradeCostGrowth));
     assert.ok(soloGrowth < WAVES.hpGrowth && soloGrowth > 1.1);
+});
+
+test('midgame chip drops fund upgrades in several Farm clears and preserve reward credits', () => {
+    applyCasinoBalance();
+    const payout = (wave, growth) => {
+        const definition = enemyWaveDefinition(wave);
+        return definition.roster.reduce((total, id) => total + Math.ceil(scaledEnemyStats(
+            ENEMY_ARCHETYPES[id], { ...definition.scaling, reward: growth ** (wave - 1) }
+        ).reward * GEAR_RULES.farmRewardMultiplier), 0);
+    };
+    assert.equal(payout(1, CASINO_BALANCE.waveRewardGrowth), payout(1, 1.20));
+    for (const wave of [67, 70]) {
+        const before = payout(wave, 1.20), after = payout(wave, CASINO_BALANCE.waveRewardGrowth);
+        const level50 = Math.ceil(HYPERION.upgrade.cost * HYPERION.upgrade.costGrowth ** 49);
+        const clears = level50 / after;
+        assert.ok(after > before * 60, `wave ${wave} needs a meaningful payout increase`);
+        assert.ok(clears > 1 && clears < 5, `wave ${wave}: ${clears} clears for level 50`);
+    }
+    const oldLevel44 = Math.ceil(95 * 1.60 ** 43);
+    const newLevel44 = Math.ceil(HYPERION.upgrade.cost * HYPERION.upgrade.costGrowth ** 43);
+    assert.ok(newLevel44 < oldLevel44 * .1, 'late-level upgrades need a substantial cost reduction');
+    const amount = scaledEnemyStats(ENEMY_ARCHETYPES.chipling, waveScaling(70)).reward;
+    const economy = new Economy(0);
+    assert.equal(economy.reward(70, 0, amount), true);
+    assert.equal(economy.reward(70, 0, amount), false);
+    assert.equal(economy.gold, amount);
+    economy.complete(70);
+    assert.equal(economy.reward(70, 0, amount), true);
+    assert.equal(economy.gold, amount * 2);
 });

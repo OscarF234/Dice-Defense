@@ -1,6 +1,7 @@
 import { HYPERION } from '../game/config.js';
 import { CASINO_ART, DICE_LOOKS } from './config.js';
-import { ROSTER_100, RARITIES } from './roster100.js';
+import { ROSTER_100 } from './roster100.js';
+import { DICE_LEVEL_BALANCE as LEVEL, rosterStats } from './rosterBalance.js';
 
 // Innate effects and evolution descriptions live here. Skill gates and boss
 // black-chip costs live in blackChips.js.
@@ -48,7 +49,7 @@ export const DICE_SPECIALTIES = Object.freeze({
     echo: { traits: ['flying', 'swarm'], damageBonus: .18, label: 'Echoes through flying swarms' },
     roulette: { traits: ['magical', 'boss'], damageBonus: .24, label: 'High stakes against magical bosses' },
     ...Object.fromEntries(ROSTER_100.filter(die => die.traits.length).map(die => [die.id,
-        { traits: die.traits, damageBonus: .12, label: die.advantage }]))
+        { traits: die.traits, damageBonus: rosterStats(die).traitBonus, label: die.advantage }]))
 });
 const node = (name, description, cost) => ({ name, description, cost });
 export const DICE_SKILLS = {
@@ -63,18 +64,68 @@ export const DICE_SKILLS = {
     shatter: [node('Piercing Edge', 'Shots ignore 25% of physical armor.', 75), node('Deep Fracture', 'Fractured enemies take 20% more damage from all dice.', 150), node('Chain Fracture', 'Fracture nearby enemies when a shot lands.', 300)],
     echo: [node('Clear Echo', 'Echo shots deal 85% damage.', 75), node('Long Echo', 'Increase echo range to 130.', 150), node('Double Echo', 'Burst shots jump to two other enemies.', 300)],
     roulette: [node('Loaded Wheel', 'Critical face deals 2.7× damage.', 75), node('Wide Bet', 'Area face reaches farther and slows last longer.', 150), node('Full Spin', 'Every fourth face chains to two enemies.', 300)],
-    ...Object.fromEntries(ROSTER_100.map(die => [die.id, [
-        node(`Focused ${die.name}`, `${die.ability} Skill tier 1: +8% damage and +4 range.`, 150),
-        node(`Empowered ${die.name}`, `${die.ability} Skill tier 2: +16% damage and +8 range.`, 330),
-        node(`Mastered ${die.name}`, `${die.ability} Skill tier 3: +24% damage and +12 range.`, 726)
-    ]]))
+    ...Object.fromEntries(ROSTER_100.map(die => {
+        const paths = [
+            [
+                [`Marked Opening`, 'Every fourth hit marks its target, making it take 12% more damage from all dice for 3 seconds.'],
+                [`Ricochet Mark`, 'Marked hits jump to one nearby enemy and slow both targets for 1.5 seconds.'],
+                [`Crippling Finish`, 'Every fourth hit roots non-boss targets for 1 second; bosses are slowed for 0.5 seconds.']
+            ],
+            [
+                [`Elemental Spread`, 'Every fourth hit marks its target and spreads a brief slow to nearby enemies.'],
+                [`Resonant Field`, 'The spread reaches farther and leaves a slowing field for 2 seconds.'],
+                [`Elemental Overload`, 'Marked enemies share their burn, poison, or slow with nearby enemies when struck.']
+            ],
+            [
+                [`Dragon Pulse`, 'Every fifth hit burns its target and briefly slows nearby enemies.'],
+                [`Dragon Bond`, 'Dragon Pulses grant nearby dice 15% faster attacks for 2 seconds.'],
+                [`Elder Roar`, 'Every fifth hit also silences nearby enemies for 1 second and marks them for 3 seconds.']
+            ],
+            [
+                [`Arcane Snare`, 'Every fourth hit pulls its target backward and silences it for 1 second.'],
+                [`Rift Collapse`, 'The snare also pulls nearby enemies and slows them for 1.5 seconds.'],
+                [`Spellbreak Sigil`, 'Snared enemies take 20% more damage from all dice for 3 seconds.']
+            ],
+            [
+                [`Lucky Break`, 'A roll of 6 marks the target and chains a slow to one nearby enemy.'],
+                [`Loaded Field`, 'A roll of 5 or 6 pulls nearby enemies together and slows them.'],
+                [`Jackpot Chain`, 'A roll of 6 marks nearby enemies and roots non-bosses for 0.8 seconds.']
+            ],
+            [
+                [`Control Pulse`, 'Every fourth hit sends a pulse that slows nearby enemies for 2 seconds.'],
+                [`Dragnet`, 'Control Pulses also pull nearby enemies backward along the path.'],
+                [`Lockdown`, 'Every fourth pulse roots non-boss enemies for 0.8 seconds.']
+            ],
+            [
+                [`Rally Beat`, 'Every fifth hit grants nearby dice 12% faster attacks for 2 seconds.'],
+                [`Rallying Force`, 'Rally also grants nearby dice 10% more damage for 2 seconds.'],
+                [`Coordinated Volley`, 'Rally triggers every fourth hit and lasts 3 seconds.']
+            ],
+            [
+                [`Marked Contract`, 'Every fourth hit marks its target for a capped 20% bonus kill reward.'],
+                [`Bounty Network`, 'The reward mark spreads to one nearby enemy and lasts 5 seconds.'],
+                [`High Stakes`, 'Marked bosses grant an additional capped 15% reward when defeated.']
+            ],
+            [
+                [`Wild Growth`, 'Every fourth hit poisons its target and roots it briefly.'],
+                [`Spore Trail`, 'The poison spreads to nearby enemies and lasts 4 seconds.'],
+                [`Thornbloom`, 'Every fourth hit roots non-bosses for 1 second and spreads poison in a wider radius.']
+            ],
+            [
+                [`Cosmic Link`, 'Every fifth hit marks its target and chains to one nearby enemy.'],
+                [`Gravitic Constellation`, 'Cosmic Links pull nearby enemies together and slow them.'],
+                [`Event Horizon`, 'Every fifth hit marks and roots nearby non-boss enemies for 0.8 seconds.']
+            ]
+        ][die.category];
+        return [die.id, paths.map(([name, description], index) => node(`${die.name}: ${name}`, description, [150, 330, 726][index]))];
+    }))
 };
 const stats = {
-    ice: [13, .85, 168, 4, 1.2, 'magical'], storm: [12, 1, 155, 5, 1.2, 'magical'],
-    venom: [10, .95, 160, 5, 1.4, 'magical'], luck: [17, .8, 165, 5, 2.4, 'physical'],
-    support: [8, .6, 145, 6, 1.2, 'magical'], blast: [32, .5, 155, 1, 1, 'physical'], prism: [17, .8, 160, 4, 1.2, 'magical'],
-    magnet: [12, .8, 160, 1000000, 1, 'magical'], shatter: [15, .75, 155, 1000000, 1, 'physical'],
-    echo: [13, .85, 160, 4, 1, 'magical'], roulette: [16, .9, 155, 1000000, 1, 'magical']
+    ice: [16, .95, 178, 4, 1.2, 'magical'], storm: [18, 1.05, 175, 5, 1.2, 'magical'],
+    venom: [16, .95, 175, 5, 1.4, 'magical'], luck: [23, .95, 175, 5, 2.4, 'physical'],
+    support: [15, .85, 175, 6, 1.2, 'magical'], blast: [33, .5, 175, 1, 1, 'physical'], prism: [23, .95, 180, 4, 1.2, 'magical'],
+    magnet: [18, .85, 180, 1000000, 1, 'magical'], shatter: [20, .85, 180, 1000000, 1, 'physical'],
+    echo: [19, .95, 180, 4, 1, 'magical'], roulette: [21, .95, 175, 1000000, 1, 'magical']
 };
 export const DICE_CATALOG = DICE_LOOKS.filter(look => !look.roster && look.id !== 'fire').map((look, i) => {
     const [damage, attacksPerSecond, range, burstEvery, burstMultiplier, damageType] = stats[look.id];
@@ -83,30 +134,24 @@ export const DICE_CATALOG = DICE_LOOKS.filter(look => !look.roster && look.id !=
         definition: { ...HYPERION, id: look.id, name: look.name, title: look.type, damage, attacksPerSecond,
             range, burstEvery, burstMultiplier, damageType, splashRadius: look.id === 'blast' ? 65 : 0,
             splashRatio: look.id === 'blast' ? .65 : 0,
-            upgrade: { ...HYPERION.upgrade, damageGrowth: 1.32, speedGrowth: 1.045, rangePerLevel: 3, burstPerLevel: 0, splashPerLevel: 0 } } };
+            upgrade: { ...HYPERION.upgrade, cost: LEVEL.cost, costGrowth: LEVEL.costGrowth,
+                damageGrowth: LEVEL.damageGrowth, speedGrowth: LEVEL.speedGrowth,
+                maxAttacksPerSecond: attacksPerSecond * LEVEL.maxCadenceMultiplier,
+                rangePerLevel: 3, burstPerLevel: 0, splashPerLevel: 0 } } };
 });
 
-const categoryStats = [
-    [17, .9, 172, 'physical'], [15, .85, 165, 'fire'], [19, .7, 180, 'fire'],
-    [14, .8, 175, 'magical'], [16, .85, 165, 'magical'], [11, .7, 160, 'magical'],
-    [10, .55, 155, 'magical'], [9, .8, 155, 'magical'], [14, .85, 165, 'physical'],
-    [19, .65, 185, 'magical']
-];
 export const ROSTER_CATALOG = Object.freeze(ROSTER_100.map(die => {
-    const rarity = RARITIES[die.rarity], [baseDamage, baseSpeed, baseRange, damageType] = categoryStats[die.category];
+    const { damage, attacksPerSecond, range, damageType, role } = rosterStats(die);
     const look = DICE_LOOKS.find(item => item.heroId === die.id);
-    const heavy = ['Cannon', 'Sniper', 'Mortar', 'Battery', 'Comet', 'Crown'].includes(die.name);
-    const support = [6, 7].includes(die.category);
-    const damage = Math.round(baseDamage * rarity.damage * (heavy ? 1.45 : support ? .75 : 1));
-    const attacksPerSecond = baseSpeed * rarity.speed * (heavy ? .7 : die.name === 'Dart' ? 1.7 : 1);
     return { ...die, title: die.ability, portrait: look.artUrl, scrollCost: 1,
         art: { key: look.texture, url: look.artUrl },
         definition: { ...HYPERION, id: die.id, name: die.name, title: die.ability,
-            damage, attacksPerSecond, range: baseRange + (die.name === 'Sniper' ? 100 : 0),
+            damage, attacksPerSecond, range, balanceRole: role,
             damageType, splashRadius: 0, splashRatio: 0, burstEvery: 1000000, burstMultiplier: 1,
             projectileSpeed: 510, rarity: die.rarity, rosterNumber: die.number,
-            upgrade: { ...HYPERION.upgrade, cost: Math.ceil(95 * rarity.upgrade),
-                costGrowth: 1.6, damageGrowth: 1.29, speedGrowth: 1.04,
+            upgrade: { ...HYPERION.upgrade, cost: LEVEL.cost,
+                costGrowth: LEVEL.costGrowth, damageGrowth: LEVEL.damageGrowth, speedGrowth: LEVEL.speedGrowth,
+                maxAttacksPerSecond: attacksPerSecond * LEVEL.maxCadenceMultiplier,
                 maxRange: die.name === 'Sniper' ? 350 : 265, rangePerLevel: 3,
                 burstPerLevel: 0, splashPerLevel: 0 } } };
 }));

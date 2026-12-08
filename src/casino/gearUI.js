@@ -1,4 +1,4 @@
-import { GEAR_MAX_TIER, POKER_WEAPONS, SYMBOL_RUNES } from './equipment.js';
+import { GEAR_MAX_TIER, POKER_WEAPONS, SYMBOL_RUNES, equipmentCritDescription } from './equipment.js';
 import { GEAR_RULES, gearCount, bestGearTier } from './gear.js';
 import './gear.css';
 
@@ -81,7 +81,7 @@ export function installGearUI(scene) {
             }).join('');
             const action = equipped ? category === 'weapons' ? 'EQUIPPED' : 'UNEQUIP'
                 : full ? '3 RUNES FULL' : tier ? `EQUIP T${tier}` : 'NOT OWNED';
-            return `<article class="casino-gear-item ${tier ? 'owned' : ''}"><div class="casino-gear-item-title"><span class="casino-gear-token">${category === 'weapons' ? '♠' : '✦'}</span><div><strong>${item.name}</strong><small>${item.description}</small></div></div><button type="button" data-equip="${item.id}" ${!hero || !tier || full || category === 'weapons' && equipped ? 'disabled' : ''}>${action}</button><div class="casino-gear-stacks">${stacks || '<span class="casino-gear-empty">Find in a wave chest</span>'}</div></article>`;
+            return `<article class="casino-gear-item ${tier ? 'owned' : ''}"><div class="casino-gear-item-title"><span class="casino-gear-token">${category === 'weapons' ? '♠' : '✦'}</span><div><strong>${item.name}</strong><small>${equipmentCritDescription(item, tier || 1)}</small></div></div><button type="button" data-equip="${item.id}" ${!hero || !tier || full || category === 'weapons' && equipped ? 'disabled' : ''}>${action}</button><div class="casino-gear-stacks">${stacks || '<span class="casino-gear-empty">Find in a wave chest</span>'}</div></article>`;
         }).join('');
     };
     const previousRender = scene.ui.render.bind(scene.ui);

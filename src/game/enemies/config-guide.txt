@@ -45,7 +45,9 @@ Traits and future god/equipment modifiers
   'multiplicative' in TRAIT_RULES to change this. No current god gains bonuses.
   Supported optional fields, expressed as additive bonuses (0.5 means +50%):
     damageBonus, burnBonus, shieldDamageBonus, attackSpeedBonus.
-  armorPiercing ranges from 0 to 1 and affects physical armor only.
+  armorPiercing ranges from 0 to 1. Armored enemies block physical hits unless
+  armorPiercing is above 0; magic and fire bypass physical armor. Once a hit
+  pierces, the armor ability's reduction scales the remaining physical damage.
   onHitStatus can specify a data status such as:
     { name: 'Branded', remaining: 3, burning: true }
   It refreshes by source/modifier ID and cannot recursively trigger from burn

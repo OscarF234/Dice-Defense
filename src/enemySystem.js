@@ -115,8 +115,9 @@ export function installEnemySystem(scene) {
         const source = sim.towers.find(hero => hero.id === projectile.sourceHeroId);
         const context = { ...sim.damageContext, sourceHeroId: projectile.sourceHeroId,
             damageType: projectile.damageType ?? stats.damageType ?? 'magical', kind: 'projectile',
-            critical: projectile.rouletteFace === 0 || source?.definition.id === 'luck' && burst };
-        sim.damage(target, stats.damage * (burst ? stats.burstMultiplier : 1), context);
+            critical: projectile.critical === true || projectile.rouletteFace === 0 || source?.definition.id === 'luck' && burst };
+        const result = sim.damage(target, stats.damage * (burst ? stats.burstMultiplier : 1), context);
+        if (!result?.hit) return result ?? { hit: false };
         if (burst) {
             for (const enemy of [...sim.enemies]) if (enemy !== target && enemy.alive && Math.hypot(enemy.x - x, enemy.y - y) <= stats.splashRadius) {
                 sim.damage(enemy, stats.damage * stats.burstMultiplier * stats.splashRatio, { ...context, kind: 'area' });

@@ -35,7 +35,7 @@ function strike(sim, hero, enemy, roll = 3) {
         stats: hero.stats(), burst: false, rosterRoll: roll });
 }
 
-test('the replacement collection has 100 unique, playable dice with rarity priced upgrades', () => {
+test('the collection has 100 unique dice with equal level prices and rarity skill gates', () => {
     assert.equal(ROSTER_100.length, 100);
     assert.deepEqual(ROSTER_100.map(die => die.number), Array.from({ length: 100 }, (_, i) => i + 1));
     assert.equal(new Set(ROSTER_100.map(die => die.id)).size, 100);
@@ -47,12 +47,13 @@ test('the replacement collection has 100 unique, playable dice with rarity price
     assert.ok(RARITIES.Common.weight > RARITIES.Mythic.weight);
     const common = ROSTER_CATALOG.find(die => die.rarity === 'Common');
     const mythic = ROSTER_CATALOG.find(die => die.rarity === 'Mythic');
-    assert.ok(mythic.definition.upgrade.cost > common.definition.upgrade.cost);
+    assert.equal(mythic.definition.upgrade.cost, common.definition.upgrade.cost);
     assert.ok(diceSkillCost({ definition: mythic.definition }, 0) > diceSkillCost({ definition: common.definition }, 0));
     assert.ok(diceSkillLevel({ definition: mythic.definition }, 0) > diceSkillLevel({ definition: common.definition }, 0));
     assert.ok(ROSTER_100.every(die => DICE_COMBAT_DESCRIPTIONS[die.id] === die.ability
-        && DICE_SKILLS[die.id].every((skill, i) => skill.description.includes(die.ability)
-            && skill.description.includes(`${(i + 1) * 8}% damage`))));
+        && DICE_SKILLS[die.id].length === 3
+        && DICE_SKILLS[die.id].every(skill => skill.name.includes(die.name)
+            && skill.description.length > 20 && skill.cost > 0)));
 });
 
 test('rarity odds are visible, draws have no duplicates, and the new roster saves', () => {
@@ -107,8 +108,7 @@ test('economy bonuses are capped and generated enemies never award chips', () =>
     const beforeFarm = sim.economy.gold;
     sim.events.length = 0;
     strike(sim, mint, farmed);
-    assert.ok(sim.economy.gold - beforeFarm <= farmed.reward);
-    assert.equal(sim.events.filter(event => event.type === 'chipBonus').length, 0);
+    assert.ok(sim.economy.gold - beforeFarm <= farmed.reward * 1.12);
 });
 
 test('hex curses spread again when an affected enemy is defeated', () => {
@@ -139,4 +139,27 @@ test('every new die can land a hit without changing enemy or save schemas', () =
         assert.ok(nearby.hp <= nearby.maxHP, die.name);
         assert.equal(sim.snapshot().towers[0].id, hero.id);
     }
+});
+
+test('repeated pull hits share a recovery window instead of pinning an enemy every frame', () => {
+    const { sim, heroes: [portal] } = setup(['Portal']);
+    const target = foe(sim); target.progress = 1000;
+    for (let i = 0; i < 12; i++) strike(sim, portal, target);
+    assert.equal(target.progress, 950);
+    for (const status of target.statuses.values()) status.remaining = 0;
+    strike(sim, portal, target);
+    assert.equal(target.progress, 900);
+});
+
+test('economy dice earn capped Farm bonuses only for newly credited kills', () => {
+    const { sim, heroes: [mint] } = setup(['Mint']);
+    sim.progression.mode = 'farm';
+    const target = foe(sim); target.slot = 0; target.hp = 1; target.reward = 100;
+    const before = sim.economy.gold;
+    strike(sim, mint, target);
+    assert.equal(sim.economy.gold - before, 112);
+    const retry = foe(sim); retry.slot = 0; retry.hp = 1; retry.reward = 100;
+    const paid = sim.economy.gold;
+    strike(sim, mint, retry);
+    assert.equal(sim.economy.gold, paid, 'Failed-wave retry slots cannot repeat the bonus');
 });

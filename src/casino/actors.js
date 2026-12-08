@@ -1,5 +1,6 @@
 import { CASINO_ART, CASINO_STYLE as C, DICE_LOOKS, diePose } from './config.js';
 import { hasStatus, strongestStatus } from '../game/combat/statuses.js';
+import { collectiblePose, DICE_ART_STYLE, DICE_RARITY_ART } from './diceArtStyle.js';
 
 export function registerCasinoFrames(scene) {
     for (const [kind, art] of Object.entries(CASINO_ART)) {
@@ -28,15 +29,18 @@ export function paintDice(scene, time) {
             scene.casinoDice.set(hero.id, display);
         }
         const pulse = scene.shotPulses.get(hero.id) ?? 0;
-        const pose = diePose(time, hero.id, pulse, scene.reducedMotion);
+        const pose = look.artMotion ? collectiblePose(time, hero.id, pulse, scene.reducedMotion, look.artMotion)
+            : diePose(time, hero.id, pulse, scene.reducedMotion);
         const intro = scene.reducedMotion ? 1 : Math.min(1, (time - display.born) / 340);
         const bounce = 1 + 2.70158 * (intro - 1) ** 3 + 1.70158 * (intro - 1) ** 2;
-        const dragonBeat = look.dragon && !scene.reducedMotion ? Math.sin(time / 175 + hero.id) * .045 : 0;
-        display.sprite.setPosition(hero.x, hero.y - 7 - pose.lift - (look.dragon ? Math.abs(dragonBeat) * 20 : 0))
+        const dragonBeat = look.dragon && !scene.reducedMotion ? Math.sin(time / 300 + hero.id) * .012 : 0;
+        display.sprite.setPosition(hero.x, hero.y - 7 - pose.lift + (pose.recoilY ?? 0))
             .setDisplaySize(C.dieSize * pose.scaleX * bounce * (1 + dragonBeat), C.dieSize * pose.scaleY * bounce * (1 - dragonBeat))
             .setRotation(pose.angle + dragonBeat + (1 - intro) * .45).setTint(pulse > .7 ? 0xf4edef : 0xffffff);
-        g.fillStyle(0x100d0f, .5).fillEllipse(hero.x, hero.y + 18, 42, 12);
-        if (scene.ui.selectedId === hero.id) g.lineStyle(2, C.gold).strokeEllipse(hero.x, hero.y + 18, 48, 17);
+        const rarity = DICE_RARITY_ART[look.rarity];
+        if (rarity?.alpha) g.fillStyle(rarity.color, rarity.alpha).fillEllipse(hero.x, hero.y + 9, 52, 32);
+        g.fillStyle(0x100d0f, DICE_ART_STYLE.shadowAlpha).fillEllipse(hero.x, hero.y + 18, 39, 10);
+        if (scene.ui.selectedId === hero.id) g.lineStyle(1.8, DICE_ART_STYLE.selectionColor, .85).strokeEllipse(hero.x, hero.y + 18, 47, 15);
         g.fillStyle(C.ink).fillCircle(hero.x + 19, hero.y + 17, 9);
         g.lineStyle(1.5, C.gold).strokeCircle(hero.x + 19, hero.y + 17, 9);
         display.level.setText(String(hero.level)).setPosition(hero.x + 19, hero.y + 17);
@@ -67,7 +71,7 @@ export function paintEnemies(scene, time) {
         display.setPosition(enemy.x, enemy.y - 7 + bob - (flying ? 5 : 0)).setDisplaySize(size, size)
             .setAlpha(enemy.illusion ? .4 : phased ? .55 : 1).setRotation(scene.reducedMotion ? 0 : Math.sin(time / 170 + enemy.id) * .025)
             .setTint(enemy.hitFlash > 0 ? 0xffe2b9 : enemy.phase === 3 ? 0xffbdc6 : 0xffffff);
-        const width = enemy.definition.boss ? 51 : 27, barY = enemy.y - size / 2 - 12 - (flying ? 5 : 0);
+        const width = enemy.definition.boss ? 65 : 38, barY = enemy.y - size / 2 - 12 - (flying ? 5 : 0);
         g.fillStyle(C.ink, .95).fillRoundedRect(enemy.x - width / 2 - 1.5, barY - 1.5, width + 3, enemy.shieldMax ? 10 : 6, 3);
         g.fillStyle(enemy.definition.boss ? C.pink : C.mint).fillRoundedRect(enemy.x - width / 2, barY, Math.max(0, width * enemy.hp / enemy.maxHP), 3, 1.5);
         if (enemy.shieldMax) {

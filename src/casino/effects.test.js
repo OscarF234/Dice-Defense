@@ -6,7 +6,7 @@ function scene(reducedMotion = false) {
     const graphics = [], shakes = [];
     const add = { graphics() {
         const g = { draws: [], destroyed: false };
-        for (const method of ['setDepth', 'fillStyle', 'lineStyle', 'fillCircle', 'fillPoints', 'strokeCircle'])
+        for (const method of ['setDepth', 'fillStyle', 'lineStyle', 'fillCircle', 'fillPoints', 'fillTriangle', 'lineBetween', 'strokeCircle'])
             g[method] = (...args) => { if (method.startsWith('fill') || method === 'strokeCircle') g.draws.push([method, ...args]); return g; };
         g.clear = () => { g.draws.length = 0; return g; };
         g.destroy = () => { g.destroyed = true; };
@@ -67,4 +67,27 @@ test('reduced motion keeps gameplay events while disabling decorative bursts and
     assert.equal(effects.particleCount, 0);
     assert.equal(s.shakes.length, 0);
     effects.destroy();
+});
+
+test('collectible activations have distinct shapes, bounded cadence and honor FX off', () => {
+    const render = id => {
+        const s = scene();
+        s.sim.towers = [{ id: 1, x: 100, y: 100, definition: { id } }];
+        const effects = createCasinoEffects(s);
+        for (let i = 0; i < 30; i++) effects.onEvent({ type: 'fire', id: 1 });
+        assert.ok(effects.particleCount > 0 && effects.particleCount <= 5);
+        effects.update(.016);
+        const commands = s.graphics[1].draws.map(([kind]) => kind);
+        s.sim.towers = [];
+        for (let i = 0; i < 6; i++) effects.update(.1);
+        assert.equal(effects.particleCount, 0, 'activations expire after removal');
+        effects.destroy();
+        return commands;
+    };
+    assert.ok(render('roster-flame').includes('fillTriangle'));
+    assert.ok(render('roster-frost').includes('fillPoints'));
+    assert.ok(render('roster-cannon').includes('fillCircle'));
+    const s = scene(true); s.sim.towers = [{ id: 1, x: 1, y: 1, definition: { id: 'roster-flame' } }];
+    const effects = createCasinoEffects(s); effects.onEvent({ type: 'fire', id: 1 });
+    assert.equal(effects.particleCount, 0); effects.destroy();
 });

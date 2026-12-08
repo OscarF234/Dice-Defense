@@ -16,7 +16,10 @@ export function resolveDamage(enemy, amount, context = {}, source = null) {
     const matched = matchingModifiers(enemy, modifiers);
     const piercing = Math.min(1, Math.max(0, (context.armorPiercing ?? 0) + matched.reduce((sum, m) => sum + (m.armorPiercing ?? 0), 0)));
     if (!context.ignoreDefenses) {
-        const armor = enemy.definition?.abilities.find(a => a.id === 'armor')?.physicalReduction ?? 0;
+        const armor = enemy.definition?.abilities.find(a => a.id === 'armor')?.physicalReduction
+            ?? (enemy.traits?.includes('armored') ? ENEMY_RULES.maxDamageReduction : 0);
+        if (damageType === 'physical' && enemy.traits?.includes('armored') && piercing <= 0)
+            return { applied: 0, absorbed: 0, hit: false, evaded: true, blocked: 'armor', damageType };
         if (damageType === 'physical') damage *= 1 - Math.min(ENEMY_RULES.maxDamageReduction, armor * (1 - piercing));
         const adaptive = enemy.abilityState?.adaptive;
         const resistance = ((enemy.definition?.resistances?.[damageType] ?? 0)

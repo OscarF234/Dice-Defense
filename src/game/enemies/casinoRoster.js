@@ -4,7 +4,7 @@ const rows = [
     ['chipling', 'Chipling', ['normal'], [], 'Basic enemy with no special ability.', 'chip'],
     ['rushToken', 'Rush Token', ['fast'], [a('sprint', { cooldown: 7, duration: 1.5, speed: 1.65, initialDelay: 2 })], 'Sprint: periodically gains a burst of movement speed.', 'bolt'],
     ['cardSwarm', 'Card Swarm', ['swarm'], [a('horde', { groupSize: 3, spawnIntervalMultiplier: .28 })], 'Horde: travels in tightly packed groups of weak cards.', 'cards'],
-    ['ironChip', 'Iron Chip', ['armored'], [a('armor', { physicalReduction: .38 })], 'Heavy Plating: reduces physical damage by 38%.', 'shield'],
+    ['ironChip', 'Iron Chip', ['armored'], [a('armor', { physicalReduction: .38 })], 'Heavy Plating: blocks physical damage. Magic, fire, and armor-piercing attacks can get through.', 'shield'],
     ['barrierDie', 'Barrier Die', ['shielded'], [a('barrier', { hpFraction: .38, regenDelay: 5, regenPercentPerSecond: .14 })], 'Barrier: starts shielded; its shield regrows after 5 seconds without damage.', 'shield'],
     ['regrowthSlime', 'Regrowth Slime', ['regenerating'], [a('regeneration', { percentPerSecond: .025, burningMultiplier: .1, regenDelay: 3 })], 'Recovery: regenerates after 3 seconds without damage. Burn suppresses healing.', 'leaf'],
     ['wingedJoker', 'Winged Joker', ['flying', 'fast'], [a('flight')], 'Flight: ignores ground traps, puddles, spikes and ground shockwaves.', 'wing'],
