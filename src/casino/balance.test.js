@@ -1,7 +1,7 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import { HYPERION, WAVES } from '../game/config.js';
-import { waveScaling, scaledEnemyStats } from '../game/enemies/scaling.js';
+import { waveScaling, scaledEnemyStats, ENEMY_SCALING } from '../game/enemies/scaling.js';
 import { enemyWaveDefinition } from '../game/enemies/compositions.js';
 import { ENEMY_ARCHETYPES } from '../game/enemies/archetypes.js';
 import { GEAR_RULES } from './gear.js';
@@ -50,7 +50,7 @@ test('midgame chip drops fund upgrades in several Farm clears and preserve rewar
         const level50 = Math.ceil(HYPERION.upgrade.cost * HYPERION.upgrade.costGrowth ** 49);
         const clears = level50 / after;
         assert.ok(after > before * 60, `wave ${wave} needs a meaningful payout increase`);
-        assert.ok(clears > 1 && clears < 5, `wave ${wave}: ${clears} clears for level 50`);
+        assert.ok(clears > 5 && clears < 14, `wave ${wave}: ${clears} clears for level 50`);
     }
     const oldLevel44 = Math.ceil(95 * 1.60 ** 43);
     const newLevel44 = Math.ceil(HYPERION.upgrade.cost * HYPERION.upgrade.costGrowth ** 43);
@@ -63,4 +63,14 @@ test('midgame chip drops fund upgrades in several Farm clears and preserve rewar
     economy.complete(70);
     assert.equal(economy.reward(70, 0, amount), true);
     assert.equal(economy.gold, amount * 2);
+});
+
+test('regular chip drops retain 35% of their previous value before integer rounding', () => {
+    applyCasinoBalance(); applyCasinoBalance();
+    assert.equal(ENEMY_SCALING.rewardMultiplier, .35);
+    for (const wave of [1, 25, 70, 100]) for (const id of ['chipling', 'cardSwarm', 'madJester']) {
+        const definition = ENEMY_ARCHETYPES[id], scaling = waveScaling(wave);
+        const previous = ENEMY_SCALING.baseGold * scaling.reward * definition.goldMultiplier;
+        assert.equal(scaledEnemyStats(definition, scaling).reward, Math.round(previous * .35));
+    }
 });

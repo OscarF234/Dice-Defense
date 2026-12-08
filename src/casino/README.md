@@ -76,10 +76,12 @@ compound exponentially. Enemy count and movement speed keep their existing
 caps so high waves remain playable and performant.
 
 Regular-chip drops grow by 28% per wave (`CASINO_BALANCE.waveRewardGrowth`
-in `balance.js`). Wave 1 keeps its original drops. This raises a full wave-67
-Farm clear from about 101 million to 7.18 billion chips, before economy-die
-bonuses; failed-wave reward credits still prevent duplicate payouts. Farm
-retains its 72% reward rate. Rare-currency rewards are unchanged.
+in `balance.js`) and use `enemyRewardMultiplier: .35`, reducing previous drops
+by 65% before integer rounding. This applies to normal enemies and bosses in
+Regular and Farm. A wave-67 Farm clear pays about 2.51 billion chips and wave 70
+about 5.47 billion before economy bonuses. Failed-wave reward credits still
+prevent duplicate payouts. Farm retains its 72% reward rate. Rare-currency
+rewards are unchanged.
 
 Every normal die level has the same price: `ceil(75 × 1.5^(level−1))`, including
 Fire and legacy dice. Skill gates still use their existing black-chip rules.

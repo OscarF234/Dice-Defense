@@ -1,13 +1,14 @@
 import { HYPERION, WAVES } from '../game/config.js';
 import { DICE_CATALOG, ROSTER_CATALOG, DICE_SKILLS } from './diceDefinitions.js';
 import { DICE_LEVEL_BALANCE as LEVEL } from './rosterBalance.js';
+import { ENEMY_SCALING } from '../game/enemies/scaling.js';
 
 // Casino progression: HP, rewards, damage, upgrade costs, skills and slot
 // unlocks all compound. Enemy count and movement speed retain safety caps.
 export const CASINO_BALANCE = Object.freeze({
-    // Catch up with compounding level prices around the midgame. Wave 1 stays
-    // unchanged; both Regular and Farm kills use this shared reward curve.
+    // Both Regular and Farm use the same curve; retain 35% of prior drops.
     waveRewardGrowth: 1.28,
+    enemyRewardMultiplier: .35,
     upgradeBaseCost: LEVEL.cost,
     upgradeCostGrowth: LEVEL.costGrowth,
     upgradeDamageGrowth: LEVEL.damageGrowth,
@@ -24,6 +25,7 @@ export const casinoTileUnlockCost = purchased => Math.ceil(Math.min(CASINO_BALAN
 
 export function applyCasinoBalance() {
     WAVES.rewardGrowth = CASINO_BALANCE.waveRewardGrowth;
+    ENEMY_SCALING.rewardMultiplier = CASINO_BALANCE.enemyRewardMultiplier;
     HYPERION.upgrade.cost = CASINO_BALANCE.upgradeBaseCost;
     HYPERION.upgrade.costGrowth = CASINO_BALANCE.upgradeCostGrowth;
     HYPERION.upgrade.damageGrowth = CASINO_BALANCE.upgradeDamageGrowth;
