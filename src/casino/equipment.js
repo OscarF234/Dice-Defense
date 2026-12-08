@@ -126,7 +126,7 @@ export function installCasinoEquipment(scene) {
         if (!hero || prepared.has(hero)) return hero;
         prepared.add(hero);
         innateModifiers.set(hero, [...(hero.combatModifiers ?? [])]);
-        hero.equipment = normalizeEquipment(saved.get(hero.id) ?? hero.equipment);
+        hero.equipment = normalizeEquipment(hero.storedProgress?.equipment ?? saved.get(hero.id) ?? hero.equipment);
         const stats = hero.stats.bind(hero);
         hero.stats = level => {
             const current = stats(level);

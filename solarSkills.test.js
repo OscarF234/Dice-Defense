@@ -166,12 +166,13 @@ test('Supernova consumes only its own burns in range and creates a golden blast 
     assert.ok(sim.events.some(event => event.type === 'supernova'));
 });
 
-test('Dawn range and attack speed support nearby allies and do not stack from two sources', () => {
+test('Dawn range and attack speed support a chosen ally and do not stack from two sources', () => {
     const { sim, skills, hero } = setup();
     buy(skills, hero, 'sunscorch', 'awakening', 'firstLight', 'radiantBlessing', 'eternalDawn');
     const ally = new Hero(sim.nextId++, hero.x + 30, hero.y, HYPERION);
     const second = new Hero(sim.nextId++, hero.x + 70, hero.y, HYPERION);
     sim.towers.push(ally, second);
+    hero.supportTargetId = ally.id; second.supportTargetId = ally.id;
     quietCombat(sim);
     sim.step(0); // install support hooks for the newly added heroes
     buy(skills, second, 'sunscorch', 'awakening', 'firstLight', 'radiantBlessing', 'eternalDawn');

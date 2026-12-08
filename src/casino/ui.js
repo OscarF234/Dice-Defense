@@ -7,6 +7,7 @@ import { formatNumber } from '../game/utils/format.js';
 import { diceGuide, traitBadges, abilityBadges } from './fieldGuide.js';
 import { diceAbilityDetails, diceSkillDescription, renderDiceDetails } from './diceDetails.js';
 import './diceDock.css';
+import { installSupportTargetUI } from './supportTargetUI.js';
 
 export function installCasinoUI(scene) {
     const ui = scene.ui, root = ui.root;
@@ -191,12 +192,13 @@ export function installCasinoUI(scene) {
         for (const button of deck.querySelectorAll('[data-die-id]')) {
             const id = button.dataset.dieId, owned = id === 'hyperion' || scene.sim.summonedHeroIds.includes(id);
             const deployed = scene.sim.towers.find(h => h.definition.id === id);
-            const state = `${owned}:${deployed?.level ?? 0}`;
+            const stored = scene.sim.storedDice?.get(id);
+            const state = `${owned}:${!!deployed}:${deployed?.level ?? stored?.level ?? 0}`;
             if (button.dataset.renderState === state) continue;
             button.dataset.renderState = state;
             button.classList.toggle('locked', !owned); button.classList.toggle('owned', owned);
-            button.querySelector('small').textContent = deployed ? `LV ${deployed.level}` : owned ? 'OWNED' : 'DRAW';
-            button.setAttribute('aria-label', `${button.querySelector('strong').textContent}, ${deployed ? `level ${deployed.level}` : owned ? 'owned' : 'locked'}`);
+            button.querySelector('small').textContent = deployed ? `LV ${deployed.level}` : stored ? `LV ${stored.level} · READY` : owned ? 'OWNED' : 'DRAW';
+            button.setAttribute('aria-label', `${button.querySelector('strong').textContent}, ${deployed ? `level ${deployed.level}` : stored ? `level ${stored.level}, ready to place` : owned ? 'owned' : 'locked'}`);
         }
         const abilityHero = currentDie();
         if (!abilities.hidden && !abilityHero) closeAbilities();
@@ -228,5 +230,6 @@ export function installCasinoUI(scene) {
     ui.render = () => { render(); translate(); };
     const notify = ui.notify.bind(ui); ui.notify = text => notify(casinoText(text));
     const announce = ui.announce.bind(ui); ui.announce = text => announce(casinoText(text));
+    installSupportTargetUI(scene);
     ui.render();
 }

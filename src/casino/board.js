@@ -3,6 +3,8 @@ import { MAP } from '../game/config.js';
 import { GRID_RULES, gridTileAt } from '../chessGrid.js';
 import { smoothRoadPolygon as roadPolygon } from './route.js';
 import { CASINO_STYLE as C } from './config.js';
+import { supportTargets, usesSupportTarget } from './supportTargets.js';
+import { auraSuppressed } from '../game/combat/diceDebuffs.js';
 
 function canvas(scene, key, width, height, paint) {
   if (scene.textures.exists(key)) return scene.textures.get(key);
@@ -156,6 +158,17 @@ export function paintCasinoFloor(scene, time) {
   const g = scene.casinoSelection;
   g.clear();
   const hero = scene.sim.towers.find((h) => h.id === scene.ui.selectedId);
+  if (usesSupportTarget(hero)) {
+    const target = supportTargets(scene.sim, hero)[0];
+    if (target) {
+      const color = auraSuppressed(hero) ? 0x827b80 : 0x8ee4bd;
+      g.lineStyle(7, color, .12).lineBetween(hero.x, hero.y, target.x, target.y);
+      g.lineStyle(2, color, .65).lineBetween(hero.x, hero.y, target.x, target.y);
+      const phase = scene.reducedMotion ? .5 : (time % 1500) / 1500;
+      g.fillStyle(color, .9).fillCircle(hero.x + (target.x - hero.x) * phase, hero.y + (target.y - hero.y) * phase, 4);
+      g.lineStyle(2, color, .8).strokeCircle(target.x, target.y, 30);
+    }
+  }
   const selected = scene.sim.gridTiles.find((t) => t.id === (hero?.slotId ?? scene.ui.selectedSpotId));
   const hovered = scene.previewPoint && gridTileAt(scene.sim.gridTiles, scene.previewPoint.x, scene.previewPoint.y);
   for (const tile of new Set([selected, hovered].filter(Boolean))) {

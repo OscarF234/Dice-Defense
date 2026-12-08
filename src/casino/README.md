@@ -40,6 +40,7 @@ as **Fire Die**, gold as **chips**, and scrolls as **summon tickets**.
 | `diceAbilities.js` | Dice combat effects, aura cleanup, ability purchase and persistence |
 | `equipment.js` | Gear base prices and price growth, specialties, active-slot rules and save data |
 | `criticals.js` | Normal-hit base crit chance (5%), damage multiplier (2×), and chance cap (75%) |
+| `diceProgress.js` | Permanent off-board die upgrades and removal effect cleanup |
 | `equipmentUI.js`, `equipment.css` | Selected-die loadout controls and symbol artwork |
 | `gear.js` | First-clear chest contents, merge rules, shared inventory, tiers and farm chip rate |
 | `gearUI.js`, `gear.css` | Gear inventory, chest progress, merge and equip menu |
@@ -49,6 +50,7 @@ as **Fire Die**, gold as **chips**, and scrolls as **summon tickets**.
 | `board.js` | Board frame, felt, glossy slot materials, locked/unlocked contrast, route and entry chip |
 | `actors.js` | Dice idle/attack motion, summon bounce, hit feedback, health/shield bars, status cues and chip runner |
 | `effects.js` | Death shake cadence, projectile trail spacing, particle colors, counts and effect lifetimes |
+| `killAudio.js` | Enemy-death pop sound, volume and maximum simultaneous voices |
 | `casino.css` | HUD, mobile breakpoints, buttons, unit panel, collection and evolution modal |
 | `ui.js` | Deck, ability panel, wording and camera-focus controls |
 | `assets/ticket-icon.svg` | Original summon ticket artwork used in the HUD and draw panel |
@@ -140,6 +142,12 @@ Slower reward growth and faster upgrade, gear, and slot costs make repeat
 clears useful while keeping the first slot and starter die affordable.
 The current level is shown beside the selected die and on its deck tile. Hold
 Upgrade to purchase successive affordable levels; releasing stops immediately.
+Removing a die returns it to the collection with its level, purchased abilities,
+skill payment/refund records and equipment intact. Off-board progress is saved
+under `storedDice`, included in backups and restored when that die is placed
+again. Combat charge, projectiles and temporary effects reset on removal.
+Removing the last deployed die safely stops combat without clearing the wave
+or renewing its kill rewards. Old saves without `storedDice` remain compatible.
 The **Save** button in the top HUD can save immediately, download a full JSON
 backup, import a current chessboard save from a JSON file or pasted text, and
 reset local progress. Imports are checked and previewed before replacement;
@@ -173,6 +181,13 @@ the selected die/slot; **↺** restores the whole board. These controls do not a
 world coordinates or placement hitboxes.
 
 ## Release
+
+Support dice use **BUFF TARGET** in the selected die's panel to choose one other
+deployed die anywhere on the board. This covers stat boosts, Warden protection,
+Catalyst, Conductor, Oracle, Coupon/Cashback, Dragon Bond and rally skills, and
+Fire's support evolutions. Links persist through saves, moves and swaps; removing
+the target clears its link. Select the support die to see its animated connection.
+An unassigned support die gives no ally buff until a target is chosen.
 
 Run `npm.cmd test`, `node --test src/casino/*.test.js`, then
 `npm.cmd run build`. Release files are in `production/`.

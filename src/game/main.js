@@ -12,6 +12,7 @@ import { installResponsiveBattlefield } from '../responsiveBattlefield.js';
 import { installCasinoPresentation } from '../casino/index.js';
 import { installDiceAbilities } from '../casino/diceAbilities.js';
 import { installRosterAbilities } from '../casino/rosterAbilities.js';
+import { installSupportTargets } from '../casino/supportTargets.js';
 import { installCasinoEquipment } from '../casino/equipment.js';
 import { installCasinoCriticals } from '../casino/criticals.js';
 import { installEquipmentUI } from '../casino/equipmentUI.js';
@@ -31,6 +32,7 @@ export default function StartGame() {
     applyCasinoTileBalance(scene.sim);
     installEnemySystem(scene);
     installBlackChips(scene);
+    installSupportTargets(scene);
     installSolarSkills(scene);
     installDiceAbilities(scene);
     installRosterAbilities(scene);

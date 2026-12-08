@@ -26,7 +26,7 @@ export const DICE_COMBAT_DESCRIPTIONS = Object.freeze({
     storm: 'Lightning jumps between nearby enemies and damages shields.',
     venom: 'Repeated hits stack poison that keeps damaging enemies.',
     luck: 'Critical shots and credited kills can earn extra regular chips.',
-    support: 'Boosts nearby dice with attack speed, damage, and range auras.',
+    support: 'Boosts one chosen die with attack speed, damage, and range at any distance.',
     blast: 'Explosive shots hit groups and break through armor.',
     prism: 'Copies elemental effects from nearby dice onto its attacks.',
     magnet: 'Pulls enemies backward and can slow nearby groups.',
@@ -57,7 +57,7 @@ export const DICE_SKILLS = {
     storm: [node('Forked Lightning', 'Lightning chains to one additional enemy.', 75), node('Overcharge', 'Deal 50% more damage to shields without bypassing them.', 145), node('Thunder Network', 'One more chain jump, with increased jump range.', 260)],
     venom: [node('Concentrated Venom', 'Poison stacks up to four times.', 75), node('Contagion', 'Direct hits also poison nearby enemies.', 145), node('Toxic Bloom', 'Poison lasts 6 seconds and stacks five times.', 260)],
     luck: [node('Chip Collector', 'Credited kills grant 35% bonus chips.', 75), node('Lucky Streak', 'Critical shots occur every fourth attack.', 145), node('Jackpot', 'Critical shots deal triple damage; credited kills grant 50% bonus chips.', 260)],
-    support: [node('Heart of Gold', 'Nearby allies gain 12% attack damage.', 75), node('Good Company', 'Nearby allies gain 20 range.', 145), node('Full Hearts', 'Nearby allies attack 30% faster. Strongest Heart aura wins.', 260)],
+    support: [node('Heart of Gold', 'Your chosen die gains 12% attack damage at any distance.', 75), node('Good Company', 'Your chosen die gains 20 range.', 145), node('Full Hearts', 'Your chosen die attacks 30% faster. Strongest Heart buff wins.', 260)],
     blast: [node('Wider Blast', 'Explosion radius increases by 20.', 75), node('Crack the Vault', 'Ignore 40 percentage points of physical armor reduction.', 145), node('Aftershock', 'Every fourth shot adds a second, 70%-damage shockwave.', 260)],
     prism: [node('Brighter Echo', 'Copied elemental effects increase to 80% strength.', 75), node('Wide Spectrum', 'Can copy allies within 260 range.', 150), node('Double Refraction', 'Every fourth shot copies two different nearby elemental dice.', 300)],
     magnet: [node('Tighter Grip', 'Pulled enemies are slowed briefly.', 75), node('Magnetic Field', 'Pull nearby enemies with the target.', 150), node('Polarity Surge', 'Increase pull distance and field radius.', 300)],
@@ -78,7 +78,7 @@ export const DICE_SKILLS = {
             ],
             [
                 [`Dragon Pulse`, 'Every fifth hit burns its target and briefly slows nearby enemies.'],
-                [`Dragon Bond`, 'Dragon Pulses grant nearby dice 15% faster attacks for 2 seconds.'],
+                [`Dragon Bond`, 'Dragon Pulses grant your chosen die 15% faster attacks for 2 seconds at any distance.'],
                 [`Elder Roar`, 'Every fifth hit also silences nearby enemies for 1 second and marks them for 3 seconds.']
             ],
             [
@@ -97,8 +97,8 @@ export const DICE_SKILLS = {
                 [`Lockdown`, 'Every fourth pulse roots non-boss enemies for 0.8 seconds.']
             ],
             [
-                [`Rally Beat`, 'Every fifth hit grants nearby dice 12% faster attacks for 2 seconds.'],
-                [`Rallying Force`, 'Rally also grants nearby dice 10% more damage for 2 seconds.'],
+                [`Rally Beat`, 'Every fifth hit grants your chosen die 12% faster attacks for 2 seconds at any distance.'],
+                [`Rallying Force`, 'Rally also grants your chosen die 10% more damage for 2 seconds.'],
                 [`Coordinated Volley`, 'Rally triggers every fourth hit and lasts 3 seconds.']
             ],
             [

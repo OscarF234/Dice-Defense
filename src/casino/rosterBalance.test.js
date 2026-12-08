@@ -46,7 +46,7 @@ test('specialists contribute through boss damage, control and allied support', (
         > encounter('hyperion', { ...options, type: 'hydra' }).dps * 1.5);
     assert.ok(encounter('roster-frost', { ...options, type: 'satyr' }).controlUptime > .75);
     assert.ok(encounter('roster-haste', { ...options, allies: true }).dps
-        > encounter('hyperion', { ...options, allies: true }).dps);
+        > encounter('roster-haste', { ...options, allies: true, supportTarget: false }).dps);
 });
 
 test('the entire roster has an explicit role and a useful direct-damage floor', () => {

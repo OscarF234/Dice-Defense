@@ -8,6 +8,7 @@ import { SOLAR_SKILLS } from './solarSkills.js';
 import { createChessGrid, selectPlaySpots, migrateAltarTiles, installGridState } from './chessGrid.js';
 import { installChessGridRendering } from './chessGridRendering.js';
 import { installDock, installPointer } from './buildableAltars.js';
+import { captureDiceProgress, restoreStoredDice, clearRemovedDieEffects } from './casino/diceProgress.js';
 
 const SAVE_KEY = `${GAME.saveKey}.buildable-altars`; // Migrate the existing save in place.
 const validSave = saved => saved && Number.isFinite(saved.gold) && saved.gold >= 0
@@ -30,11 +31,10 @@ export function installChessGrid(scene, { presentation = true, renderTiles = tru
     const boardTiles = createChessGrid(sim.path), tiles = selectPlaySpots(boardTiles);
     const byId = new Map(tiles.map(tile => [tile.id, tile])), allById = new Map(boardTiles.map(tile => [tile.id, tile]));
     let saved = null;
-    try {
-        const companion = JSON.parse(localStorage.getItem(SAVE_KEY));
-        const legacy = JSON.parse(localStorage.getItem(GAME.saveKey));
-        saved = validSave(companion) ? companion : validSave(legacy) ? legacy : null;
-    } catch { /* Continue with the valid simulation already loaded by the scene. */ }
+    for (const key of [SAVE_KEY, GAME.saveKey]) try {
+        const candidate = JSON.parse(localStorage.getItem(key));
+        if (validSave(candidate)) { saved = candidate; break; }
+    } catch { /* One damaged key must not hide a valid copy in the other key. */ }
     let mapping = new Map();
     if (saved?.gridVersion === 1) {
         if (!Array.isArray(saved.unlockedTiles) || new Set(saved.unlockedTiles).size !== saved.unlockedTiles.length
@@ -82,6 +82,8 @@ export function installChessGrid(scene, { presentation = true, renderTiles = tru
         });
     }
     installGridState(sim, tiles, boardTiles);
+    sim.storedDice = restoreStoredDice(saved?.storedDice, playable);
+    for (const hero of sim.towers) sim.storedDice.delete(hero.definition.id);
     MAP.chessGrid = true;
     MAP.summonSpots.length = 0;
     sim.nextId = Math.max(sim.nextId, ...sim.towers.map(hero => hero.id + 1), 1);
@@ -92,7 +94,10 @@ export function installChessGrid(scene, { presentation = true, renderTiles = tru
         const tile = sim.path.spotAt(x, y), definition = playable.get(heroId);
         if (!tile?.unlocked || !definition || !(heroId === HYPERION.id || sim.summonedHeroIds?.includes(heroId))
             || sim.towers.some(hero => hero.definition.id === heroId || hero.slotId === tile.id)) return null;
-        const hero = Object.assign(new Hero(sim.nextId++, tile.x, tile.y, definition), { slotId: tile.id });
+        const storedProgress = sim.storedDice.get(heroId);
+        const hero = Object.assign(new Hero(sim.nextId++, tile.x, tile.y, definition, storedProgress?.level ?? 1),
+            { slotId: tile.id, storedProgress });
+        sim.storedDice.delete(heroId);
         sim.towers.push(hero); sim.emit('placed', { x: tile.x, y: tile.y }); sim.notify(`${definition.name} placed on ${tile.label}.`); return hero;
     };
     sim.place = placeHero;
@@ -109,7 +114,14 @@ export function installChessGrid(scene, { presentation = true, renderTiles = tru
     sim.removeHero = id => {
         const index = sim.towers.findIndex(hero => hero.id === id);
         if (index < 0) return null;
-        const [hero] = sim.towers.splice(index, 1);
+        const hero = sim.towers[index];
+        sim.storedDice.set(hero.definition.id, captureDiceProgress(hero));
+        sim.towers.splice(index, 1);
+        clearRemovedDieEffects(sim, hero.id);
+        if (!sim.towers.length) {
+            sim.resetBattle();
+            sim.phase = 'ready';
+        }
         sim.notify(`${hero.definition.name} removed from the board. It remains in your collection.`);
         return hero;
     };
@@ -119,6 +131,7 @@ export function installChessGrid(scene, { presentation = true, renderTiles = tru
     }
     const snapshot = sim.snapshot.bind(sim);
     sim.snapshot = () => ({ ...snapshot(), gridVersion: 1, unlockedTiles: sim.altars.map(tile => tile.id),
+        storedDice: Object.fromEntries([...sim.storedDice].map(([id, progress]) => [id, structuredClone(progress)])),
         altars: sim.altars.map(({ id, x, y }) => ({ id, x, y })),
         towers: sim.towers.map(({ id, x, y, level, slotId, definition }) => ({ id, x, y, level, slotId, heroId: definition.id })) });
     scene.persist = () => {

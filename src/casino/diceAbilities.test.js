@@ -90,6 +90,7 @@ test('ice, storm and venom effects use the combat pipeline and expire or chain c
 test('heart aura refreshes without stacking and can be refunded between pushes', () => {
     const { sim, scene } = setup(); sim.economy.gold = 100000; sim.summonedHeroIds = ['support', 'ice'];
     const heart = deploy(sim, 'support'), ice = deploy(sim, 'ice');
+    heart.supportTargetId = ice.id;
     Object.assign(heart, { x: 300, y: 300 }); Object.assign(ice, { x: 330, y: 300 });
     const base = ice.stats().attacksPerSecond;
     sim.phase = 'combat'; sim.step(.05); const buffed = ice.stats().attacksPerSecond;
@@ -102,6 +103,8 @@ test('heart aura refreshes without stacking and can be refunded between pushes',
     assert.equal(scene.diceAbilities.respec(heart), true);
     assert.equal(sim.economy.gold, before + 75);
     Object.assign(heart, { x: 1000, y: 300 }); sim.phase = 'combat'; sim.step(.05);
+    assert.ok(ice.stats().attacksPerSecond > base);
+    heart.supportTargetId = null; sim.step(.05);
     assert.equal(ice.stats().attacksPerSecond, base);
 });
 

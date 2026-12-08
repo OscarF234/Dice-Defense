@@ -9,7 +9,7 @@ import { CRITICAL_RULES } from './criticals.js';
 const percent = value => `${Math.round(value * 100)}%`;
 const byId = new Map(ROSTER_100.map(die => [die.id, die]));
 const recovery = `Displacement has a shared ${B.displacementCooldown}s recovery per enemy; bosses move only one quarter as far.`;
-const aura = 'Affects other dice only. Matching aura bonuses use the strongest value instead of multiplying together.';
+const aura = 'Choose one deployed die using BUFF TARGET. Works anywhere on the board; moving or swapping keeps the target. Matching bonuses use the strongest value instead of multiplying together.';
 const economy = `Bonus income shares a per-wave budget of ${percent(DICE_LEVEL_BALANCE.pushBonusCap)} of credited kill chips in Regular and ${percent(DICE_LEVEL_BALANCE.farmBonusCap)} in Farm. Summons and already-credited failed-wave kills cannot fund it.`;
 const chain = 'Each later jump deals 15% less than the previous jump; one chain cannot hit an enemy twice.';
 
@@ -48,7 +48,7 @@ export function rosterAbilityDescription(name, t = 0) {
         'Flame Dragon': `${burn} Every hit also deals 60% attack damage to other enemies within ${radius} range and leaves a 2.5s ground zone dealing 8% attack damage per second. Ground damage cannot hit Flying enemies.`,
         'Frost Dragon': frost,
         'Thunder Dragon': `Every hit chains to ${B.thunder.jumps} additional enemies (${B.thunder.matchJumps} on Flying targets), with ${B.thunder.range + t * 8} jump range and ${percent(B.thunder.ratio)} attack damage on the first jump. Rolling 5 or 6 grants 1 extra jump and ${percent(B.thunder.highRollMultiplier - 1)} more direct and chain damage. ${chain}`,
-        'Jade Dragon': `Other dice within 140 range attack ${percent(B.jadeHaste * (1 + t * .025) - 1)} faster. Hits on Support enemies silence abilities for 1.2s and remove formation protection sourced by that enemy. ${aura}`,
+        'Jade Dragon': `Your chosen die attacks ${percent(B.jadeHaste * (1 + t * .025) - 1)} faster. Hits on Support enemies silence abilities for 1.2s and remove formation protection sourced by that enemy. ${aura}`,
         'Obsidian Dragon': 'Direct hits ignore 50% of physical armor reduction, or 75% against Armored enemies. This does not bypass shields or unrelated resistance.',
         'Crystal Dragon': `Every hit shatters onto other enemies within ${48 + t * 4} range for 55% attack damage. Hits on Shielded targets also remove shield equal to 90% attack damage, after the normal hit.`,
         'Golden Dragon': `Hits apply a 4s reward mark. A credited kill by this die, or an ally killing its marked target, can grant 8% extra chips (20% for Bosses). ${economy}`,
@@ -84,25 +84,25 @@ export function rosterAbilityDescription(name, t = 0) {
         Frostbite: frost,
         Beacon: `${mark} Direct hits against Ethereal enemies ignore 60% of type resistance. Applies a 2s Revealed status; existing unrelated defenses remain.`,
         Dispel: 'After hitting, strips shield equal to one attack (two attacks against Shielded or Support). Removes sourced damage-reduction, formation and positive speed buffs currently on the target; it does not remove innate armor.',
-        Warden: `Other dice within 140 range are protected from new enemy debuffs, stuns and attack slows. Existing effects of those kinds are cleared while inside the aura. Protection ends when the source is disabled or out of range. ${aura}`,
-        Haste: `Other dice within 140 range attack ${percent(B.haste * (1 + t * .025) - 1)} faster. ${aura}`,
-        Scope: `Other dice within 140 range gain ${B.scopeRange + t * 4} attack range, plus 15 while a matching Flying enemy is within 180 of Scope. ${aura}`,
-        Amplifier: `Other dice within 140 range gain ${percent(B.amplifier * (1 + t * .025) - 1)} attack damage. ${aura}`,
-        Catalyst: 'Nearby dice within 125 range apply roster status effects that last 25% longer and roster damage-over-time effects that deal 20% more damage per second. Does not amplify every legacy or Fire evolution effect. Multiple Catalysts do not multiply this bonus.',
-        Conductor: `Own hits chain to 2 additional enemies (3 against Swarm), starting at 53% attack damage. Hits by other dice within 125 range also trigger a chain using Conductor’s attack damage: 1 extra enemy (2 against Swarm), starting at 32% damage in 80 jump range. Only one nearby Conductor assists each hit. ${chain}`,
+        Warden: `Your chosen die is protected from new enemy debuffs, stuns and attack slows. Existing effects of those kinds are cleared. Protection pauses while Warden's support abilities are disabled. ${aura}`,
+        Haste: `Your chosen die attacks ${percent(B.haste * (1 + t * .025) - 1)} faster. ${aura}`,
+        Scope: `Your chosen die gains ${B.scopeRange + t * 4} attack range, plus 15 while a matching Flying enemy is within 180 of Scope. ${aura}`,
+        Amplifier: `Your chosen die gains ${percent(B.amplifier * (1 + t * .025) - 1)} attack damage. ${aura}`,
+        Catalyst: `Your chosen die applies roster status effects that last 25% longer and roster damage-over-time effects that deal 20% more damage per second. Does not amplify every legacy or Fire evolution effect. ${aura}`,
+        Conductor: `Own hits chain to 2 additional enemies (3 against Swarm), starting at 53% attack damage. Hits by your chosen die also trigger a chain using Conductor’s attack damage: 1 extra enemy (2 against Swarm), starting at 32% damage in 80 jump range. Only one Conductor assists each hit. ${chain} ${aura}`,
         Echo: 'Every hit adds a copied basic strike from the first eligible die within 140 range: 65% of the ally’s attack damage, capped at 78% of Echo’s own damage. Copies damage only; Echo, Mirror and Wildcard are excluded.',
-        Harmony: `Other dice within 140 range gain 5% attack speed for each distinct neighboring die type, capped at 30%. More copies of one type do not raise this bonus. ${aura}`,
+        Harmony: `Your chosen die gains 5% attack speed for each distinct other die type deployed anywhere on the board, capped at 30%. More copies of one type do not raise this bonus. ${aura}`,
         Battery: `Each attack made by another die within 145 range stores 0.45 energy; nearby allies also supply 0.3 energy per second each. Stores up to 8. At 3+ energy, its next impact consumes it for +30% direct damage per energy. A rolled 6 also splashes other enemies in ${radius} range for 100% attack damage.`,
-        Relay: `Other dice within 140 range gain ${B.relayRange + t * 4} attack range, plus 15 while a Fast enemy is within 180 of Relay. This extends their own range; it does not create unlimited linked firing. ${aura}`,
-        Tempo: `Other dice within 140 range gain ${percent(1.12 * (1 + t * .025) - 1)} attack speed and ${percent(1.09 * (1 + t * .025) - 1)} attack damage. Hits on Shielded targets strip extra shield equal to 60% attack damage. ${aura}`,
+        Relay: `Your chosen die gains ${B.relayRange + t * 4} attack range, plus 15 while a Fast enemy is within 180 of Relay. ${aura}`,
+        Tempo: `Your chosen die gains ${percent(1.12 * (1 + t * .025) - 1)} attack speed and ${percent(1.09 * (1 + t * .025) - 1)} attack damage. Hits on Shielded targets strip extra shield equal to 60% attack damage. ${aura}`,
         Mint: `Hits mark for 4s. A credited kill by Mint or an ally killing its marked enemy can grant 12% extra regular chips. ${economy}`,
         Bounty: `Hits mark for 4s. Any die defeating the marked enemy during that time can earn 16% extra regular chips. ${economy}`,
         Vault: `Stores 4% of credited kill chips from enemies defeated within 145 range. Pays its stored amount once it reaches 5 chips, then resets. Unpaid storage clears next wave. ${economy}`,
-        Coupon: 'Other dice within 130 range receive a 12% discount on normal level upgrades. Multiple Coupons do not stack; this does not discount skills, gear or tiles.',
+        Coupon: `Your chosen die receives a 12% discount on normal level upgrades. Skills, gear and tiles are excluded. ${aura}`,
         Dividend: `After a successful wave clear, attempts to pay 15% of that wave’s credited kill chips. Also works in Farm. Larger enemy rewards raise the payout; it does not pay on failures. ${economy}`,
         Treasure: `Hits mark Bosses for 4s. A credited boss kill by Treasure or an ally killing that marked boss can grant 15% extra regular chips. Does not increase black-chip boss rewards or drop more gear. ${economy}`,
         Gambit: `Hits mark for 2s. Defeating the target before the mark expires can grant 18% extra chips, or 25% against Fast targets. ${economy}`,
-        Cashback: 'When another die within 130 range buys a normal level upgrade, refunds 8% of the listed chip price. Multiple Cashback dice do not multiply refunds; skill, gear and tile purchases are excluded.',
+        Cashback: `When your chosen die buys a normal level upgrade, refunds 8% of the listed chip price. Skill, gear and tile purchases are excluded. ${aura}`,
         Interest: `After a successful wave clear, pays the smaller of 1.5% of the current regular-chip balance or 10% of that wave’s credited kill chips. No continuous payout while idle. ${economy}`,
         Collector: `A non-summoned enemy entering 115 range can pay 1.5% of its normal reward, or 2.5% for Swarm. Each enemy slot is collected once per wave by this die; integer rounding and the bonus budget apply. ${economy}`,
         Thorn: poison('3', 'The bleed uses magical damage and does not count as a burn.'),
@@ -121,7 +121,7 @@ export function rosterAbilityDescription(name, t = 0) {
         Quantum: `Rolls of 5 or 6 strike 2 extra enemies within 95 range. Against an Ethereal primary target, each extra hit deals 55% attack damage and ignores 50% of type resistance; otherwise it chains starting at 70% attack damage. ${chain}`,
         Chronos: 'Each hit schedules a repeat at the same position after 0.45s, dealing 55% attack damage (80% against Bosses) if an enemy is still within 36 range. Direct boss hits also gain 25% damage before the trait specialty.',
         Void: 'Direct hits ignore 45% of physical armor reduction and 30% of type resistance. Against Ethereal or Armored targets, these become 75% armor reduction and 65% type resistance. Shields still absorb remaining damage normally.',
-        Oracle: 'Other dice within 125 range add 1 to their attack roll, capped at 6. Affects implemented roll-based abilities; it does not reroll every effect or alter summon odds. Multiple Oracles do not stack.',
+        Oracle: `Your chosen die adds 1 to its attack roll, capped at 6. Affects implemented roll-based abilities; summon odds stay the same. ${aura}`,
         Constellation: 'Each hit draws up to 3 links to other dice within 170 range. Enemies along each link take 32% of Constellation’s attack damage. An enemy on multiple links can take one hit from each link.',
         Crown: 'Each roll of 6 by another die within 150 range stores 1 energy, up to 12. With at least 4 stored, Crown’s next shot consumes all energy for +55% direct damage per energy. Stored energy resets each wave.',
         'Dragon Emperor': 'Every hit adds a synchronized strike for each Dragon-category die within 180 range: 60% of the Emperor’s attack damage per dragon, or 90% against Bosses. These are bonus hits, not copies of dragon abilities.'
@@ -136,7 +136,7 @@ function legacyDescription(id, t) {
         storm: `Hits chain to ${E.storm.jumps + (t >= 1 ? 1 : 0) + (t >= 3 ? 1 : 0)} enemies in ${t >= 3 ? E.storm.finalRadius : E.storm.radius} range. Each jump deals 70% of the previous hit’s damage. Each enemy is hit once per chain.`,
         venom: `Hits stack poison up to ${t >= 3 ? E.venom.finalStacks : E.venom.stacks + (t >= 1 ? 1 : 0)} times, each dealing ${percent(E.venom.dpsRatio)} attack damage per second for ${t >= 3 ? E.venom.finalDuration : E.venom.duration}s. Hits refresh duration; it lasts 35% longer on Regenerating/Boss targets.`,
         luck: `Every ${t >= 2 ? 4 : 5}th shot is a ${t >= 3 ? E.luck.finalCritical : 2.4}× critical. Credited kills by this die grant ${percent(t >= 3 ? E.luck.finalBonus : t >= 1 ? E.luck.improvedBonus : E.luck.rewardBonus)} bonus regular chips. Zero-reward enemies grant no bonus.`,
-        support: `Other dice within ${E.support.radius} range attack ${percent((t >= 3 ? E.support.finalHaste : E.support.haste) - 1)} faster${t >= 1 ? ` and gain ${percent(E.support.power - 1)} damage` : ''}${t >= 2 ? `, plus ${E.support.extraRange} range` : ''}. ${aura}`,
+        support: `Your chosen die attacks ${percent((t >= 3 ? E.support.finalHaste : E.support.haste) - 1)} faster${t >= 1 ? ` and gains ${percent(E.support.power - 1)} damage` : ''}${t >= 2 ? `, plus ${E.support.extraRange} range` : ''}. ${aura}`,
         blast: 'Every shot explodes for 65% attack damage to other enemies within its splash range. The primary target takes its normal hit only. Skill upgrades enlarge the explosion, pierce armor and add periodic shockwaves.',
         prism: `Copies an elemental effect from the nearest eligible legacy Fire/Ice/Storm/Venom/Blast die within ${t >= 2 ? E.prism.improvedRange : E.prism.range} range, at ${percent(t >= 1 ? E.prism.improvedStrength : E.prism.strength)} strength. It copies a base elemental effect, not purchased skill trees.`,
         magnet: `Hits pull enemies ${t >= 3 ? E.magnet.improvedPull : E.magnet.pull} path units backward (25% farther against Fast/Beast; bosses move one quarter as far). Each enemy has a ${E.magnet.cooldown}s cooldown for this source.`,
@@ -155,8 +155,8 @@ function fireSkillDescription(id) {
         solarFlare: `Hitting a target already burning from this die explodes for ${percent(S.flare.damageMultiplier)} attack damage to enemies within ${S.flare.radius} range. Cooldown: ${S.flare.cooldown}s.`,
         supernova: `Every ${S.supernova.interval}s, consumes this die’s burns on enemies in attack range. Each takes ${S.supernova.damageMultiplier}× attack damage plus ${percent(S.supernova.remainingBurnMultiplier)} of its remaining burn damage.`,
         firstLight: `Sunscorch also Illuminates for its duration. Non-burn/non-trail allied damage to Illuminated targets increases by ${percent(d.alliedDamageBonus)}.`,
-        radiantBlessing: `Allied dice within ${d.blessingRadius} range attack ${percent(d.attackSpeedMultiplier - 1)} faster while their target is Illuminated. Strongest blessing applies.`,
-        eternalDawn: `Allied dice within ${d.auraRadius} range gain ${percent(d.rangeMultiplier - 1)} attack range. Enemies inside the aura are Illuminated; the mark fades shortly after leaving.`,
+        radiantBlessing: `Your chosen die attacks ${percent(d.attackSpeedMultiplier - 1)} faster while attacking an Illuminated enemy. ${aura}`,
+        eternalDawn: `Your chosen die gains ${percent(d.rangeMultiplier - 1)} attack range. Enemies within ${d.auraRadius} range of Fire are Illuminated; the mark fades shortly after leaving. ${aura}`,
         solarChariot: `Every ${c.interval}s sends a chariot along ${c.coverage} path units near this die. Enemies it passes within ${c.hitRadius} range take ${c.hitDamageMultiplier}× attack damage once per pass.`,
         burningTrail: `The chariot leaves ground trails lasting ${c.trailDuration}s. Enemies within ${c.trailRadius} range take ${c.trailDps} base damage per second. Flying enemies ignore the ground trail.`,
         celestialCircuit: `Extends the chariot’s travel to ${c.circuitCoverage} path units. While it runs, fires an extra projectile every ${c.circuitShotInterval}s at an enemy within ${c.circuitRadius} of the chariot, even outside normal attack range.`
@@ -177,7 +177,7 @@ export function diceSkillDescription(hero, index) {
             'The same fourth-hit pulse also applies damage over time to other enemies within 78 range: 7% attack damage per second for 2.5s. Fire-type dice burn; other elemental dice poison.'
         ], [
             'Every fifth successful hit burns the primary target for 10% attack damage per second for 2.5s and slows other enemies within 58 range by 22% for 1.2s.',
-            'Each fifth-hit pulse also grants other dice within 145 range +15% attack speed for 2s. Strongest haste applies.',
+            'Each fifth-hit pulse also grants your chosen die +15% attack speed for 2s, anywhere on the board. Set BUFF TARGET on this die. Strongest haste applies.',
             'Each fifth-hit pulse silences other enemies within 72 range for 1s and marks them for +12% allied damage for 3s. Dragon Bond now lasts 3s.'
         ], [
             `Every fourth successful hit pulls the primary target backward by 29 path units and silences it for 1s. Pull grows to 34 then 39 units at later skill tiers. ${recovery}`,
@@ -192,7 +192,7 @@ export function diceSkillDescription(hero, index) {
             `Expands that pulse to 86 range and pulls affected enemies backward by 20 path units. ${recovery}`,
             'Every fourth successful hit also roots those nearby enemies for 0.8s. Bosses are slowed to 65% speed for up to 0.5s. This triggers on each pulse, not every fourth pulse.'
         ], [
-            'Every fifth successful hit grants other dice within 145 range +12% attack speed for 2s. Strongest haste applies.',
+            'Every fifth successful hit grants your chosen die +12% attack speed for 2s, anywhere on the board. Set BUFF TARGET on this die. Strongest haste applies.',
             'The same rally also grants +10% attack damage for 2s. Strongest damage aura applies; does not multiply matching auras.',
             'Rally triggers every fourth successful hit instead of every fifth, and its attack-speed and damage buffs last 3s.'
         ], [

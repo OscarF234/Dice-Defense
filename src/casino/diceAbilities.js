@@ -2,6 +2,7 @@ import { DICE_EFFECTS as E, DICE_SKILLS, DICE_SPECIALTIES } from './diceDefiniti
 import { addStatus, strongestStatus } from '../game/combat/statuses.js';
 import { BLACK_CHIP_RULES, diceSkillCost, diceSkillLevel } from './blackChips.js';
 import { abilitiesSuppressed, auraSuppressed, buffMultiplier } from '../game/combat/diceDebuffs.js';
+import { supportTargets } from './supportTargets.js';
 
 const distance = (a, b) => Math.hypot(a.x - b.x, a.y - b.y);
 const tier = hero => hero?.diceSkills?.tier ?? 0;
@@ -19,11 +20,14 @@ export function installDiceAbilities(scene) {
         if (specialty) hero.combatModifiers = [...(hero.combatModifiers ?? []),
             { id: `die:${hero.definition.id}`, ...specialty }];
         if (DICE_SKILLS[hero.definition.id]) {
-            hero.diceSkills = { tier: validTier(saved.get(hero.id)?.tier) };
-            hero.diceBlackPaid = Array.isArray(savedPaid.get(hero.id))
-                ? [...new Set(savedPaid.get(hero.id))].filter(i => Number.isInteger(i) && i >= 0 && i < hero.diceSkills.tier) : [];
-            hero.diceGoldPaid = Array.isArray(savedGoldPaid.get(hero.id))
-                ? [...new Set(savedGoldPaid.get(hero.id))].filter(i => Number.isInteger(i) && i >= 0 && i < hero.diceSkills.tier)
+            const skills = hero.storedProgress?.diceSkills ?? saved.get(hero.id);
+            const blackPaid = hero.storedProgress?.diceBlackPaid ?? savedPaid.get(hero.id);
+            const goldPaid = hero.storedProgress?.diceGoldPaid ?? savedGoldPaid.get(hero.id);
+            hero.diceSkills = { tier: validTier(skills?.tier) };
+            hero.diceBlackPaid = Array.isArray(blackPaid)
+                ? [...new Set(blackPaid)].filter(i => Number.isInteger(i) && i >= 0 && i < hero.diceSkills.tier) : [];
+            hero.diceGoldPaid = Array.isArray(goldPaid)
+                ? [...new Set(goldPaid)].filter(i => Number.isInteger(i) && i >= 0 && i < hero.diceSkills.tier)
                 : Array.from({ length: hero.diceSkills.tier }, (_, i) => i);
         }
         const stats = hero.stats.bind(hero), update = hero.update.bind(hero);
@@ -213,12 +217,11 @@ export function installDiceAbilities(scene) {
         return result;
     };
     function auras() {
-        // Rebuild source-keyed proximity buffs every step; moving/selling a
-        // source removes them immediately, and strongest values never multiply.
+        // Refresh the chosen target's buff; matching values never multiply.
         for (const h of sim.towers) for (const [key, s] of h.statuses ?? []) if (s.diceAura) h.statuses.delete(key);
         for (const hero of sim.towers) if (hero.definition.id === 'support' && !auraSuppressed(hero)) {
             const c = E.support, t = tier(hero);
-            for (const ally of sim.towers) if (ally !== hero && distance(ally, hero) <= c.radius) addStatus(ally, `dice:${hero.id}:heart`, {
+            for (const ally of supportTargets(sim, hero)) addStatus(ally, `dice:${hero.id}:heart`, {
                 diceAura: true, diceSource: hero.id, name: 'Heart aura', remaining: .2,
                 diceHaste: t >= 3 ? c.finalHaste : c.haste, dicePower: t >= 1 ? c.power : 1, diceRange: t >= 2 ? c.extraRange : 0 });
         }

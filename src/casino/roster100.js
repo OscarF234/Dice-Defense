@@ -25,7 +25,7 @@ Lunar|Epic|Alternates rapid shots with empowered lunar attacks.|Ethereal: Empowe
 Flame Dragon|Epic|Breathes fire in a cone, leaving burning ground.|Regenerating: Sustained anti-healing
 Frost Dragon|Epic|Accumulates frost until enemies freeze.|Fast: Faster freeze buildup
 Thunder Dragon|Epic|Releases chained lightning, empowered by high rolls.|Flying: Additional lightning damage
-Jade Dragon|Epic|Periodically boosts nearby dice's attack speeds.|Support: Its attacks weaken enemy support auras
+Jade Dragon|Epic|Boosts the attack speed of one chosen die anywhere on the board.|Support: Its attacks weaken enemy support auras
 Obsidian Dragon|Epic|Fires armor-piercing dark projectiles.|Armored: Ignores part of armor
 Crystal Dragon|Epic|Projectiles shatter into damaging fragments.|Shielded: Increased shield damage
 Golden Dragon|Legendary|Attacks generate extra chips from marked kills.|Boss: Additional capped boss bounty
@@ -61,25 +61,25 @@ Repulsion|Epic|Sends out shockwaves that push enemies backward.|Fast: Greater kn
 Frostbite|Common|Builds freeze stacks through repeated attacks.|Fast: Faster freeze buildup
 Beacon|Rare|Reveals and marks enemies for bonus damage.|Ethereal: Removes concealment and weakens defenses
 Dispel|Rare|Removes protective enemy buffs.|Shielded, Support: Disrupts barriers and support effects
-Warden|Epic|Protects nearby dice from disabling effects.|Support: Counters enemy support debuffs
-Haste|Common|Increases neighboring dice's attack speed.|Universal support
-Scope|Common|Increases neighboring dice's attack range.|Flying: Helps nearby dice reach aerial targets
-Amplifier|Common|Increases damage dealt by adjacent dice.|Universal support
-Catalyst|Rare|Strengthens status effects applied by nearby dice.|Regenerating: Enhances healing suppression
-Conductor|Rare|Adds chain lightning to nearby attacks.|Swarm: More chain targets
+Warden|Epic|Protects one chosen die from disabling effects, anywhere on the board.|Support: Counters enemy support debuffs
+Haste|Common|Increases one chosen die's attack speed, anywhere on the board.|Universal support
+Scope|Common|Increases one chosen die's attack range, anywhere on the board.|Flying: Helps the chosen die reach aerial targets
+Amplifier|Common|Increases damage dealt by one chosen die, anywhere on the board.|Universal support
+Catalyst|Rare|Strengthens status effects applied by one chosen die, anywhere on the board.|Regenerating: Enhances healing suppression
+Conductor|Rare|Adds chain lightning to one chosen die's attacks, anywhere on the board.|Swarm: More chain targets
 Echo|Rare|Periodically repeats an adjacent die's attack.|Boss: Efficient concentrated damage
-Harmony|Rare|Gains stronger bonuses when surrounded by different dice types.|Universal support
+Harmony|Rare|Boosts one chosen die's attack speed, scaling with the board's different dice types.|Universal support
 Battery|Epic|Stores energy from nearby attacks and releases a powerful blast.|Boss: Strong charged damage
-Relay|Epic|Extends the effective firing range of connected dice.|Fast: Improves coverage against escaping enemies
-Tempo|Epic|Synchronizes nearby dice to produce coordinated volleys.|Shielded: Strong synchronized shield damage
+Relay|Epic|Extends one chosen die's firing range, anywhere on the board.|Fast: Improves coverage against escaping enemies
+Tempo|Epic|Boosts one chosen die's attack speed and power, anywhere on the board.|Shielded: Strong synchronized shield damage
 Mint|Common|Generates chips from enemies it helps defeat.|General economy
 Bounty|Common|Marks enemies for increased kill rewards.|General economy
 Vault|Rare|Stores a share of nearby kill rewards and pays them out periodically.|General economy
-Coupon|Rare|Reduces the cost of upgrading nearby dice.|Universal support
+Coupon|Rare|Reduces the cost of upgrading one chosen die, anywhere on the board.|Universal support
 Dividend|Legendary|Generates a reward after clearing a wave, scaled by its upgrade level.|General economy
 Treasure|Rare|Occasionally earns additional rewards from elite enemies.|Boss: Bonus capped rewards
 Gambit|Rare|Marks targets for a limited-time bonus if defeated quickly.|Fast: Additional reward for eliminating fast targets
-Cashback|Rare|Refunds part of the cost of adjacent dice upgrades.|Universal support
+Cashback|Rare|Refunds part of one chosen die's upgrade costs, anywhere on the board.|Universal support
 Interest|Epic|Generates capped passive income based on unspent chips.|General economy
 Collector|Legendary|Earns chips when unique enemies enter its collection zone.|Swarm: More enemies to collect from
 Thorn|Common|Fires projectiles that apply bleeding.|Beast: Stronger bleeding
@@ -98,7 +98,7 @@ Eclipse|Legendary|Alternates between solar burning and lunar freezing.|Regenerat
 Quantum|Legendary|High rolls duplicate projectiles toward additional enemies.|Ethereal: Duplicates partially bypass resistance
 Chronos|Legendary|Repeats a portion of its recently dealt damage.|Boss: Powerful sustained damage
 Void|Legendary|Attacks partially ignore defensive effects.|Ethereal, Armored: Resistance penetration
-Oracle|Legendary|Predicts nearby dice rolls and strengthens their outcomes.|Universal probability support
+Oracle|Legendary|Strengthens one chosen die's rolls, anywhere on the board.|Universal probability support
 Constellation|Mythic|Connects nearby dice with damaging celestial beams.|Swarm, Fast: Controls long sections of the path
 Crown|Mythic|Collects energy from nearby rolls of 6, then unleashes a powerful attack.|Universal late-game damage
 Dragon Emperor|Mythic|Commands nearby Dragon Dice to unleash synchronized attacks.|Boss: Enhanced coordinated attacks

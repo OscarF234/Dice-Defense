@@ -12,7 +12,7 @@ import { ROSTER_CATALOG } from '../src/casino/diceDefinitions.js';
 import { applyCasinoBalance } from '../src/casino/balance.js';
 import { strongestStatus } from '../src/game/combat/statuses.js';
 
-export function encounter(id, { level = 10, seconds = 24, count = 1, type = 'slime', spacing = 22, allies = false } = {}) {
+export function encounter(id, { level = 10, seconds = 24, count = 1, type = 'slime', spacing = 22, allies = false, supportTarget = true } = {}) {
     applyCasinoBalance();
     const definition = id === 'hyperion' ? HYPERION : ROSTER_CATALOG.find(die => die.id === id)?.definition;
     if (id && !definition) throw new Error(`Unknown die: ${id}`);
@@ -20,6 +20,7 @@ export function encounter(id, { level = 10, seconds = 24, count = 1, type = 'sli
     const definitions = [...(definition ? [definition] : []), ...(allies
         ? ['Dart', 'Sniper'].map(name => ROSTER_CATALOG.find(die => die.name === name).definition) : [])];
     sim.towers = definitions.map((d, i) => new Hero(i + 1, 300 + i * 12, 250, d, level));
+    if (allies && supportTarget && sim.towers.length > 1) sim.towers[0].supportTargetId = sim.towers.at(-1).id;
     const scene = { sim, persist() {} };
     installEnemySystem(scene); installSolarSkills(scene); installDiceAbilities(scene); installRosterAbilities(scene);
     // An even deterministic sequence exercises high/low/repeated rolls.

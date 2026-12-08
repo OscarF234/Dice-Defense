@@ -69,8 +69,9 @@ test('36 new enemies have registered abilities, unique cartoon art, and gradual 
     }
 });
 
-test('Nullify and Silence suspend adjacent upgrade support and restore it after expiry', () => {
+test('Nullify and Silence suspend chosen upgrade support and restore it after expiry', () => {
     const sim = game(['Frost', 'Coupon', 'Cashback']), e = spawn(sim, 'chipling'), [hero, coupon, cashback] = sim.towers;
+    coupon.supportTargetId = hero.id; cashback.supportTargetId = hero.id;
     sim.economy.gold = 1e8;
     let cost = hero.upgradeCost, before = sim.economy.gold;
     assert.equal(sim.upgrade(hero.id), true);
@@ -125,6 +126,7 @@ test('Weaken, Slow, Obscure and Jam change real combat stats and attacks without
 
 test('Silence keeps basic attacks but suppresses Frost effects, and Nullify removes support buffs', () => {
     const sim = game(), e = spawn(sim, 'chipling'), [frost, haste] = sim.towers;
+    haste.supportTargetId = frost.id;
     advance(sim, .1); assert.ok(frost.stats().attacksPerSecond > frost.definition.attacksPerSecond);
     applyDiceDebuff(sim, e, haste, 'nullify'); advance(sim, .1);
     assert.equal(frost.stats().attacksPerSecond, frost.definition.attacksPerSecond);
@@ -137,12 +139,13 @@ test('Silence keeps basic attacks but suppresses Frost effects, and Nullify remo
 
 test('Corrupt halves incoming bonuses and Warden protects dice from disruption', () => {
     const sim = game(['Frost', 'Amplifier', 'Warden']), e = spawn(sim, 'chipling'), [frost, amp, warden] = sim.towers;
+    amp.supportTargetId = frost.id;
     warden.x = 2000; advance(sim, .1);
     const base = frost.definition.damage;
     const boost = ROSTER_ABILITY_BALANCE.amplifier;
     assert.ok(Math.abs(frost.stats().damage - base * boost) < 1e-8);
     applyDiceDebuff(sim, e, frost, 'corrupt'); assert.ok(Math.abs(frost.stats().damage - base * (1 + (boost - 1) / 2)) < 1e-8);
-    warden.x = frost.x + 20; warden.y = frost.y; advance(sim, .1);
+    warden.supportTargetId = frost.id; advance(sim, .1);
     assert.equal(applyDiceDebuff(sim, e, frost, 'stun'), false);
     assert.equal(hasStatus(frost, 'buffEffectiveness'), false);
 });

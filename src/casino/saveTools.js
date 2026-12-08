@@ -1,6 +1,7 @@
 import { GAME, MAP, HYPERION } from '../game/config.js';
 import { PLAYABLE_HEROES } from '../scrollProgression.js';
 import { validBossKillKey } from './blackChips.js';
+import { validStoredDie } from './diceProgress.js';
 
 export const SAVE_FILE_FORMAT = 'dice-defense-save';
 export const SAVE_KEYS = Object.freeze([GAME.saveKey, `${GAME.saveKey}.buildable-altars`]);
@@ -61,6 +62,10 @@ export function validateImportedSave(text, tiles) {
     }
     if (save.summonScrolls != null && (!Number.isSafeInteger(save.summonScrolls) || save.summonScrolls < 0))
         return invalid('The summon ticket balance is invalid.');
+    if (save.storedDice != null && (typeof save.storedDice !== 'object' || Array.isArray(save.storedDice)
+        || Object.keys(save.storedDice).length > playable.size
+        || Object.entries(save.storedDice).some(([id, progress]) => !validStoredDie(id, progress, playable) || dieIds.has(id))))
+        return invalid('The stored dice upgrades are invalid.');
     if (save.summonedHeroIds != null && (!Array.isArray(save.summonedHeroIds)
         || save.summonedHeroIds.some(id => !playable.has(id) || id === HYPERION.id)))
         return invalid('The die collection is invalid.');

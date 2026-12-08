@@ -4,6 +4,7 @@ import { loadSave } from './game/systems/Save.js';
 import { selectTarget } from './game/combat/targeting.js';
 import { BLACK_CHIP_RULES } from './casino/blackChips.js';
 import { abilitiesSuppressed, auraSuppressed, buffMultiplier } from './game/combat/diceDebuffs.js';
+import { buffsDie } from './casino/supportTargets.js';
 
 // Combat values and legacy chip refund amounts for Fire Die's tree live here.
 // New casino purchases use the black-chip gates in casino/blackChips.js.
@@ -14,8 +15,8 @@ export const SOLAR_SKILLS = Object.freeze({
     solarFlare: { name: 'Solar Flare', branch: 'sunfire', requires: ['blazingShots'], cost: 165, icon: 'flare', description: 'Attacking a burning enemy bursts nearby foes, with an internal cooldown.' },
     supernova: { name: 'Supernova', branch: 'sunfire', requires: ['solarFlare'], cost: 265, icon: 'nova', description: 'Periodically consumes burns in range for a powerful golden detonation.' },
     firstLight: { name: 'First Light', branch: 'dawn', requires: ['awakening'], cost: 110, icon: 'ray', description: 'Sunscorched enemies become Illuminated and take more damage from allies.' },
-    radiantBlessing: { name: 'Radiant Blessing', branch: 'dawn', requires: ['firstLight'], cost: 165, icon: 'blessing', description: 'Nearby allies attack faster when their target is Illuminated.' },
-    eternalDawn: { name: 'Eternal Dawn', branch: 'dawn', requires: ['radiantBlessing'], cost: 265, icon: 'halo', description: 'An aura extends nearby allies\' range and Illuminates enemies inside it.' },
+    radiantBlessing: { name: 'Radiant Blessing', branch: 'dawn', requires: ['firstLight'], cost: 165, icon: 'blessing', description: 'Your chosen die attacks faster against Illuminated enemies, anywhere on the board.' },
+    eternalDawn: { name: 'Eternal Dawn', branch: 'dawn', requires: ['radiantBlessing'], cost: 265, icon: 'halo', description: 'Extends your chosen die\'s range at any distance and Illuminates enemies near Fire.' },
     solarChariot: { name: 'Solar Chariot', branch: 'chariot', requires: ['awakening'], cost: 110, icon: 'chariot', description: 'A small solar chariot periodically runs along the path, striking enemies.' },
     burningTrail: { name: 'Burning Trail', branch: 'chariot', requires: ['solarChariot'], cost: 165, icon: 'trail', description: 'The chariot leaves a short-lived damaging trail.' },
     celestialCircuit: { name: 'Celestial Circuit', branch: 'chariot', requires: ['burningTrail'], cost: 265, icon: 'circuit', description: 'The chariot travels farther; Hyperion fires extra shots at enemies near it.' }
@@ -86,6 +87,7 @@ export function installSolarSkills(scene) {
 
     function prepareHero(hero, raw = null) {
         if (known.has(hero.id)) return;
+        raw ??= hero.storedProgress?.skills;
         if (isHyperion(hero)) {
             hero.solarSkills = normalizedSkills(raw);
             hero.solarBlackPaid = Array.isArray(raw?.blackPaid)
@@ -121,9 +123,9 @@ export function installSolarSkills(scene) {
         let rangeMultiplier = 1, attackSpeedMultiplier = 1;
         for (const ally of sim.towers) {
             if (ally.id === hero.id || !isHyperion(ally) || auraSuppressed(ally)) continue;
-            const distance = Math.hypot(ally.x - hero.x, ally.y - hero.y);
-            if (owns(ally, 'eternalDawn') && distance <= SOLAR_EFFECTS.dawn.auraRadius) rangeMultiplier = Math.max(rangeMultiplier, SOLAR_EFFECTS.dawn.rangeMultiplier);
-            if (owns(ally, 'radiantBlessing') && distance <= SOLAR_EFFECTS.dawn.blessingRadius) {
+            if (!buffsDie(ally, hero)) continue;
+            if (owns(ally, 'eternalDawn')) rangeMultiplier = Math.max(rangeMultiplier, SOLAR_EFFECTS.dawn.rangeMultiplier);
+            if (owns(ally, 'radiantBlessing')) {
                 const target = selectTarget(hero, sim.enemies, stats.range * rangeMultiplier);
                 if (target && illuminated(target)) attackSpeedMultiplier = Math.max(attackSpeedMultiplier, SOLAR_EFFECTS.dawn.attackSpeedMultiplier);
             }
@@ -327,6 +329,14 @@ export function installSolarSkills(scene) {
         if (hero) prepareHero(hero);
         return hero;
     };
+    if (sim.removeHero) {
+        const remove = sim.removeHero.bind(sim);
+        sim.removeHero = id => {
+            const hero = remove(id);
+            if (hero) { clearTemporaryEffects(id); known.delete(id); }
+            return hero;
+        };
+    }
     const originalReset = sim.resetBattle.bind(sim);
     sim.resetBattle = () => {
         for (const hero of sim.towers) if (isHyperion(hero)) clearTemporaryEffects(hero.id);
@@ -370,7 +380,7 @@ export function installSolarSkills(scene) {
         owns,
         status(hero, id) {
             const node = SOLAR_SKILLS[id];
-            if (!isHyperion(hero) || !node) return 'locked';
+            if (!isHyperion(hero) || !sim.towers.includes(hero) || !node) return 'locked';
             if (owns(hero, id)) return 'unlocked';
             if (node.branch && hero.solarSkills.branch && hero.solarSkills.branch !== node.branch) return 'incompatible';
             if (!node.requires.every(prerequisite => owns(hero, prerequisite))) return 'locked';
@@ -396,7 +406,7 @@ export function installSolarSkills(scene) {
             return true;
         },
         respec(hero) {
-            if (!isHyperion(hero) || !hero.solarSkills.branch || sim.phase === 'combat') return false;
+            if (!isHyperion(hero) || !sim.towers.includes(hero) || !hero.solarSkills.branch || sim.phase === 'combat') return false;
             const branch = hero.solarSkills.branch;
             const refund = hero.solarGoldPaid.filter(id => SOLAR_SKILLS[id].branch === branch)
                 .reduce((total, id) => total + SOLAR_SKILLS[id].cost, 0);

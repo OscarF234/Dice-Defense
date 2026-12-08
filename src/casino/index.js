@@ -10,11 +10,13 @@ import { DICE_LOOKS } from './config.js';
 import { CASINO_ENEMIES } from '../game/enemies/casinoRoster.js';
 import { enemyArtUrl } from './enemyArt.js';
 import { createStatusVisuals } from './statusVisuals.js';
+import { createKillAudio, KILL_AUDIO } from './killAudio.js';
 
 export function installCasinoPresentation(scene) {
     installCasinoUI(scene);
     // Load only the active presentation. Legacy art remains in the repository.
     scene.preload = function preloadCasino() {
+        this.load.audio(KILL_AUDIO.key, KILL_AUDIO.url);
         for (const art of Object.values(CASINO_ART)) this.load.image(art.key, art.url);
         for (const look of DICE_LOOKS) if (look.texture) this.load.image(look.texture, look.artUrl);
         for (const enemy of CASINO_ENEMIES) this.load.image(enemy.art.key, enemyArtUrl(enemy));
@@ -35,6 +37,7 @@ export function installCasinoPresentation(scene) {
         create(); this.casinoDice = new Map(); this.casinoEnemies = new Map();
         this.casinoEffects = createCasinoEffects(this);
         this.casinoStatuses = createStatusVisuals(this);
+        this.casinoKillAudio = createKillAudio(this);
         if (!this.casinoUpgradeHooksInstalled) {
             this.casinoUpgradeHooksInstalled = true;
             const learned = this.solarSkills.buy.bind(this.solarSkills);
@@ -56,6 +59,7 @@ export function installCasinoPresentation(scene) {
             }
         }
         this.events.once('shutdown', () => {
+            this.casinoKillAudio.destroy();
             this.casinoDice.clear(); this.casinoEnemies.clear(); this.casinoEffects.destroy(); this.casinoStatuses.destroy();
         });
     };
@@ -93,6 +97,7 @@ export function installCasinoPresentation(scene) {
         pendingHits = this.sim.events.filter(event => event.type === 'hit').map(event => !!event.critical);
         const earned = this.sim.events.some(event => event.type === 'kill' && event.reward > 0);
         for (const event of this.sim.events) {
+            if (event.type === 'kill') this.casinoKillAudio?.play();
             this.casinoEffects?.onEvent(event);
             if (event.type === 'blackChipReward') this.float(event.x, event.y - 42, `◆ +${formatNumber(event.amount)}`, '#e4d8fb');
             if (event.type === 'dicePulse') this.ring(event.x, event.y, event.radius, event.color, 300);

@@ -2,6 +2,7 @@ import { ROSTER_100 } from './roster100.js';
 import { addStatus, strongestStatus } from '../game/combat/statuses.js';
 import { abilitiesSuppressed, auraSuppressed, consumeMisroll } from '../game/combat/diceDebuffs.js';
 import { DICE_LEVEL_BALANCE as LEVEL, ROSTER_ABILITY_BALANCE as BALANCE } from './rosterBalance.js';
+import { supportTargets, supportSources } from './supportTargets.js';
 
 const byId = new Map(ROSTER_100.map(die => [die.id, die]));
 const distance = (a, b) => Math.hypot(a.x - b.x, a.y - b.y);
@@ -22,7 +23,7 @@ export function installRosterAbilities(scene) {
     const emit = (point, radius, color) => sim.emit('dicePulse', { x: point.x, y: point.y, radius, color });
     const status = (hero, enemy, name, data, duration = 2) => {
         if (!enemy?.alive) return;
-        const catalyst = nearbyAllies(hero, 125).some(ally => dieOf(ally)?.name === 'Catalyst' && !auraSuppressed(ally));
+        const catalyst = supportSources(sim, hero).some(ally => dieOf(ally)?.name === 'Catalyst' && !auraSuppressed(ally));
         addStatus(enemy, `${sourceKey(hero)}:${name}`, { name,
             remaining: duration * (catalyst ? 1.25 : 1), sourceId: hero.id,
             diceSource: hero.id, ...data,
@@ -122,7 +123,7 @@ export function installRosterAbilities(scene) {
             if (!pulse) return;
             burn(hero, target, .1, 2.5, 'Dragon skill scorch');
             for (const enemy of nearby(58)) slow(hero, enemy, .78, 1.2, 'Dragon skill wake');
-            if (level >= 2) for (const ally of nearbyAllies(hero, 145)) addStatus(ally, `${sourceKey(hero)}:dragon-rally`, {
+            if (level >= 2 && !auraSuppressed(hero)) for (const ally of supportTargets(sim, hero)) addStatus(ally, `${sourceKey(hero)}:dragon-rally`, {
                 name: 'Dragon rally', diceSource: hero.id, rosterAura: true, diceHaste: 1.15,
                 remaining: level >= 3 ? 3 : 2
             });
@@ -167,7 +168,7 @@ export function installRosterAbilities(scene) {
             break;
         case 6: { // Support: short, timed buffs make skill levels change team behavior.
             if (!pulse) return;
-            for (const ally of nearbyAllies(hero, 145)) addStatus(ally, `${sourceKey(hero)}:skill-rally`, {
+            if (!auraSuppressed(hero)) for (const ally of supportTargets(sim, hero)) addStatus(ally, `${sourceKey(hero)}:skill-rally`, {
                 name: 'Skill rally', diceSource: hero.id, rosterAura: true,
                 diceHaste: 1.12, ...(level >= 2 ? { dicePower: 1.1 } : {}),
                 remaining: level >= 3 ? 3 : 2
@@ -229,7 +230,7 @@ export function installRosterAbilities(scene) {
             const runtime = hero.roster;
             let roll = Math.floor(cap(Number(sim.rollDie()) || 1, 1, 6));
             if (die.name === 'Loaded') roll = Math.max(roll, Math.floor(cap(Number(sim.rollDie()) || 1, 1, 6)));
-            const oracle = nearbyAllies(hero, 125).some(ally => dieOf(ally)?.name === 'Oracle' && !auraSuppressed(ally));
+            const oracle = supportSources(sim, hero).some(ally => dieOf(ally)?.name === 'Oracle' && !auraSuppressed(ally));
             if (oracle) roll = Math.min(6, roll + 1);
             roll = consumeMisroll(hero, roll);
             const previousRoll = runtime.lastRoll;
@@ -324,10 +325,19 @@ export function installRosterAbilities(scene) {
         return result;
     };
 
+    function conductorAssist(hero, target) {
+        if (dieOf(hero)?.name === 'Conductor' || !target?.alive) return;
+        const conductor = supportSources(sim, hero).find(ally => dieOf(ally)?.name === 'Conductor' && !auraSuppressed(ally));
+        if (conductor) chain(conductor, target, matching(dieOf(conductor), target) ? 2 : 1, 80, .32);
+    }
     const impact = sim.impact.bind(sim);
     sim.impact = projectile => {
         const hero = heroOf(projectile.sourceHeroId), die = dieOf(hero), target = projectile.target;
-        if (!die || !target?.alive || abilitiesSuppressed(hero)) return impact(projectile);
+        if (!die || !target?.alive || abilitiesSuppressed(hero)) {
+            const result = impact(projectile);
+            if (hero && !result?.evaded) conductorAssist(hero, target);
+            return result;
+        }
         const name = die.name, match = matching(die, target), t = tier(hero), roll = projectile.rosterRoll ?? 3;
         const stats = projectile.stats = { ...projectile.stats };
         if (name === 'Cannon' || name === 'Jackpot' && roll === 6) {
@@ -502,8 +512,7 @@ export function installRosterAbilities(scene) {
         default: break;
         }
         applySkillEffect(hero, die, target, roll);
-        if (name !== 'Conductor') for (const ally of nearbyAllies(hero, 125))
-            if (dieOf(ally)?.name === 'Conductor' && !auraSuppressed(ally)) { chain(ally, target, matching(dieOf(ally), target) ? 2 : 1, 80, .32); break; }
+        conductorAssist(hero, target);
         return result;
     };
 
@@ -544,7 +553,7 @@ export function installRosterAbilities(scene) {
             }
             for (const hero of sim.towers) {
                 const die = dieOf(hero); if (!die || auraSuppressed(hero)) continue;
-                const allies = nearbyAllies(hero, 140), power = 1 + tier(hero) * .025;
+                const allies = supportTargets(sim, hero), power = 1 + tier(hero) * .025;
                 let aura = null;
                 switch (die.name) {
                 case 'Jade Dragon': case 'Haste': aura = { diceHaste: (die.name === 'Jade Dragon' ? BALANCE.jadeHaste : BALANCE.haste) * power }; break;
@@ -552,13 +561,13 @@ export function installRosterAbilities(scene) {
                     + tier(hero) * 4 + (sim.enemies.some(enemy => enemy.alive && matching(die, enemy)
                         && distance(enemy, hero) <= 180) ? 15 : 0) }; break;
                 case 'Amplifier': aura = { dicePower: BALANCE.amplifier * power }; break;
-                case 'Harmony': aura = { diceHaste: 1 + Math.min(.30, new Set(allies.map(ally => ally.definition.id)).size * .05) }; break;
+                case 'Harmony': aura = { diceHaste: 1 + Math.min(.30, new Set(sim.towers.filter(ally => ally !== hero).map(ally => ally.definition.id)).size * .05) }; break;
                 case 'Tempo': aura = { diceHaste: 1.12 * power, dicePower: 1.09 * power }; break;
                 case 'Warden':
                     for (const ally of allies) { addStatus(ally, `${sourceKey(hero)}:ward`, { diceSource: hero.id, rosterAura: true, debuffProtected: true, name: 'Warden protection', remaining: .15 });
                         for (const [key, effect] of ally.statuses ?? []) if (effect.debuff || effect.stunned || effect.attackSpeedMultiplier < 1) ally.statuses.delete(key); }
                     break;
-                case 'Battery': hero.roster.energy = Math.min(8, hero.roster.energy + allies.length * dt * .3); break;
+                case 'Battery': hero.roster.energy = Math.min(8, hero.roster.energy + nearbyAllies(hero, 140).length * dt * .3); break;
                 default: break;
                 }
                 if (aura) for (const ally of allies) addStatus(ally, `${sourceKey(hero)}:aura`, {
@@ -568,7 +577,7 @@ export function installRosterAbilities(scene) {
         }
         const result = step(dt);
         if (sim.phase === 'combat') for (const hero of sim.towers) if (dieOf(hero)?.name === 'Warden' && !auraSuppressed(hero))
-            for (const ally of nearbyAllies(hero, 140)) for (const [key, effect] of ally.statuses ?? [])
+            for (const ally of supportTargets(sim, hero)) for (const [key, effect] of ally.statuses ?? [])
                 if (effect.debuff || effect.stunned || effect.attackSpeedMultiplier < 1) ally.statuses.delete(key);
         if (sim.phase === 'combat') for (const hero of sim.towers) if (dieOf(hero)?.name === 'Collector' && !abilitiesSuppressed(hero)) {
             for (const enemy of sim.enemies) if (enemy.alive && !enemy.generated && !collected.has(`${hero.id}:${enemy.slot}`)
@@ -610,8 +619,8 @@ export function installRosterAbilities(scene) {
     const upgrade = sim.upgrade.bind(sim);
     sim.upgrade = id => {
         const hero = heroOf(id), cost = hero?.upgradeCost ?? 0;
-        const coupon = hero && nearbyAllies(hero, 130).find(ally => dieOf(ally)?.name === 'Coupon' && !auraSuppressed(ally));
-        const cashback = hero && nearbyAllies(hero, 130).find(ally => dieOf(ally)?.name === 'Cashback' && !auraSuppressed(ally));
+        const coupon = hero && supportSources(sim, hero).find(ally => dieOf(ally)?.name === 'Coupon' && !auraSuppressed(ally));
+        const cashback = hero && supportSources(sim, hero).find(ally => dieOf(ally)?.name === 'Cashback' && !auraSuppressed(ally));
         const discount = coupon ? Math.floor(cost * .12) : 0;
         if (discount) sim.economy.gold += discount;
         const success = upgrade(id);
