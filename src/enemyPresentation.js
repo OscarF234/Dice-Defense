@@ -1,3 +1,4 @@
+import { enemyDisplayPosition } from './casino/combatReadability.js';
 import { ENEMY_ART, addEnemyFrames, drawEnemies } from './game/enemies/rendering.js';
 import { ENEMY_ARCHETYPES } from './game/enemies/archetypes.js';
 import { traitBadges, abilityBadges, enemyGuide, escapeGuideText } from './casino/fieldGuide.js';
@@ -55,7 +56,7 @@ function installEnemyInspector(scene) {
         if (event.button !== 0 || event.target !== scene.game?.canvas || scene.placement) return;
         const bounds = scene.game.canvas.getBoundingClientRect();
         const point = scene.cameras.main.getWorldPoint((event.clientX - bounds.left) * scene.scale.width / bounds.width, (event.clientY - bounds.top) * scene.scale.height / bounds.height);
-        const enemy = sim.enemies.filter(e => e.alive && Math.hypot(point.x - e.x, point.y - (e.y - (scene.enemyVisualHeight?.(e) ?? e.definition.art.height) * .3)) <= Math.max(20, e.radius + 8))
+        const enemy = sim.enemies.filter(e => { const p = enemyDisplayPosition(e, sim.path); return e.alive && Math.hypot(point.x - p.x, point.y - (p.y - 10)) <= (scene.enemyVisualHeight?.(e) ?? e.definition.art.height) * .48; })
             .sort((a, b) => b.progress - a.progress)[0];
         if (!enemy) { close(); return; }
         event.preventDefault(); event.stopImmediatePropagation();
@@ -73,7 +74,7 @@ function installEnemyInspector(scene) {
             previewKey = wave;
             const definition = enemyWaveDefinition(wave);
             preview.querySelector('.enemy-preview-number').textContent = `WAVE ${wave}`;
-            preview.querySelector('.enemy-preview-content').innerHTML = `<small>${definition.composition}</small>` + definition.preview.map(({ id, count }) => {
+            preview.querySelector('.enemy-preview-content').innerHTML = `<small>${definition.composition}${definition.boss ? " ? BOSS" : ""}</small><p>${definition.purpose}</p><small>${definition.sections.length} formations ? ${definition.count} enemies</small>` + definition.preview.map(({ id, count }) => {
                 const d = ENEMY_ARCHETYPES[id];
                 return `<div class="enemy-preview-entry"><b>${d.name}<em>×${count}</em></b>${traitLabels(d.traits)}<div class="guide-badges">${abilityBadges(enemyGuide(d).abilities)}</div></div>`;
             }).join('');

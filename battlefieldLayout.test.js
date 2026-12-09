@@ -100,7 +100,7 @@ test('live resize keeps the Path object, hero levels, altar IDs, enemy progress 
         const saved = sim.snapshot(); assert.ok(validBattlefieldLayout(saved.battlefieldLayout));
         const validationPath = new Path(mapForBattlefieldLayout(saved.battlefieldLayout));
         assert.ok(validationPath.canPlace(sim.altars[0].x, sim.altars[0].y, 30, []));
-        const m = layoutMetrics(layout(1366, 620));
+        const m = layoutMetrics(saved.battlefieldLayout);
         assert.deepEqual(camera.center, [m.centerX, m.centerY]);
     } finally { for (const key of Object.keys(MAP)) delete MAP[key]; Object.assign(MAP, original); }
 });

@@ -1,3 +1,7 @@
+import { Path } from '../game/core/Path.js';
+import { mapForBattlefieldLayout, validBattlefieldLayout } from '../battlefieldLayout.js';
+import { createChessGrid, savedGridSize } from '../chessGrid.js';
+import { restoreWeaponCollection } from './attackWeapons.js';
 import { GAME, MAP, HYPERION } from '../game/config.js';
 import { PLAYABLE_HEROES } from '../scrollProgression.js';
 import { validBossKillKey } from './blackChips.js';
@@ -45,6 +49,12 @@ export function validateImportedSave(text, tiles) {
         || !Array.isArray(slots) || slots.length > 90 || slots.some(slot => !Number.isInteger(slot) || slot < 0 || slot >= 90))
         return invalid('The wave reward records are invalid.');
     const tileIds = new Set(tiles?.map(tile => tile.id) ?? []);
+    if (save.gridTileSize != null && ![64, 96].includes(save.gridTileSize)) return invalid('The saved grid scale is invalid.');
+    if (!save.battlefieldLayout || validBattlefieldLayout(save.battlefieldLayout)) {
+        for (const tile of createChessGrid(new Path(mapForBattlefieldLayout(save.battlefieldLayout ?? { version: 2, pixelWidth: 1920, pixelHeight: 790 })), savedGridSize(save))) tileIds.add(tile.id);
+    }
+    if (save.attackWeapons != null && (typeof save.attackWeapons !== 'object' || Array.isArray(save.attackWeapons)
+        || Object.keys(restoreWeaponCollection(save.attackWeapons)).length !== Object.keys(save.attackWeapons).length)) return invalid('The permanent weapon collection is invalid.');
     if (!tileIds.size || !Array.isArray(save.unlockedTiles) || save.unlockedTiles.length > tileIds.size
         || new Set(save.unlockedTiles).size !== save.unlockedTiles.length
         || save.unlockedTiles.some(id => !tileIds.has(id))) return invalid('The unlocked board tiles do not match this map.');

@@ -1,3 +1,4 @@
+import { CORE_SKILLS } from './coreSkills.js';
 import { HYPERION } from '../game/config.js';
 import { CASINO_ART, DICE_LOOKS } from './config.js';
 import { ROSTER_100 } from './roster100.js';
@@ -120,6 +121,7 @@ export const DICE_SKILLS = {
         return [die.id, paths.map(([name, description], index) => node(`${die.name}: ${name}`, description, [150, 330, 726][index]))];
     }))
 };
+Object.assign(DICE_SKILLS, CORE_SKILLS);
 const stats = {
     ice: [16, .95, 178, 4, 1.2, 'magical'], storm: [18, 1.05, 175, 5, 1.2, 'magical'],
     venom: [16, .95, 175, 5, 1.4, 'magical'], luck: [23, .95, 175, 5, 2.4, 'physical'],

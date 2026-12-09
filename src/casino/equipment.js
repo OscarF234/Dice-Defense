@@ -4,6 +4,12 @@ import { CRITICAL_RULES } from './criticals.js';
 export const ACTIVE_RUNE_LIMIT = 3;
 export const EQUIPMENT_PRICE_RULES = Object.freeze({ weaponBase: 3, weaponStep: 1, runeBase: 500,
     runeGrowth: 1.8, maxCost: 1e250 });
+export const POKER_ATTACK_PATTERNS = Object.freeze({ pair: 'fragmentation', 'two-pair': 'surge',
+    'three-kind': 'wave', straight: 'wave', flush: 'surge', 'full-house': 'fragmentation',
+    'four-kind': 'wave', 'straight-flush': 'surge', 'royal-flush': 'fragmentation' });
+const patternText = { surge: 'Every third hit creates a lingering elemental Surge field.',
+    wave: 'Every third hit sends a damaging Wave along the path.',
+    fragmentation: 'Every third hit splits into smaller projectiles aimed at nearby enemies.' };
 export const POKER_WEAPONS = Object.freeze([
     { id: 'high-card', name: 'High Card', cost: 0, baseDamage: 0, description: 'No specialty.' },
     { id: 'pair', name: 'Pair', cost: EQUIPMENT_PRICE_RULES.weaponBase, baseDamage: 1, description: '20% faster against fast or swarm enemies.',
@@ -24,7 +30,8 @@ export const POKER_WEAPONS = Object.freeze([
         modifier: { traits: ['regenerating', 'undead'], damageBonus: .25 } },
     { id: 'royal-flush', name: 'Royal Flush', cost: EQUIPMENT_PRICE_RULES.weaponBase, baseDamage: 1, critChance: .08, description: '16% more damage and 8% faster attacks against magical enemies. +8 percentage points of crit chance at Tier 1.',
         modifier: { traits: ['magical'], damageBonus: .16, attackSpeedBonus: .08 } }
-]);
+].map(weapon => ({ ...weapon, attackPattern: POKER_ATTACK_PATTERNS[weapon.id] ?? null,
+    description: weapon.description + (POKER_ATTACK_PATTERNS[weapon.id] ? ' ' + patternText[POKER_ATTACK_PATTERNS[weapon.id]] : '') })));
 
 export const SYMBOL_RUNES = Object.freeze([
     { id: 'cherry', name: 'Cherry', cost: EQUIPMENT_PRICE_RULES.runeBase, baseDamage: .02, description: '15% faster against fast or swarm enemies.',
@@ -120,6 +127,7 @@ export function installCasinoEquipment(scene) {
     const saved = new Map((scene.restoredProgress?.towers ?? []).map(tower => [tower.id, tower.equipment]));
     const refresh = hero => {
         hero.combatModifiers = [...(innateModifiers.get(hero) ?? []), ...equipmentModifiers(hero.equipment)];
+        sim.refreshAttackPattern?.(hero);
     };
     sim.refreshEquipment = refresh;
     const prepare = hero => {

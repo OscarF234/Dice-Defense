@@ -51,8 +51,8 @@ test('projectile trails, impact, level upgrades and tile unlocks draw distinct b
     assert.ok(effects.particleCount > trailCount);
     effects.update(.016);
     assert.ok(s.graphics[1].draws.length > 0, 'purchase and impact particles render');
-    assert.ok(s.graphics[1].draws.some(([kind, color]) => kind === 'fillStyle' && color === 0xe24851),
-        'upgrade burst includes bright red particles');
+    assert.ok(s.graphics[1].draws.some(([kind, color]) => kind === 'fillStyle' && color === 0xffd27a),
+        'upgrade burst includes the board palette golden particles');
     s.sim.projectiles = [];
     for (let i = 0; i < 12; i++) effects.update(.1);
     assert.equal(effects.particleCount, 0, 'short-lived particles release');

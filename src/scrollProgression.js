@@ -1,3 +1,4 @@
+import { isCoreDie } from './casino/coreRoster.js';
 import { loadSave } from './game/systems/Save.js';
 import { DICE_CATALOG, ROSTER_CATALOG } from './casino/diceDefinitions.js';
 import { RARITIES } from './casino/roster100.js';
@@ -6,7 +7,7 @@ export const GOLD_CHIP_RULES = Object.freeze({ rewardEvery: 10, rewardAmount: 5,
 
 // Fire Die remains the free starter. Legacy dice stay playable in old saves,
 // while draws use the numbered 100-die collection.
-export const SUMMONABLE_HEROES = ROSTER_CATALOG;
+export const SUMMONABLE_HEROES = ROSTER_CATALOG.filter(d => isCoreDie(d.id));
 export const PLAYABLE_HEROES = Object.freeze([...DICE_CATALOG, ...ROSTER_CATALOG]);
 export const DEFAULT_SUMMON_COST = 1;
 

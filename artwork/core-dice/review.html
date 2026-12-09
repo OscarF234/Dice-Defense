@@ -1,0 +1,38 @@
+<!doctype html>
+<html lang="en"><head><meta charset="UTF-8"><meta name="viewport" content="width=device-width,initial-scale=1"><link rel="stylesheet" href="/style.css"><title>Dice overhaul · visual review</title></head>
+<body><div id="app"></div><script type="module">
+window.addEventListener('error',event=>{document.title='Review error: '+event.message;});
+window.addEventListener('unhandledrejection',event=>{document.title='Review error: '+String(event.reason);});
+// Disposable review state: this page never reads or overwrites the player's save.
+const memory = new Map();
+Object.defineProperty(window, 'localStorage', { value: { getItem: k => memory.get(k) ?? null, setItem: (k,v) => memory.set(k,v), removeItem: k => memory.delete(k) } });
+const { default: StartGame } = await import('/src/game/main.js');
+const game = StartGame(); window.REVIEW_GAME = game;
+const {exportElement} = await import('./capture-dom.js');
+const timer = setInterval(() => {
+ const scene = game.scene.scenes[0]; if (!scene?.casinoEffects) return;
+ clearInterval(timer); window.reviewScene = scene;
+ const sim = scene.sim; sim.paused = true; sim.economy.gold = 1e16; sim.economy.goldChips = 1000; sim.economy.blackChips = 1000;
+ const ids = ['hyperion','roster-dart','roster-cannon','roster-frost','roster-lightning','roster-ricochet'];
+ sim.summonedHeroIds = ids.slice(1);
+ ids.forEach((id,i) => { const tile = sim.gridTiles[i + 3]; sim.unlockTile(tile.id); const h = sim.deployHero(tile.x,tile.y,id); h.level = 30;
+   if (h.diceSkills) { h.diceSkills.tier = i; h.diceSkills.specialization = id === 'roster-frost' ? 'shatter' : id === 'roster-lightning' ? 'network' : null; } });
+ sim.phase = 'combat';
+ for(let i=0;i<12;i++) { const e = sim.spawnEnemy(['chipling','ironChip','rushToken','barrierDie','regrowthSlime','darkMedic'][i%6],i);
+  e.progress = 90 + i*105; Object.assign(e, sim.path.at(e.progress)); e.hp=e.maxHP=1e12; e.baseSpeed=0; }
+ scene.ui.render(); scene.drawUnits(performance.now());
+ setTimeout(()=>scene.game.renderer.snapshot(async image=>{
+  const blob=await (await fetch(image.src)).blob();
+  try { const result=await fetch('http://127.0.0.1:8127/battlefield',{method:'POST',body:blob});
+    if(!result.ok)throw new Error('Battlefield export '+result.status);
+    await exportElement(scene.ui.root.querySelector('.management-dock'),'bottom-bar');
+    await exportElement(scene.ui.root,'battlefield',new Map([[game.canvas,image.src]]));
+    scene.codexUI.openGallery();
+    await new Promise(resolve=>requestAnimationFrame(()=>requestAnimationFrame(resolve)));
+    await exportElement(scene.ui.root.querySelector('.codex-entries'),'gallery');
+    document.title='Review ready; battlefield, bottom bar and Gallery PNGs saved'; }
+  catch(error) { document.title='Review ready; capture unavailable: '+error.message; }
+ }),1400);
+ document.title = 'Dice overhaul · six skill stages · disposable review';
+}, 50);
+</script></body></html>

@@ -52,7 +52,7 @@ export class Game extends Scene {
                 if (this.sim.move(this.ui.selectedId, x, y)) { this.cancelPlacement(); this.persist(); }
                 else this.sim.notify('Choose an unoccupied sacred altar.');
             } else {
-                const hero = occupant ?? this.sim.towers.find(t => Math.hypot(t.x - x, t.y - y) < HYPERION.radius + 8);
+                const hero = occupant ?? this.sim.towers.find(t => Math.hypot(t.x - x, t.y - y) < (this.dieVisualRadius ?? HYPERION.radius + 8));
                 if (hero) this.ui.select(hero.id);
                 else if (spot) {
                     const summoned = this.sim.place(x, y);
@@ -232,14 +232,14 @@ export class Game extends Scene {
             }
             if (e.type === 'kill') {
                 if (e.reward) this.float(e.x, e.y - 23, `+${formatNumber(e.reward)}`, '#a5ffe1');
-                for (let i = 0; !this.reducedMotion && i < 5 && this.activeSparks < 80; i++) {
+                for (let i = 0; !this.casinoEffects && !this.reducedMotion && i < 5 && this.activeSparks < 80; i++) {
                     this.activeSparks++;
                     const p = this.add.circle(e.x, e.y, 1.7, i % 2 ? 0x9bdfcd : 0xe9bd75).setDepth(18);
                     this.tweens.add({ targets: p, x: e.x + Math.cos(i * 1.3) * 23, y: e.y + Math.sin(i * 1.3) * 23, alpha: 0, duration: 380, onComplete: () => { p.destroy(); this.activeSparks--; } });
                 }
             }
             if (e.type === 'placed' || e.type === 'upgrade') this.ring(e.x, e.y, 46, 0xf6d67b);
-            if (e.type === 'hit') this.float(e.x, e.y - 5, formatNumber(e.amount), '#f6e7ba');
+            if (e.type === 'hit' && !this.casinoDamagePopups) this.float(e.x, e.y - 5, formatNumber(e.amount), '#f6e7ba');
             if (e.type === 'escape') {
                 if (!this.reducedMotion) this.cameras.main.shake(120, 0.0015);
                 this.ring(MAP.sanctuary.x, MAP.sanctuary.y, 70, 0xe78d7c); this.float(MAP.sanctuary.x, MAP.sanctuary.y - 55, `-${e.damage} HP`, '#efac99');

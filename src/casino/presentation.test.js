@@ -1,3 +1,5 @@
+import { isCoreDie } from './coreRoster.js';
+import { FINISHED_DICE_ART } from './coreArt.js';
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import { readFileSync } from 'node:fs';
@@ -22,7 +24,7 @@ function sceneMock() {
         sprite.destroy = () => { sprite.destroyed = true; };
         images.push(sprite); return sprite;
     }
-    return { units: g, images, textures: { get: key => textures.get(key) }, add: { image, text: (x, y, text) => image(x, y, 'text', text) },
+    return { units: g, images, textures: { get: key => textures.get(key) }, add: { image, graphics: () => g, text: (x, y, text) => image(x, y, 'text', text) },
         sim: { towers: [], enemies: [], projectiles: [] }, ui: {}, shotPulses: new Map(), casinoDice: new Map(), casinoEnemies: new Map() };
 }
 
@@ -30,7 +32,9 @@ test('casino atlases retain legacy dice and new dice have unique painted art', (
     const scene = sceneMock(); registerCasinoFrames(scene);
     assert.equal(DICE_LOOKS.filter(d => !d.roster).length, 12);
     assert.equal(DICE_LOOKS.filter(d => d.roster).length, 100);
-    assert.equal(new Set(DICE_LOOKS.filter(d => d.roster).map(d => d.artUrl)).size, 100);
+    const finished=Object.keys(FINISHED_DICE_ART).length;
+    assert.equal(new Set(DICE_LOOKS.filter(d => isCoreDie(d.heroId)).map(d => d.artUrl)).size, finished + (finished<30 ? 1 : 0), 'individual assets never use a whole atlas as one die');
+    assert.equal(new Set(DICE_LOOKS.filter(d => isCoreDie(d.heroId)).map(d => d.color)).size, 30, 'body colors identify different dice');
     for (const art of Object.values(CASINO_ART)) {
         const texture = scene.textures.get(art.key);
         assert.equal(texture.frames.size, art.columns * art.rows);

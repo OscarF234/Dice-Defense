@@ -41,7 +41,7 @@ test('midgame chip drops fund upgrades in several Farm clears and preserve rewar
     const payout = (wave, growth) => {
         const definition = enemyWaveDefinition(wave);
         return definition.roster.reduce((total, id) => total + Math.ceil(scaledEnemyStats(
-            ENEMY_ARCHETYPES[id], { ...definition.scaling, reward: growth ** (wave - 1) }
+            ENEMY_ARCHETYPES[id], { ...definition.scaling, reward: definition.budget * growth ** (wave - 1) }
         ).reward * GEAR_RULES.farmRewardMultiplier), 0);
     };
     assert.equal(payout(1, CASINO_BALANCE.waveRewardGrowth), payout(1, 1.20));

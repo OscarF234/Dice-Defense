@@ -1,3 +1,4 @@
+import { isCoreDie } from './casino/coreRoster.js';
 import { GAME, HYPERION, MAP } from './game/config.js';
 import { Hero } from './game/entities/Hero.js';
 import { Economy } from './game/systems/Economy.js';
@@ -197,7 +198,7 @@ export function installBuildableAltars(scene) {
 export function installDock(scene) {
     const ui = scene.ui, sim = scene.sim, root = ui.root;
     const heroChoices = [{ id: HYPERION.id, name: HYPERION.name, title: HYPERION.title,
-        portrait: HERO_ART[HYPERION.id].portrait, starter: true }, ...PLAYABLE_HEROES];
+        portrait: HERO_ART[HYPERION.id].portrait, starter: true }, ...PLAYABLE_HEROES.filter(d => isCoreDie(d.id))];
     const dock = root.querySelector('.management-dock');
     root.classList.add('buildable-altars-enabled', 'chess-grid-enabled');
     ui.selectedSpotId = null;
@@ -349,7 +350,7 @@ export function installPointer(scene) {
             if (sim.move(ui.selectedId, point.x, point.y)) { scene.placement = null; scene.persist(); }
             else sim.notify('Drop the die on an unlocked dice slot.');
         } else {
-            const hero = sim.towers.find(item => Math.hypot(item.x - point.x, item.y - point.y) < HYPERION.radius + 12);
+            const hero = sim.towers.find(item => Math.hypot(item.x - point.x, item.y - point.y) < (scene.dieVisualRadius ?? HYPERION.radius + 12));
             const altar = sim.path.spotAt(point.x, point.y);
             if (hero) { ui.select(hero.id); drag = { id: hero.id, startX: event.clientX, startY: event.clientY, active: false }; }
             else if (altar) ui.selectTile(altar.id);
@@ -383,7 +384,7 @@ export function installPointer(scene) {
     scene.updatePointer = () => {
         if (!scene.game?.canvas) return;
         const point = scene.previewPoint;
-        const hero = point && sim.towers.some(item => Math.hypot(item.x - point.x, item.y - point.y) < HYPERION.radius + 12);
+        const hero = point && sim.towers.some(item => Math.hypot(item.x - point.x, item.y - point.y) < (scene.dieVisualRadius ?? HYPERION.radius + 12));
         if (drag?.active) { scene.game.canvas.style.cursor = 'grabbing'; return; }
         scene.game.canvas.style.cursor = hero || point && sim.path.spotAt(point.x, point.y) ? 'pointer' : scene.placement ? 'not-allowed' : 'default';
     };

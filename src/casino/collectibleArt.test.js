@@ -38,8 +38,8 @@ test('battlefield, Gallery, draw and selection portraits share the same individu
         const catalog = ROSTER_CATALOG.find(entry => entry.id === die.id);
         assert.equal(look.artUrl, catalog.art.url);
         assert.ok(diePortrait(look).includes(look.artUrl));
-        assert.equal(look.texture, `roster-die-${die.number}`);
-        assert.ok(look.artUrl.endsWith(`/${String(die.number).padStart(3, '0')}.webp`));
+        assert.equal(look.texture, look.illustratedArt ? `collectible-${die.id}` : look.cleanArt ? 'core-die-body' : `roster-die-${die.number}`);
+        assert.ok(look.cleanArt || look.artUrl.endsWith(`/${String(die.number).padStart(3, '0')}.webp`));
     }
 });
 

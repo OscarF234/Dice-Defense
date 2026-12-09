@@ -81,7 +81,7 @@ export function installEnemySystem(scene) {
         const context = { ...sim.damageContext, ...explicitContext };
         if (enemy.illusion && enemy.alive && enemy.decoyHits > 0) {
             enemy.decoyHits--; enemy.hitFlash = .15; enemy.hp = enemy.maxHP * enemy.decoyHits / 3;
-            sim.emit('hit', { x: enemy.x, y: enemy.y, amount: 0, absorbed: amount });
+            sim.emit('hit', { enemyId: enemy.id, kind: context.kind, x: enemy.x, y: enemy.y, amount: 0, absorbed: amount });
             if (!enemy.decoyHits) { enemy.alive = false; enemyDefeated(sim, enemy); sim.emit('illusionGone', { x: enemy.x, y: enemy.y }); }
             return { hit: true, absorbed: amount, applied: 0 };
         }
@@ -89,7 +89,7 @@ export function installEnemySystem(scene) {
         if (enemy.traits?.includes('flying') && context.groundEffect) return { hit: false, applied: 0, absorbed: 0, evaded: true };
         const result = resolveDamage(enemy, amount, context, source);
         if (!result.hit) return result;
-        sim.emit('hit', { x: enemy.x, y: enemy.y, amount: result.applied + result.absorbed,
+        sim.emit('hit', { enemyId: enemy.id, kind: context.kind, x: enemy.x, y: enemy.y, amount: result.applied + result.absorbed,
             absorbed: result.absorbed, critical: !!context.critical });
         enemyDamaged(sim, enemy, result);
         if (enemy.hp > 0) {

@@ -1,0 +1,125 @@
+{
+  "source": "Current CORE_DICE_IDS and ROSTER_100; not retired IDs",
+  "designs": [
+    [
+      "sniper",
+      "Common",
+      "Pale sage face, LARGE bronze-and-emerald telescopic crosshair emblem with one precise central lens. Forest-green frame with straight sight-rail sides and compact squared corner brackets; ivory edge gleams."
+    ],
+    [
+      "gatling",
+      "Rare",
+      "Pale lilac face, LARGE stylized three-barrel rotary blaster emblem in steel violet and brass, one clear grouped silhouette. Purple reinforced frame with chunky gear-like corner caps and restrained brass vent accents."
+    ],
+    [
+      "piercing",
+      "Common",
+      "Pale mint face, LARGE long teal spearhead piercing two broad silver rings, strong diagonal composition. Deep jade frame with pointed angular corner plates and sleek silver edge bevels."
+    ],
+    [
+      "mortar",
+      "Rare",
+      "Pale sky-ivory face, LARGE navy-and-brass mortar shell with a single broad arcing trajectory swoosh. Cobalt frame with reinforced gold corner clamps and two compact rounded rivets."
+    ],
+    [
+      "executioner",
+      "Rare",
+      "Pale amber-ivory face, LARGE dramatic curved steel axe blade with crimson inset. Dark charcoal frame, amber-gold sharp corner guards, restrained crimson recessed edges. No gore or character."
+    ],
+    [
+      "venom",
+      "Common",
+      "Pale yellow-green face, LARGE vivid green venom droplet with two sharp fang-like highlights. Dark leaf-green frame with controlled curving vines and one small pointed leaf on each upper corner."
+    ],
+    [
+      "acid",
+      "Rare",
+      "Pale rose-ivory face, LARGE bright lime bubbling flask emblem with one stylized corroded metal shard beneath it. Plum-magenta frame with smooth rounded alchemical corner caps and lime accents. No tiny bubbles everywhere."
+    ],
+    [
+      "gale",
+      "Rare",
+      "Pale blue face, LARGE turquoise and silver wind vortex with three broad flowing arms. Periwinkle frame with swept feather-like corner fins and curved silver rails. No flame-shaped corners."
+    ],
+    [
+      "gravity",
+      "Rare",
+      "Pale lavender face, LARGE dark violet gravity orb with two broad cyan orbital rings spiraling inward. Indigo frame with inward-curving geometric corner segments and small violet crystal tips."
+    ],
+    [
+      "time",
+      "Epic",
+      "Pale mint-ivory face, LARGE turquoise hourglass emblem with golden sand and a broad circular time arc. Layered teal-and-antique-gold frame with sculpted clockwork corner ornaments and two luminous cyan gems. No clock digits or text."
+    ],
+    [
+      "silence",
+      "Legendary",
+      "Pale silver-lavender face, LARGE muted silver bell sealed by one bold violet diagonal magic ribbon. Elaborate deep-violet frame with pointed dark crystal corners, silver crescent trim and restrained cyan magical insets. No face, eyes or writing."
+    ],
+    [
+      "beacon",
+      "Rare",
+      "Pale warm ivory face, LARGE luminous golden lantern emblem emitting three bold amber rays. Sand-gold frame with warm orange corner ornaments shaped like beacon rays and small teal gemstone caps."
+    ],
+    [
+      "dispel",
+      "Rare",
+      "Pale ice-blue face, LARGE brilliant cyan starburst breaking through one violet protective ring. Deep blue frame with angular silver corner wedges and restrained bright cyan linework."
+    ],
+    [
+      "warden",
+      "Epic",
+      "Pale blue-ivory face, LARGE cobalt shield with a gold star-shaped crest. Layered navy-and-gold fortified frame with four wing-like protective corner plates and turquoise gems. Majestic, compact and clearly a die."
+    ],
+    [
+      "haste",
+      "Common",
+      "Pale mint face, LARGE turquoise winged golden arrow emblem clearly communicating speed. Deep teal frame with swept wing-tip corner ornaments and clean silver highlights."
+    ],
+    [
+      "scope",
+      "Common",
+      "Pale lavender-ivory face, LARGE violet-and-silver targeting lens with four bold sight marks. Indigo frame with clean silver squared corner guards, modest polished lavender accents. Different from Sniper's green/brass telescope."
+    ],
+    [
+      "amplifier",
+      "Common",
+      "Pale warm ivory face, LARGE coral-and-gold amplification horn with two broad radiating chevrons. Rich red frame with rounded brass amplifier-corner plates and warm cream highlights."
+    ],
+    [
+      "catalyst",
+      "Rare",
+      "Pale yellow-green face, LARGE green alchemical diamond crystal inside a simple golden flask silhouette, two broad energy arcs. Jade-and-gold frame with leaf-shaped alchemical corner ornaments and small amber highlights."
+    ],
+    [
+      "conductor",
+      "Rare",
+      "Pale cream face, LARGE golden Y-shaped conductor rod linking three blue electrical nodes with chunky bolts. Amber-and-indigo frame with distinct metallic coil-like corner caps and cyan energy facets."
+    ],
+    [
+      "oracle",
+      "Legendary",
+      "Pale aqua-ivory face, LARGE luminous turquoise crystal-eye emblem in a golden geometric setting, mystical glyph-eye not a cartoon face. Rich violet-and-gold ornamental frame, layered sweeping corner crescents, two cyan crystals and restrained magical accents."
+    ],
+    [
+      "mint",
+      "Common",
+      "Pale warm ivory face, LARGE stack of three gold casino chips with a single bold star engraving, no numbers or pips. Deep jade frame with rounded gold coin-like corner caps and simple ivory highlights."
+    ],
+    [
+      "bounty",
+      "Common",
+      "Pale pink-ivory face, LARGE golden marked chip with a bold ruby target emblem. Burgundy frame with attractive small brass bounty-seal corner plates and dark red beveled edges. No text or numbers."
+    ],
+    [
+      "loaded",
+      "Legendary",
+      "Pale warm ivory face, LARGE ornate golden probability balance scale with a luminous red star outweighing a blue gem. Ornamental dark crimson-and-gold frame, stepped golden corner crowns and deep blue inset gems. No literal playing card or numbered dice inside the face."
+    ],
+    [
+      "battery",
+      "Epic",
+      "Pale violet-ivory face, LARGE charged cyan crystal battery core between two gold caps with a bold yellow energy zigzag. Layered indigo frame with electrical corner pylons, brass connectors and controlled turquoise highlights."
+    ]
+  ]
+}

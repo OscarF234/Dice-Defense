@@ -1,3 +1,7 @@
+import { paintAttackPatterns } from './weaponPresentation.js';
+import { SHARED_DIE_RIM } from './coreArt.js';
+import { FACE_VEIL_TEXTURE, FACE_VEIL_URL } from './artifactPresentation.js';
+import { createDamageAggregator, DAMAGE_POPUPS } from './combatReadability.js';
 import { CASINO_ART, CASINO_STYLE as C, CHIP_SYMBOL } from './config.js';
 import { registerCasinoFrames, paintDice, paintEnemies, paintProjectiles, paintCasinoSkills, enemySize } from './actors.js';
 import { drawCasinoMap, redrawCasinoRoute, paintCasinoFloor } from './board.js';
@@ -20,7 +24,11 @@ export function installCasinoPresentation(scene) {
         this.load.audio(HIT_AUDIO.key, HIT_AUDIO.url);
         this.load.audio(BGM_AUDIO.key, BGM_AUDIO.url);
         for (const art of Object.values(CASINO_ART)) this.load.image(art.key, art.url);
-        for (const look of DICE_LOOKS) if (look.texture) this.load.image(look.texture, look.artUrl);
+        const loadedDice = new Set();
+        this.load.image('core-die-rim', SHARED_DIE_RIM);
+        this.load.svg(FACE_VEIL_TEXTURE, FACE_VEIL_URL, { width: 512, height: 512 });
+        for (const look of DICE_LOOKS) if (look.faceArt) this.load.svg(look.faceArt.texture, look.faceArt.url, { width: 256, height: 256 });
+        for (const look of DICE_LOOKS) if (look.texture && (look.cleanArt || this.sim.towers.some(h => h.definition.id === look.heroId)) && !loadedDice.has(look.texture)) { this.load.image(look.texture, look.artUrl); loadedDice.add(look.texture); }
         for (const enemy of CASINO_ENEMIES) this.load.image(enemy.art.key, enemyArtUrl(enemy));
         this.load.image(HERO_ART.hyperion.texture, CASINO_ART.dice.url); // Invisible legacy preview compatibility.
     };
@@ -38,6 +46,7 @@ export function installCasinoPresentation(scene) {
     scene.create = function createCasinoPresentation() {
         create(); this.casinoDice = new Map(); this.casinoEnemies = new Map();
         this.casinoEffects = createCasinoEffects(this);
+        this.casinoDamagePopups = createDamageAggregator(e => this.float(e.x, e.y, `${formatNumber(e.amount)}`, '#ffffff', e));
         this.casinoStatuses = createStatusVisuals(this);
         this.casinoCombatAudio = createCombatAudio(this);
         this.casinoBackgroundMusic = createBackgroundMusic(this);
@@ -62,12 +71,14 @@ export function installCasinoPresentation(scene) {
             }
         }
         this.events.once('shutdown', () => {
+            this.casinoDamagePopups.clear();
             this.casinoCombatAudio.destroy();
             this.casinoBackgroundMusic.destroy();
             this.casinoDice.clear(); this.casinoEnemies.clear(); this.casinoEffects.destroy(); this.casinoStatuses.destroy();
         });
     };
     scene.enemyVisualHeight = enemySize;
+    scene.dieVisualRadius = C.dieSize * .52;
     scene.drawUnits = function drawCasinoUnits(time) {
         this.units.clear(); this.rangeGraphics.clear(); this.heroPreview.setVisible(false);
         paintCasinoFloor(this, time);
@@ -77,15 +88,15 @@ export function installCasinoPresentation(scene) {
             this.rangeGraphics.lineStyle(1.5, C.mint, .35).strokeCircle(hero.x, hero.y, hero.stats().range);
         }
         if (!this.casinoDice) return;
-        paintDice(this, time); paintEnemies(this, time); paintProjectiles(this);
+        paintAttackPatterns(this, time); paintDice(this, time); paintEnemies(this, time); paintProjectiles(this);
     };
-    let pendingHits = [], balanceAnimation;
-    scene.float = function casinoPopup(x, y, text, color) {
+    let balanceAnimation;
+    scene.float = function casinoPopup(x, y, text, color, options = {}) {
         const black = text.startsWith('◆');
         const reward = text.startsWith('+');
         const damage = !black && !reward && !text.includes('HP');
-        const critical = damage ? !!pendingHits.shift() : false;
-        if (this.activeLabels >= 20) return;
+        const critical = !!options.critical;
+        if (this.activeLabels >= DAMAGE_POPUPS.maxLabels + 3 || this.activeLabels >= DAMAGE_POPUPS.maxLabels && !options.critical && !options.major) return;
         this.activeLabels++;
         const label = this.add.text(x, y, reward ? `${CHIP_SYMBOL} ${text}` : text, {
             fontFamily: 'Arial', fontSize: critical ? 25 : reward || black || damage ? 17 : 13,
@@ -98,15 +109,16 @@ export function installCasinoPresentation(scene) {
     };
     const handle = scene.handleEvents.bind(scene);
     scene.handleEvents = function casinoEvents() {
-        pendingHits = this.sim.events.filter(event => event.type === 'hit').map(event => !!event.critical);
+        
         const earned = this.sim.events.some(event => event.type === 'kill' && event.reward > 0);
         for (const event of this.sim.events) {
-            if (event.type === 'hit') this.casinoCombatAudio?.playHit();
+            if (event.type === 'hit') { this.casinoCombatAudio?.playHit(); this.casinoDamagePopups?.add(event); }
+            if (['wave', 'defeat'].includes(event.type)) this.casinoDamagePopups?.clear();
             if (event.type === 'kill') this.casinoCombatAudio?.playKill();
             this.casinoEffects?.onEvent(event);
             if (event.type === 'blackChipReward') this.float(event.x, event.y - 42, `◆ +${formatNumber(event.amount)}`, '#e4d8fb');
             if (event.type === 'dicePulse') this.ring(event.x, event.y, event.radius, event.color, 300);
-            if (['statusApplied', 'enemyAbility', 'enemyTelegraph'].includes(event.type)) {
+            if (['enemyAbility', 'enemyTelegraph'].includes(event.type)) {
                 const color = event.color ?? (event.type === 'enemyTelegraph' ? 0xffc96a : 0xc8a0f7);
                 this.ring(event.x, event.y, Math.min(85, event.radius ?? 38), color, 500);
                 if (!this.reducedMotion) {
@@ -129,7 +141,7 @@ export function installCasinoPresentation(scene) {
             }
         }
         handle();
-        pendingHits.length = 0;
+        
         if (earned) {
             const readout = this.ui?.root?.querySelector('#gold');
             if (readout) {
@@ -147,6 +159,6 @@ export function installCasinoPresentation(scene) {
         // Input can buy levels while combat is paused or catching up. Render
         // those purchases before advancing combat and pruning its visual events.
         if (this.sim.events.some(event => event.type === 'upgrade')) this.handleEvents();
-        update(time, delta); paintCasinoSkills(this); this.casinoEffects?.update(delta / 1000); this.casinoStatuses?.update(time);
+        update(time, delta); paintCasinoSkills(this); this.casinoDamagePopups?.update(delta / 1000); this.casinoEffects?.update(delta / 1000); this.casinoStatuses?.update(time);
     };
 }

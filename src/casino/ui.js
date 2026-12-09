@@ -1,3 +1,4 @@
+import { isCoreDie, collectionPips, pipMarkup } from './coreRoster.js';
 import { CASINO_ART, DICE_LOOKS, casinoText, chipIcon, diePortrait, ENEMY_NAMES } from './config.js';
 import { DICE_COMBAT_DESCRIPTIONS, DICE_SKILLS, DICE_SPECIALTIES } from './diceDefinitions.js';
 import { holdUpgrade } from './holdUpgrade.js';
@@ -8,6 +9,7 @@ import { diceGuide, traitBadges, abilityBadges } from './fieldGuide.js';
 import { diceAbilityDetails, diceSkillDescription, renderDiceDetails } from './diceDetails.js';
 import './diceDock.css';
 import { installSupportTargetUI } from './supportTargetUI.js';
+import { heroOccupiesTile } from '../chessGrid.js';
 
 export function installCasinoUI(scene) {
     const ui = scene.ui, root = ui.root;
@@ -46,9 +48,7 @@ export function installCasinoUI(scene) {
     goldChipReadout.after(blackReadout);
     const idle = root.querySelector('.new-idle-dock');
     const deck = document.createElement('div'); deck.className = 'casino-deck casino-static';
-    const deckLooks = DICE_LOOKS.filter(die => die.id === 'fire' || die.roster
-        || scene.sim.summonedHeroIds.includes(die.heroId)
-        || scene.sim.towers.some(hero => hero.definition.id === die.heroId));
+    const deckLooks = DICE_LOOKS.filter(die => isCoreDie(die.heroId));
     deck.innerHTML = `<div class="casino-deck-label"><b>YOUR DICE</b><span>Pick a slot. Build your streak.</span></div><div class="casino-deck-cards">${deckLooks.map(die => {
         return `<button class="casino-deck-card ${die.id === 'fire' ? 'starter' : 'locked'}" data-die-id="${die.heroId}" title="${die.name}: ${DICE_SPECIALTIES[die.heroId]?.label ?? die.type}">${diePortrait(die)}<strong>${die.name}</strong><small>${die.id === 'fire' ? 'STARTER' : 'DRAW'}</small></button>`;
     }).join('')}</div>`;
@@ -59,7 +59,7 @@ export function installCasinoUI(scene) {
         const deployed = scene.sim.towers.find(h => h.definition.id === id);
         if (deployed) ui.select(deployed.id);
         else {
-            const tile = scene.sim.gridTiles.find(t => t.unlocked && !scene.sim.towers.some(h => h.slotId === t.id)) ?? scene.sim.gridTiles[0];
+            const tile = scene.sim.gridTiles.find(t => t.unlocked && !scene.sim.towers.some(h => heroOccupiesTile(h, t))) ?? scene.sim.gridTiles[0];
             ui.selectTile(tile.id);
         }
     };
@@ -139,15 +139,18 @@ export function installCasinoUI(scene) {
     tree.querySelector('.solar-tree-heading p').textContent = 'Spend boss black chips on abilities. Choose Wildfire, Lucky Charm, or Chip Runner.';
     const abilities = document.createElement('section'); abilities.className = 'casino-ability-panel casino-static';
     abilities.hidden = true; abilities.setAttribute('role', 'dialog'); abilities.setAttribute('aria-modal', 'true');
-    abilities.innerHTML = `<header><div><small>ABILITY EVOLUTION</small><h2></h2><p>Requires a die level and boss black chips.</p></div><button type="button" class="casino-ability-close" aria-label="Close abilities">×</button></header><div class="casino-ability-guide"></div><div class="casino-ability-nodes"></div><footer><span>Respecialize between pushes to refund spent black chips.</span><button type="button" class="casino-ability-respec">Respecialize</button></footer>`;
+    abilities.innerHTML = `<header><div><small>ABILITY EVOLUTION</small><h2></h2><p>Requires a die level and boss black chips.</p></div><button type="button" class="casino-ability-close" aria-label="Close abilities">×</button></header><div class="casino-ability-guide"></div><div class="casino-ability-nodes"></div><footer><button type="button" class="casino-ability-prepare">Prepare build</button><span>Respecialize between pushes to refund spent black chips.</span><button type="button" class="casino-ability-respec">Respecialize</button></footer>`;
     root.append(abilities);
     const currentDie = () => scene.sim.towers.find(h => h.id === ui.selectedId && DICE_SKILLS[h.definition.id]);
     const closeAbilities = () => { abilities.hidden = true; };
     abilities.querySelector('.casino-ability-close').onclick = closeAbilities;
+    abilities.querySelector('.casino-ability-prepare').onclick = () => scene.sim.prepareBuild?.();
+    const firePrepare = document.createElement('button'); firePrepare.type = 'button'; firePrepare.textContent = 'Prepare build';
+    firePrepare.onclick = () => scene.sim.prepareBuild?.(); tree.querySelector('footer').prepend(firePrepare);
     abilities.querySelector('.casino-ability-respec').onclick = () => { const hero = currentDie(); if (hero) scene.diceAbilities.respec(hero); };
     abilities.querySelector('.casino-ability-nodes').onclick = event => {
         if (!event.target.closest('button[data-tier]')) return;
-        const hero = currentDie(); if (hero) scene.diceAbilities.buy(hero);
+        const hero = currentDie(); if (hero) scene.diceAbilities.buy(hero, event.target.closest('[data-branch]')?.dataset.branch);
     };
     root.querySelector('#dock-skill-tree').onclick = () => {
         const hero = scene.sim.towers.find(h => h.id === ui.selectedId);
@@ -179,6 +182,18 @@ export function installCasinoUI(scene) {
                 parent.dataset.diePortraitId = look.heroId;
             }
         }
+        for (const portrait of root.querySelectorAll('.casino-portrait, [data-die-id]')) {
+            const id = portrait.dataset.dieId ?? portrait.dataset.diePortraitId;
+            const pips = portrait.querySelector('.casino-skill-pips');
+            if (pips && id) {
+                const count = collectionPips(scene.sim, id), framed = !!DICE_LOOKS.find(d => d.heroId === id)?.illustratedArt;
+                const state = `${id}:${count}:${framed}`;
+                if (pips.dataset.pipState !== state) {
+                    pips.innerHTML = pipMarkup(count, framed);
+                    pips.dataset.pipState = state;
+                }
+            }
+        }
         const walker = document.createTreeWalker(root, NodeFilter.SHOW_TEXT);
         let node;
         while ((node = walker.nextNode())) {
@@ -197,7 +212,7 @@ export function installCasinoUI(scene) {
         if (selectedTile && !selectedTile.unlocked) root.querySelector('#tile-picker-hint').textContent =
             `Unlock permanently. Each purchase raises the next slot price by ${Math.round((CASINO_BALANCE.tileUnlockGrowth - 1) * 100)}%.`;
         if (selected) {
-            const details = diceAbilityDetails(selected), state = JSON.stringify(details);
+            const details = diceAbilityDetails(selected, scene.sim.attackWeapons), state = JSON.stringify(details);
             if (detailState !== state) {
                 const changedDie = dieDetails.dataset.heroId !== String(selected.id);
                 detailState = state;
@@ -206,7 +221,7 @@ export function installCasinoUI(scene) {
                 dieDetails.dataset.heroId = String(selected.id);
             }
             const button = root.querySelector('#dock-skill-tree'); button.disabled = false;
-            button.querySelector('span').textContent = selected.definition.id === 'hyperion' ? (selected.solarSkills?.branch ? 'Evolution selected' : '3 branching evolutions') : `${selected.diceSkills?.tier ?? 0} / 3 abilities`;
+            button.querySelector('span').textContent = selected.definition.id === 'hyperion' ? (selected.solarSkills?.branch ? 'Evolution selected' : '3 branching evolutions') : `${selected.diceSkills?.tier ?? 0} / ${DICE_SKILLS[selected.definition.id]?.length ?? 0} abilities`;
             levelBadge.setAttribute('aria-label', `Level ${selected.level}`);
             upgradeButton.querySelector('small').textContent = `LEVEL ${selected.level}  →  ${selected.level + 1}`;
             root.querySelector('#new-upgrade-cost').innerHTML = `${chipIcon()} ${formatNumber(selected.upgradeCost)}`;
@@ -220,7 +235,8 @@ export function installCasinoUI(scene) {
             const id = button.dataset.dieId, owned = id === 'hyperion' || scene.sim.summonedHeroIds.includes(id);
             const deployed = scene.sim.towers.find(h => h.definition.id === id);
             const stored = scene.sim.storedDice?.get(id);
-            const state = `${owned}:${!!deployed}:${deployed?.level ?? stored?.level ?? 0}`;
+            const pips = collectionPips(scene.sim, id);
+            const state = `${owned}:${!!deployed}:${deployed?.level ?? stored?.level ?? 0}:${pips}`;
             if (button.dataset.renderState === state) continue;
             button.dataset.renderState = state;
             button.classList.toggle('locked', !owned); button.classList.toggle('owned', owned);
@@ -243,7 +259,8 @@ export function installCasinoUI(scene) {
             abilities.querySelector('.casino-ability-nodes').innerHTML = nodes.map((node, i) => {
                 const available = i === t && abilityHero.level >= diceSkillLevel(abilityHero, i)
                     && scene.sim.economy.blackChips >= diceSkillCost(abilityHero, i);
-                return `<button type="button" data-tier="${i}" class="casino-ability-node ${i < t ? 'unlocked' : available ? 'available' : 'locked'}" ${!available ? 'disabled' : ''}><span>${diePortrait(DICE_LOOKS.find(d => d.heroId === abilityHero.definition.id) ?? DICE_LOOKS[0])}</span><span><strong>${node.name}</strong><small>${diceSkillDescription(abilityHero, i)}</small><em>${i ? `Requires ${nodes[i - 1].name} · ` : ''}Die level ${diceSkillLevel(abilityHero, i)}</em></span><b>${i < t ? 'UNLOCKED' : `${chipIcon(true)} ${formatNumber(diceSkillCost(abilityHero, i))}`}</b></button>`;
+                if (node.choices && i === t) return `<div class="casino-skill-choice"><b>${node.name}</b><p>${node.description}</p>${node.choices.map(branch => `<button type="button" data-tier="${i}" data-branch="${branch}" ${!available ? 'disabled' : ''}>${branch.replaceAll('-', ' ').toUpperCase()} \u00b7 ${chipIcon(true)} ${formatNumber(diceSkillCost(abilityHero, i))} \u00b7 LV ${diceSkillLevel(abilityHero, i)}</button>`).join('')}</div>`;
+                return `<button type="button" data-tier="${i}" class="casino-ability-node ${i < t ? 'unlocked' : available ? 'available' : 'locked'}" ${!available ? 'disabled' : ''}><span>${diePortrait(DICE_LOOKS.find(d => d.heroId === abilityHero.definition.id) ?? DICE_LOOKS[0], '', i + 2)}</span><span><strong>${node.name}</strong><small>${diceSkillDescription(abilityHero, i)}</small><em>${i ? `Requires ${nodes[i - 1].name} · ` : ''}Die level ${diceSkillLevel(abilityHero, i)}</em></span><b>${i < t ? 'UNLOCKED' : `${chipIcon(true)} ${formatNumber(diceSkillCost(abilityHero, i))}`}</b></button>`;
             }).join('');
             abilities.querySelector('.casino-ability-respec').disabled = !t || !['ready', 'intermission'].includes(scene.sim.phase);
         }

@@ -39,7 +39,7 @@ test('the collection has 100 unique dice with equal level prices and rarity skil
     assert.equal(ROSTER_100.length, 100);
     assert.deepEqual(ROSTER_100.map(die => die.number), Array.from({ length: 100 }, (_, i) => i + 1));
     assert.equal(new Set(ROSTER_100.map(die => die.id)).size, 100);
-    assert.equal(SUMMONABLE_HEROES.length, 100);
+    assert.equal(SUMMONABLE_HEROES.length, 29);
     assert.ok(PLAYABLE_HEROES.length > SUMMONABLE_HEROES.length);
     assert.ok(ROSTER_CATALOG.every(die => die.definition.id === die.id
         && die.art.url.endsWith('.webp')
@@ -51,25 +51,25 @@ test('the collection has 100 unique dice with equal level prices and rarity skil
     assert.ok(diceSkillCost({ definition: mythic.definition }, 0) > diceSkillCost({ definition: common.definition }, 0));
     assert.ok(diceSkillLevel({ definition: mythic.definition }, 0) > diceSkillLevel({ definition: common.definition }, 0));
     assert.ok(ROSTER_100.every(die => DICE_COMBAT_DESCRIPTIONS[die.id] === die.ability
-        && DICE_SKILLS[die.id].length === 3
-        && DICE_SKILLS[die.id].every(skill => skill.name.includes(die.name)
+        && [3, 5].includes(DICE_SKILLS[die.id].length)
+        && DICE_SKILLS[die.id].every(skill => skill.name.length > 2
             && skill.description.length > 20 && skill.cost > 0)));
 });
 
 test('rarity odds are visible, draws have no duplicates, and the new roster saves', () => {
     const { sim } = setup();
     const odds = sim.drawOdds();
-    assert.equal(odds.remaining, 100);
+    assert.equal(odds.remaining, 29);
     assert.ok(odds.rarity.Common > odds.rarity.Mythic);
     assert.ok(Math.abs(Object.values(odds.rarity).reduce((a, b) => a + b, 0) - 1) < 1e-9);
-    sim.summonScrolls = 100;
-    const drawn = Array.from({ length: 100 }, () => sim.summonRandomHero(() => 0)?.id);
-    assert.equal(new Set(drawn).size, 100);
+    sim.summonScrolls = 29;
+    const drawn = Array.from({ length: 29 }, () => sim.summonRandomHero(() => 0)?.id);
+    assert.equal(new Set(drawn).size, 29);
     assert.equal(sim.summonRandomHero(() => 0), null);
     assert.equal(sim.summonScrolls, 0);
     const save = sim.snapshot();
-    assert.deepEqual(new Set(save.summonedHeroIds), new Set(ROSTER_100.map(die => die.id)));
-    assert.equal(setup([], save).sim.summonedHeroIds.length, 100);
+    assert.deepEqual(new Set(save.summonedHeroIds), new Set(SUMMONABLE_HEROES.map(die => die.id)));
+    assert.equal(setup([], save).sim.summonedHeroIds.length, 29);
 });
 
 test('splash, chain, slow, and silence use the live enemy combat system', () => {

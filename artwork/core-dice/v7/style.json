@@ -1,0 +1,32 @@
+{
+  "version": "illustrated-artifact-v7",
+  "registry": "src/casino/coreRoster.js",
+  "activeCount": 30,
+  "tool": "built-in image_gen.imagegen, one call per individual sprite",
+  "referenceImages": "No user reference supplied. Current enemy used only for cartoon outline/shading. Generated Fire v7 is shared design reference.",
+  "composition": {
+    "shape": "Nearly square die, slightly rounded or ornamented corners; not a card.",
+    "frame": "Distinct themed illustrated frame, 10–18% width, controlled corner protrusions.",
+    "face": "Ivory or identity-specific pale face.",
+    "emblem": "One large centered ability emblem, 45–65% usable face.",
+    "lighting": "Upper-left; clean three-tone cartoon shading, bold dark-plum contour.",
+    "pips": "Dynamic classic 1-6 face arrangements over a softened central emblem. Ordinary levels stay separate."
+  },
+  "rarity": {
+    "Common": "Attractive bold emblem; simple themed frame, two/three main colors.",
+    "Rare": "Additional corner shaping and richer highlights.",
+    "Epic": "Layered elemental framing and controlled magical accents.",
+    "Legendary": "Distinct ornamental silhouette and rich central imagery; restrained energy.",
+    "Mythic": "Supported by renderer, no active Mythic IDs currently."
+  },
+  "pipeline": "First six integrated and inspected in battlefield, bottom bar, Gallery, then remaining active registry only. Source PNG and matching 512px transparent individual WebP export, no atlas frames.",
+  "firePrompt": "Use case: stylized-concept. Asset type: ONE finished FIRE DICE transparent sprite, original magical collectible artifact for a polished cartoon tower defense. Follow this exact composition: nearly square dice silhouette with slightly rounded corners and shallow beveled depth, a thick uniquely ILLUSTRATED dark-red ornamental frame occupying 15 percent on each side. Two controlled golden flame tips rise from upper corners; layered orange-red edge ornaments and bold dark plum contours with warm golden highlights. The central face is LIGHT WARM IVORY, broad and uncluttered, with ONE LARGE sculpted orange-red flame emblem filling 60 percent of its usable face, yellow inner flame, bold clean outline. The flame emblem is centered, NOT a tiny top-edge icon, and is the focal point. Lower horizontal frame edge is a simple uninterrupted burgundy strip reserved for engine-drawn small progression pips. Do NOT draw any dots, pips, sockets, numbers or letters. Rich but restrained 2D mobile-game cartoon illustration, consistent chunky outlines, three controlled shading tones, upper-left light, clean smooth edges, saturated themed frame and high-contrast central illustration. Looks like a small magical FIRE artifact shaped like a die, NOT a playing card, blank rectangle, app button, full creature or 3D rendered cube. No eyes or face, no scene, no tiny decorative noise, no grain, no realistic metal, no external sparkles or ground shadow. Single die centered, square source canvas, artwork occupies 90 percent, true transparent alpha background. Readable at 48–64px. Reference image is ONLY existing game's enemy rendering style and outline weight; do not incorporate its face or chip hat.",
+  "mechanics": "No changes to abilities, combat, weapons, ordinary levels, skill purchases, currencies, grid, wave generation or save IDs.",
+  "presentation": {
+    "configuration": "src/casino/artifactPresentation.js",
+    "faceTreatment": "Shared pale radial veil fades the emblem while leaving the generated ornamental frame vivid.",
+    "pipLayout": "Classic one-to-six arrangements over the face, in the die color with contrasting rims.",
+    "userRevision": "Approved generated artwork; requested more faded middles and dots on top.",
+    "promptHistory": "Original prompts reserved a bottom rail; runtime presentation supersedes that initial pip placement."
+  }
+}

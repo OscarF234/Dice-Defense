@@ -9,8 +9,8 @@ export const BLACK_CHIP_RULES = Object.freeze({
     bossEvery: 25,
     firstReward: 8,
     rewardPerMilestone: 4,
-    diceCosts: [2, 5, 11],
-    diceLevels: [3, 7, 12],
+    diceCosts: [2, 5, 11, 18, 28],
+    diceLevels: [3, 7, 12, 17, 23],
     fireCosts: [2, 4, 7, 12, 20],
     fireLevels: [2, 5, 8, 12, 17]
 });

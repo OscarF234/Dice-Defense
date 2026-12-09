@@ -76,6 +76,28 @@ test('removing and replacing Fire preserves levels, evolution, loadout and refun
     } finally { restoreMap(); }
 });
 
+test('tile occupancy checks catch stale slot IDs and swaps keep snapped tiles unique', () => {
+    try {
+        const { sim } = setup(); fund(sim);
+        const fire = deploy(sim, 'hyperion', 0), ice = deploy(sim, 'ice', 1);
+        const [first, second, third] = sim.gridTiles;
+
+        // A stale slot ID must not make a visually occupied square look empty.
+        ice.x = first.x; ice.y = first.y;
+        sim.summonedHeroIds.push('storm');
+        assert.equal(sim.deployHero(first.x, first.y, 'storm'), null);
+
+        // Moving onto a die snapped to its coordinates should swap both slots.
+        ice.x = second.x; ice.y = second.y; ice.slotId = -1;
+        assert.equal(sim.move(fire.id, second.x, second.y), true);
+        assert.equal(fire.slotId, second.id);
+        assert.equal(ice.slotId, first.id);
+        assert.equal(sim.towers.filter(hero => hero.slotId === first.id).length, 1);
+        assert.equal(sim.towers.filter(hero => hero.slotId === second.id).length, 1);
+        assert.equal(third.unlocked, true);
+    } finally { restoreMap(); }
+});
+
 test('off-board numbered dice keep skills, equipment and levels across save, import and reload', () => {
     try {
         const { sim, scene, values } = setup(); fund(sim);

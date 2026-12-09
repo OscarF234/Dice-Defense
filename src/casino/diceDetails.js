@@ -1,3 +1,6 @@
+import { CORE_SKILLS } from './coreSkills.js';
+import { ATTACK_WEAPONS, activeAttackPattern } from './attackWeapons.js';
+import { skillPips } from './coreRoster.js';
 import { DICE_EFFECTS, DICE_SKILLS, DICE_SPECIALTIES } from './diceDefinitions.js';
 import { ROSTER_100 } from './roster100.js';
 import { DICE_LEVEL_BALANCE, ROSTER_ABILITY_BALANCE as B } from './rosterBalance.js';
@@ -164,6 +167,7 @@ function fireSkillDescription(id) {
 }
 
 export function diceSkillDescription(hero, index) {
+    if (CORE_SKILLS[hero.definition.id]) return CORE_SKILLS[hero.definition.id][index]?.description ?? '';
     const die = byId.get(hero.definition.id);
     if (!die) return DICE_SKILLS[hero.definition.id]?.[index]?.description ?? '';
     const rows = [
@@ -212,9 +216,11 @@ export function diceSkillDescription(hero, index) {
     return rows[die.category][index];
 }
 
-export function diceAbilityDetails(hero) {
+export function diceAbilityDetails(hero, collection = {}) {
     const id = hero.definition.id, die = byId.get(id), t = hero.diceSkills?.tier ?? 0;
-    const details = [];
+    const pattern = activeAttackPattern(hero, collection);
+    const details = [{ name: `Skill stage ${skillPips(hero)} / 6`, state: 'BUILD', description: `Pips represent purchased major skills, never ordinary levels. Specialization: ${hero.diceSkills?.specialization ?? hero.solarSkills?.branch ?? 'none'}. Attack weapon: ${pattern ? ATTACK_WEAPONS[pattern.id].name + (pattern.source === 'poker' ? ` from ${pattern.name}` : '') : 'Basic Shot'}.` }];
+    if (pattern) details.push({ name: ATTACK_WEAPONS[pattern.id].name, state: 'WEAPON', description: ATTACK_WEAPONS[pattern.id].description });
     if (id === 'hyperion') {
         const s = hero.stats();
         details.push({ name: 'Fire shot & burst', description: `Fires a single-target projectile. Every ${s.burstEvery}th shot deals ${s.burstMultiplier.toFixed(2)}× direct damage and ${percent(s.splashRatio)} attack damage to other enemies within ${s.splashRadius} range. Burning damage requires Sunscorch below.`, state: 'INNATE' });

@@ -1,3 +1,4 @@
+import { CORE_SPECIALIZATIONS } from './coreSkills.js';
 import { DICE_EFFECTS as E, DICE_SKILLS, DICE_SPECIALTIES } from './diceDefinitions.js';
 import { addStatus, strongestStatus } from '../game/combat/statuses.js';
 import { BLACK_CHIP_RULES, diceSkillCost, diceSkillLevel } from './blackChips.js';
@@ -6,7 +7,7 @@ import { supportTargets } from './supportTargets.js';
 
 const distance = (a, b) => Math.hypot(a.x - b.x, a.y - b.y);
 const tier = hero => hero?.diceSkills?.tier ?? 0;
-const validTier = value => Number.isInteger(value) ? Math.max(0, Math.min(3, value)) : 0;
+const validTier = value => Number.isInteger(value) ? Math.max(0, Math.min(5, value)) : 0;
 
 export function installDiceAbilities(scene) {
     const sim = scene.sim, prepared = new WeakSet();
@@ -23,7 +24,9 @@ export function installDiceAbilities(scene) {
             const skills = hero.storedProgress?.diceSkills ?? saved.get(hero.id);
             const blackPaid = hero.storedProgress?.diceBlackPaid ?? savedPaid.get(hero.id);
             const goldPaid = hero.storedProgress?.diceGoldPaid ?? savedGoldPaid.get(hero.id);
-            hero.diceSkills = { tier: validTier(skills?.tier) };
+            hero.diceSkills = { tier: Math.min(DICE_SKILLS[hero.definition.id].length, validTier(skills?.tier)),
+                specialization: CORE_SPECIALIZATIONS[hero.definition.id]?.includes(skills?.specialization) ? skills.specialization
+                    : validTier(skills?.tier) >= 3 ? CORE_SPECIALIZATIONS[hero.definition.id]?.[0] ?? null : null };
             hero.diceBlackPaid = Array.isArray(blackPaid)
                 ? [...new Set(blackPaid)].filter(i => Number.isInteger(i) && i >= 0 && i < hero.diceSkills.tier) : [];
             hero.diceGoldPaid = Array.isArray(goldPaid)
@@ -56,6 +59,7 @@ export function installDiceAbilities(scene) {
         const previous = sim[method].bind(sim); sim[method] = (...args) => prepare(previous(...args));
     }
     function clearSource(id) {
+        sim.clearRosterEffects?.(id);
         for (const entity of [...sim.enemies, ...sim.towers]) {
             entity.dicePoisons?.delete(id);
             entity.diceMagnetCooldowns?.delete(id);
@@ -265,15 +269,17 @@ export function installDiceAbilities(scene) {
         return save;
     };
     return scene.diceAbilities = {
-        buy(hero) {
+        buy(hero, specialization) {
             const nodes = DICE_SKILLS[hero?.definition.id], t = tier(hero);
             if (!sim.towers.includes(hero) || !nodes?.[t]) return false;
+            if (nodes[t].choices && !nodes[t].choices.includes(specialization)) return false;
             if (sim.economy.blackChips != null && (hero?.level < diceSkillLevel(hero, t)
                 || sim.economy.blackChips < diceSkillCost(hero, t))) return false;
             if (sim.economy.blackChips != null) {
                 if (!sim.economy.spendBlackChips(diceSkillCost(hero, t))) return false;
                 hero.diceBlackPaid.push(t);
             } else { if (!sim.economy.spend(nodes[t].cost)) return false; hero.diceGoldPaid.push(t); }
+            if (nodes[t].choices) hero.diceSkills.specialization = specialization;
             hero.diceSkills.tier++; clearSource(hero.id);
             sim.emit('upgrade', { x: hero.x, y: hero.y }); scene.persist?.(); scene.ui?.render(); return true;
         },
@@ -284,7 +290,7 @@ export function installDiceAbilities(scene) {
                 .reduce((sum, i) => sum + diceSkillCost(hero, i), 0);
             hero.diceBlackPaid = [];
             hero.diceGoldPaid = [];
-            hero.diceSkills.tier = 0; clearSource(hero.id); scene.persist?.(); scene.ui?.render(); return true;
+            hero.diceSkills.tier = 0; hero.diceSkills.specialization = null; clearSource(hero.id); scene.persist?.(); scene.ui?.render(); return true;
         }
     };
 }

@@ -1,0 +1,19 @@
+{
+  "version": "patterned-white-face-v4",
+  "tool": "built-in image_gen.imagegen",
+  "prompt": "Use case: stylized-concept. Asset type: one production game sprite, shared blank die body for a colorful mobile dice tower defense. Make the simple clean style and readable proportions familiar from Random Dice: broad flat ivory-white square front face, small rounded corners (about 13% corner radius), a bold chunky neutral light-gray outer rim and dark charcoal outer contour, a VERY shallow bottom bevel. Face points straight at camera, no isometric slant. Flat clean 2D cel rendering, 2-3 solid tones, no textures, no grain, no noisy painterly shading, no glowy gradient, no realistic material. Short restrained upper-left edge highlight only. Center face is completely empty: NO dots, pips, symbols, text, faces, or accessories; game adds colored pips and tints the rim. Rim and face clearly distinct: face occupies central 72% of object's width, rim about 10% on each side. Object occupies 94% of square image, centered with equal fully transparent padding, no shadow outside silhouette. Strong simple square dice silhouette, feels like a crisp tangible game piece rather than a rounded app button. Original asset, not an extracted game graphic. True transparent background.",
+  "source": "shared-body.png",
+  "export": "../../src/casino/assets/core/shared-body.webp",
+  "rim": "../../src/casino/assets/core/shared-rim.webp",
+  "spriteSize": [
+    512,
+    512
+  ],
+  "direction": "Broad white face, chunky colored illustrated rim, matching large colored classic pips. Shared raster body plus distinct code-native face-edge decorations for all 30 active dice, with an open pip field.",
+  "faceOverlays": "src/casino/diceFaceArt.js",
+  "faceExamples": "Fire: red/orange wavy ribbons. Frost: icy crown. Cannon: reinforced panels and rivets. Lightning: electric zigzags.",
+  "reference": "https://play.google.com/store/apps/details?gl=us&hl=en&id=com.percent.royaldice",
+  "preparation": "scripts/export-core-dice.py crops and scales the generated master and extracts a rim tint mask.",
+  "pips": "Base 1; purchased major abilities advance to 6. Ordinary levels do not change pips.",
+  "previousMaster": "shared-body-v2.png"
+}

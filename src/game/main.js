@@ -1,4 +1,6 @@
-﻿import { AUTO, Game, Scale } from 'phaser';
+import { installAttackWeapons } from '../casino/attackWeapons.js';
+import { installWeaponUI } from '../casino/weaponPresentation.js';
+import { AUTO, Game, Scale } from 'phaser';
 import { Game as MainGame } from './scenes/Game.js';
 import { installChessGrid } from '../chessGridPlacement.js';
 import { installSolarSkills } from '../solarSkills.js';
@@ -22,6 +24,7 @@ import { installSaveUI } from '../casino/saveUI.js';
 import { applyCasinoBalance, applyCasinoTileBalance } from '../casino/balance.js';
 import { installBlackChips } from '../casino/blackChips.js';
 import { installCodexUI } from '../casino/codexUI.js';
+import '../casino/arcadeVisuals.css';
 
 export default function StartGame() {
     applyCasinoBalance();
@@ -44,17 +47,21 @@ export default function StartGame() {
     installCasinoPresentation(scene);
     installCasinoEquipment(scene);
     installCasinoCriticals(scene);
+    installAttackWeapons(scene);
     installGearProgression(scene);
     installEquipmentUI(scene);
+    installWeaponUI(scene);
     installGearUI(scene);
     installSaveUI(scene);
-    installCodexUI(scene);
+    scene.codexUI = installCodexUI(scene);
     const host = document.getElementById('game-container');
-    return new Game({
+    const game = new Game({
         type: AUTO, parent: host,
         width: host.clientWidth, height: host.clientHeight,
         backgroundColor: '#100d0f', antialias: true, pixelArt: false,
         scale: { mode: Scale.RESIZE, expandParent: false },
         scene: [scene]
     });
+    if (import.meta.env.DEV) window.PHASER_GAME = game;
+    return game;
 }

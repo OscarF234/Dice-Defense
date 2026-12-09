@@ -1,7 +1,7 @@
 import { MAP } from './game/config.js';
 
 export const BATTLEFIELD_LAYOUT = {
-    version: 2, worldWidth: 1280, worldHeight: 640, hudPixels: 96, bottomPixels: 28, exitOverrun: 96,
+    version: 4, worldWidth: 1280, worldHeight: 640, hudPixels: 96, bottomPixels: 28, exitOverrun: 96,
     // Fractional positions fill the playable height below the HUD.
     bends: [[.047, .24], [.14, .24], [.225, .34], [.235, .68], [.31, .87],
         [.425, .87], [.49, .69], [.49, .25], [.565, .09], [.695, .09],
@@ -9,17 +9,18 @@ export const BATTLEFIELD_LAYOUT = {
 };
 
 export function validBattlefieldLayout(value) {
-    return [1, 2].includes(value?.version)
+    return [1, 2, 3, 4].includes(value?.version)
         && [value.pixelWidth, value.pixelHeight].every(n => Number.isFinite(n) && n > 0 && n <= 32768);
 }
 
 export function layoutMetrics(layout) {
     const width = BATTLEFIELD_LAYOUT.worldWidth;
-    if (layout.version === 2) {
+    if (layout.version >= 2) {
         const height = BATTLEFIELD_LAYOUT.worldHeight, topPixels = layout.pixelWidth < 651 ? 110 : 76;
-        // Original wide camera framing. World geometry and tile size stay fixed.
-        const zoom = Math.max(.1, Math.min((layout.pixelWidth - 58) / (width + 15), (layout.pixelHeight - topPixels - 45) / (height + 12)));
-        const centerX = width / 2, centerY = height / 2 - (topPixels - 30) / 2 / zoom;
+        // Frame the actual board surface; keep world geometry and input unchanged.
+        const framedHeight = layout.version >= 4 ? 548 : height + 12;
+        const zoom = Math.max(.1, Math.min((layout.pixelWidth - 58) / (width + 15), (layout.pixelHeight - topPixels - (layout.version >= 4 ? 30 : 45)) / framedHeight));
+        const centerX = width / 2, centerY = (layout.version >= 4 ? 340 : height / 2) - (topPixels - 30) / 2 / zoom;
         return { width, height, top: 0, playHeight: height, zoom, centerX, centerY,
             left: centerX - layout.pixelWidth / 2 / zoom, right: centerX + layout.pixelWidth / 2 / zoom };
     }
@@ -32,12 +33,19 @@ export function layoutMetrics(layout) {
 
 export function mapForBattlefieldLayout(layout) {
     const m = layoutMetrics(layout);
+    if (layout.version >= 3) {
+        const portal = { x: m.left + 60, y: 224 }, exit = { x: m.right + BATTLEFIELD_LAYOUT.exitOverrun, y: 224 };
+        const corners = [portal, { x: 352, y: 224 }, { x: 352, y: 448 },
+            { x: 896, y: 448 }, { x: 896, y: 224 }, exit];
+        return { ...MAP, width: m.width, height: m.height, pathWidth: layout.version >= 4 ? 80 : 72, curve: 'polyline', points: roundedCorners(corners, 64),
+            portal, sanctuary: exit, hideSanctuary: true, blocked: [{ ...portal, radius: 35 }], summonSpots: [] };
+    }
     if (layout.version === 2) {
         const portal = { x: m.left + 60, y: 96 }, exit = { x: m.right + BATTLEFIELD_LAYOUT.exitOverrun, y: 544 };
         const corners = [portal, { x: 160, y: 96 }, { x: 160, y: 544 }, { x: 416, y: 544 },
             { x: 416, y: 96 }, { x: 672, y: 96 }, { x: 672, y: 544 }, { x: 928, y: 544 },
             { x: 928, y: 96 }, { x: 1184, y: 96 }, { x: 1184, y: 544 }, exit];
-        return { ...MAP, width: m.width, height: m.height, curve: 'polyline', points: roundedCorners(corners, 32),
+        return { ...MAP, width: m.width, height: m.height, pathWidth: 42, curve: 'polyline', points: roundedCorners(corners, 32),
             portal, sanctuary: exit, hideSanctuary: true, blocked: [{ ...portal, radius: 35 }], summonSpots: [] };
     }
     const points = BATTLEFIELD_LAYOUT.bends.map(([x, y]) => ({ x: x * m.width, y: m.top + y * m.playHeight }));

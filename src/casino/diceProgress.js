@@ -1,7 +1,7 @@
 // Only permanent upgrades belong to the collection. Attack counters, temporary
 // buffs, targets, projectiles and wave-specific ability charge never do.
 const copy = value => JSON.parse(JSON.stringify(value));
-const fields = ['skills', 'diceSkills', 'diceBlackPaid', 'diceGoldPaid', 'equipment'];
+const fields = ['skills', 'diceSkills', 'diceBlackPaid', 'diceGoldPaid', 'equipment', 'patternWeapon'];
 
 export function captureDiceProgress(hero) {
     const progress = { heroId: hero.definition.id, level: hero.level };
@@ -25,6 +25,7 @@ export function restoreStoredDice(raw, playable) {
 }
 
 export function clearRemovedDieEffects(sim, id) {
+    if (sim.attackFields) sim.attackFields = sim.attackFields.filter(f => f.owner !== id);
     sim.projectiles = sim.projectiles.filter(projectile => projectile.sourceHeroId !== id);
     for (const entity of [...sim.enemies, ...sim.towers]) {
         entity.solarBurns?.delete(id);

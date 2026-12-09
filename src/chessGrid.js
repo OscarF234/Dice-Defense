@@ -1,7 +1,12 @@
 import { transformBattlefieldPoint } from './battlefieldLayout.js';
 
-export const GRID_RULES = Object.freeze({ tileSize: 64, unlockCost: 90, unlockCostIncrease: 25, top: 64, roadGap: 6, inset: 1 });
+export const GRID_RULES = Object.freeze({ tileSize: 96, unlockCost: 90, unlockCostIncrease: 25, top: 64, roadGap: 6, inset: 1 });
+export const savedGridSize = save => save?.gridTileSize === 96 ? 96 : 64;
 export const PLAY_SPOT_COUNT = 16;
+
+export function heroOccupiesTile(hero, tile) {
+    return hero.slotId === tile.id || Math.abs(hero.x - tile.x) < 1 && Math.abs(hero.y - tile.y) < 1;
+}
 
 // All purchased squares share one price progression, including restored tiles.
 export const gridUnlockCost = unlockedCount => GRID_RULES.unlockCost + unlockedCount * GRID_RULES.unlockCostIncrease;
@@ -18,19 +23,20 @@ function intersectsRectangle(segment, left, top, right, bottom) {
     return true;
 }
 
-export function tileTouchesRoad(tile, path) {
-    const half = GRID_RULES.tileSize / 2 + path.config.pathWidth / 2 + GRID_RULES.roadGap;
+export function tileTouchesRoad(tile, path, size = GRID_RULES.tileSize) {
+    const half = size / 2 + path.config.pathWidth / 2 + GRID_RULES.roadGap;
     return path.segments.some(segment => intersectsRectangle(segment, tile.x - half, tile.y - half, tile.x + half, tile.y + half));
 }
 
-export function createChessGrid(path) {
-    const size = GRID_RULES.tileSize, columns = Math.floor(path.config.width / size), rows = Math.floor(path.config.height / size);
+export function createChessGrid(path, size = GRID_RULES.tileSize) {
+    const columns = Math.floor(path.config.width / size), rows = Math.floor(path.config.height / size);
+    const offset = (path.config.width - columns * size) / 2;
     const tiles = [];
     for (let row = Math.ceil(GRID_RULES.top / size); row < rows; row++) {
         for (let column = 0; column < columns; column++) {
             const tile = { id: row * columns + column + 1, row, column,
-                label: `${String.fromCharCode(65 + column)}${row + 1}`, x: (column + .5) * size, y: (row + .5) * size, unlocked: false };
-            if (tileTouchesRoad(tile, path)) continue;
+                label: `${String.fromCharCode(65 + column)}${row + 1}`, x: offset + (column + .5) * size, y: (row + .5) * size, unlocked: false };
+            if (tileTouchesRoad(tile, path, size)) continue;
             if (path.config.blocked.some(block => Math.hypot(tile.x - block.x, tile.y - block.y) < block.radius + size / 2)) continue;
             tiles.push(tile);
         }
@@ -39,7 +45,11 @@ export function createChessGrid(path) {
 }
 
 // Pick a stable, evenly scattered subset of legal floor cells for actual dice.
-export function selectPlaySpots(tiles, count = PLAY_SPOT_COUNT) {
+export function selectPlaySpots(tiles, count = PLAY_SPOT_COUNT, path = null) {
+    if (path) {
+        const useful = tiles.filter(tile => path.distanceTo(tile.x, tile.y) <= 170);
+        if (useful.length >= count) tiles = useful;
+    }
     if (tiles.length <= count) return tiles.map(tile => Object.assign(tile, { playable: true }));
     const chosen = [tiles[0]];
     const remaining = new Set(tiles.slice(1));
@@ -88,6 +98,6 @@ export function installGridState(sim, tiles, boardTiles = tiles) {
     sim.path.spotAt = (x, y) => gridTileAt(tiles, x, y);
     sim.path.canPlace = (x, y, _radius, occupants = sim.towers, excludeId) => {
         const tile = gridTileAt(tiles, x, y);
-        return !!tile?.unlocked && !occupants.some(hero => hero.id !== excludeId && (hero.slotId === tile.id || hero.x === tile.x && hero.y === tile.y));
+        return !!tile?.unlocked && !occupants.some(hero => hero.id !== excludeId && heroOccupiesTile(hero, tile));
     };
 }

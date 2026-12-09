@@ -1,4 +1,6 @@
+import { enemyDisplayPosition } from './combatReadability.js';
 import { DICE_DEBUFFS } from '../game/combat/diceDebuffs.js';
+import { CASINO_STYLE } from './config.js';
 
 export function visibleStatuses(entity) {
     const entries = new Map();
@@ -79,14 +81,18 @@ export function createStatusVisuals(scene) {
         g.clear(); const live = new Set();
         const phase = scene.reducedMotion ? 0 : time / 350;
         for (const entity of [...scene.sim.towers, ...scene.sim.enemies.filter(e => e.alive)]) {
-            const statuses = visibleStatuses(entity), isEnemy = !!entity.definition.traits, size = entity.definition.boss ? 36 : isEnemy ? 23 : 32;
+            const statuses = visibleStatuses(entity), isEnemy = !!entity.definition.traits;
+            const visualHeight = isEnemy ? scene.enemyVisualHeight?.(entity) ?? (entity.definition.boss ? CASINO_STYLE.bossSize : CASINO_STYLE.enemySize) : CASINO_STYLE.dieSize;
+            const size = isEnemy ? visualHeight / 2 - 8 : visualHeight / 2;
+            const point = isEnemy ? enemyDisplayPosition(entity, scene.sim.path) : entity;
             const page = Math.floor(time / 1800) % Math.max(1, Math.ceil(statuses.length / 3));
             for (const [i, status] of statuses.slice(page * 3, page * 3 + 3).entries()) {
-                const x = entity.x + (i - (Math.min(3, statuses.length) - 1) / 2) * 18;
-                const y = entity.y - size - 18 - (scene.reducedMotion ? 0 : Math.sin(phase + i) * 2);
+                const x = point.x + (i - (Math.min(3, statuses.length) - 1) / 2) * 18;
+                const y = point.y - size - (isEnemy ? 34 : 18) - (scene.reducedMotion ? 0 : Math.sin(phase + i) * 2);
                 g.fillStyle(0x181120, .95).fillCircle(x, y, 8);
                 g.lineStyle(1.5, status.color, .9).strokeCircle(x, y, 8);
                 label(`${entity.id}:${status.id}`, status.glyph, x, y - .5, status.color, live);
+                if (isEnemy) continue;
                 const angle = phase + i * 2.1, radius = size + 5;
                 const alpha = scene.reducedMotion ? .55 : .45 + Math.sin(phase * 1.6 + i) * .2;
                 g.lineStyle(status.id === 'freeze' ? 2.5 : 1.4, status.color, alpha).strokeCircle(entity.x, entity.y - 7, radius);
@@ -100,7 +106,7 @@ export function createStatusVisuals(scene) {
                     }
                 }
             }
-            if (entity.definition.boss && entity.lastAbility) label(`${entity.id}:phase`, entity.lastAbility + (entity.lastRoll ? ` · ⚄ ${entity.lastRoll}` : ''), entity.x, entity.y - 64, 0xffd391, live);
+            if (entity.definition.boss && entity.lastAbility) label(`${entity.id}:phase`, entity.lastAbility + (entity.lastRoll ? ` · ⚄ ${entity.lastRoll}` : ''), entity.x, entity.y - visualHeight / 2 - 55, 0xffd391, live);
         }
         for (const [key, display] of labels) if (!live.has(key)) { display.destroy(); labels.delete(key); }
     }

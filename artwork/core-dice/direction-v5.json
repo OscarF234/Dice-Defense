@@ -1,0 +1,16 @@
+{
+  "version": "colorful-collectible-v5",
+  "registry": "src/casino/coreRoster.js",
+  "workflow": "Generate six representatives, inspect in actual gameplay, then expand active roster only.",
+  "representatives": ["hyperion", "roster-dart", "roster-cannon", "roster-frost", "roster-lightning", "roster-ricochet"],
+  "palette": "Saturated individual dice against slate-blue track, charcoal composite seats, restrained warm brass and mint accents.",
+  "shape": "Rounded near-frontal die, shallow bottom/right bevel; small type-specific silhouette accents.",
+  "outline": "Bold dark plum, consistent weight; upper-left highlight; smooth restrained three-tone cartoon shading matched to enemies.",
+  "motif": "One bold upper-center emblem; no faces, micro-detail, baked text or baked pips.",
+  "pips": "Runtime classic arrangements from 1 to 6 in lower quarter, based on purchased skills only.",
+  "scale": "512px transparent individual master exports, 82 world-pixel dice on unchanged 96px placement cells.",
+  "board": "Connected charcoal composite platform, inset glossy seats; dim locked, brass available corners, mint occupied border, animated gold selection.",
+  "track": "Existing shorter 80px rounded route unchanged. Muted slate surface, thin stone-blue border and small directional chevrons.",
+  "tool": "Built-in image_gen.imagegen, one original sprite per call; Fire is shared style reference.",
+  "export": "python scripts/export-collectible-dice.py"
+}

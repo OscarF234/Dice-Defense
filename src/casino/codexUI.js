@@ -1,3 +1,4 @@
+import { isCoreDie, collectionPips } from './coreRoster.js';
 import { DICE_LOOKS, diePortrait, CASINO_ART, ENEMY_NAMES } from './config.js';
 import { DICE_SKILLS } from './diceDefinitions.js';
 import { ENEMY_ARCHETYPES } from '../game/enemies/archetypes.js';
@@ -47,7 +48,7 @@ export function installCodexUI(scene) {
     let mode = 'dice', wasPaused = false, origin = gallery;
     function renderDie(entry) {
         const guide = diceGuide(entry), owned = entry.id === 'fire' || scene.sim.summonedHeroIds.includes(entry.heroId);
-        return `<article class="codex-card codex-die-card" data-entry="${entry.heroId}"><div class="codex-card-top"><div class="codex-art-frame" style="--art-color:${entry.color}">${diePortrait(entry)}</div><div><small>${entry.rarity}${guide.category >= 0 ? ` · ${categories[guide.category]}` : ''}</small><h3>${escape(entry.name)}</h3><span class="codex-owned ${owned ? 'owned' : ''}">${owned ? 'OWNED' : 'IN THE TICKET DRAW'}</span></div></div>
+        return `<article class="codex-card codex-die-card" data-entry="${entry.heroId}"><div class="codex-card-top"><div class="codex-art-frame" style="--art-color:${entry.color}">${diePortrait(entry, '', collectionPips(scene.sim, entry.heroId))}</div><div><small>${entry.rarity}${guide.category >= 0 ? ` · ${categories[guide.category]}` : ''}</small><h3>${escape(entry.name)}</h3><span class="codex-owned ${owned ? 'owned' : ''}">${!isCoreDie(entry.heroId) ? 'ARCHIVED ? CONVERTED TO CORE ROSTER' : owned ? 'OWNED' : 'IN THE TICKET DRAW'}</span></div></div>
             <section class="codex-facts"><h4>ABILITIES</h4><div class="guide-badges">${abilityBadges(guide.abilityIds)}</div><p>${escape(guide.description)}</p></section>
             <section class="codex-facts"><h4>TRAIT TARGETS <span>matchup bonuses</span></h4><div class="guide-badges">${guide.traits.length ? traitBadges(guide.traits, { targets: true }) : '<span class="guide-universal">All traits · general utility</span>'}</div><p class="codex-specialty">${escape(guide.matchup)}</p></section>
             <blockquote class="codex-lore"><small>FROM THE CHRONICLES</small>${escape(guide.lore)}</blockquote>
@@ -63,7 +64,7 @@ export function installCodexUI(scene) {
     }
     function render() {
         const isDice = mode === 'dice', query = search.value.trim().toLowerCase();
-        const entries = isDice ? DICE_LOOKS.filter(d => d.id === 'fire' || d.roster || legacy.checked) : Object.values(ENEMY_ARCHETYPES).filter(e => e.rosterNumber || legacy.checked);
+        const entries = isDice ? DICE_LOOKS.filter(d => isCoreDie(d.heroId) || legacy.checked) : Object.values(ENEMY_ARCHETYPES).filter(e => e.rosterNumber || legacy.checked);
         const matches = entries.filter(entry => {
             const guide = isDice ? diceGuide(entry) : enemyGuide(entry), category = isDice ? entry.rarity.toLowerCase() : entry.category ?? 'Legacy';
             const text = `${entry.name} ${guide.lore} ${guide.traits.join(' ')} ${isDice ? `${guide.description} ${guide.matchup} ${guide.abilityIds.map(id => MECHANICS[id].name).join(' ')}` : guide.abilities.map(a => `${a.name} ${a.description}`).join(' ')}`;
@@ -107,7 +108,7 @@ export function installCodexUI(scene) {
         grouping.innerHTML = (mode === 'dice' ? [['collection', 'Sort: collection'], ['targets', 'Sort: target trait'], ['name', 'Sort: A–Z']] : [['traits', 'Sort: enemy trait'], ['wave', 'Sort: encounter'], ['name', 'Sort: A–Z']])
             .map(([value, name]) => `<option value="${value}">${name}</option>`).join('');
         overlay.querySelector('h2').textContent = mode === 'dice' ? 'Dice Gallery' : 'Enemy Dictionary';
-        overlay.querySelector('.codex-subtitle').textContent = mode === 'dice' ? '100 collectible dice + Fire. Abilities, target traits, lore and evolutions.' : '30 regular enemies, introduced every 5 waves. Six bosses debut at waves 25–150.';
+        overlay.querySelector('.codex-subtitle').textContent = mode === 'dice' ? '30 active dice. Abilities, target traits, lore and evolutions.' : '30 regular enemies, introduced every 5 waves. Six bosses debut at waves 25–150.';
         overlay.querySelector('.codex-trait-filter legend').textContent = mode === 'dice' ? 'FILTER BY TRAIT TARGET' : 'FILTER BY ENEMY TRAIT';
         overlay.querySelector('.codex-reading-key').innerHTML = mode === 'dice' ? '<b>ABILITIES</b> show what a die does. <b>TRAIT TARGETS</b> show its bonuses. Multiple target badges mean it counters several traits.'
             : '<b>TRAITS</b> are classifications. <b>ABILITIES</b> are mechanics. All traits are shown, even when an enemy belongs to more than one group.';

@@ -24,6 +24,7 @@ export const casinoTileUnlockCost = purchased => Math.ceil(Math.min(CASINO_BALAN
     CASINO_BALANCE.tileUnlockBase * CASINO_BALANCE.tileUnlockGrowth ** Math.max(0, purchased)));
 
 export function applyCasinoBalance() {
+    ENEMY_SCALING.baseSpeed = 38;
     WAVES.rewardGrowth = CASINO_BALANCE.waveRewardGrowth;
     ENEMY_SCALING.rewardMultiplier = CASINO_BALANCE.enemyRewardMultiplier;
     HYPERION.upgrade.cost = CASINO_BALANCE.upgradeBaseCost;

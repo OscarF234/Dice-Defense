@@ -1,7 +1,7 @@
 import { MAP } from './game/config.js';
 import { Path } from './game/core/Path.js';
 import { ALTAR_RULES } from './buildableAltars.js';
-import { layoutMetrics, mapForBattlefieldLayout, transformBattlefieldPoint, relocateAltars } from './battlefieldLayout.js';
+import { BATTLEFIELD_LAYOUT, layoutMetrics, mapForBattlefieldLayout, transformBattlefieldPoint, relocateAltars } from './battlefieldLayout.js';
 import { drawMeadowRoute, updateMeadowScenery, fitMeadowGround } from './meadowV2/Battlefield.js';
 
 export function installResponsiveBattlefield(scene) {
@@ -9,8 +9,8 @@ export function installResponsiveBattlefield(scene) {
     let layout = sim.restoredBattlefieldLayout ?? null;
     function fit(width, height) {
         if (!(width > 0 && height > 0)) return;
-        const next = { version: 2, pixelWidth: width, pixelHeight: height };
-        if (layout?.pixelWidth !== width || layout?.pixelHeight !== height || !MAP.hideSanctuary) {
+        const next = { version: BATTLEFIELD_LAYOUT.version, pixelWidth: width, pixelHeight: height };
+        if (layout?.version !== next.version || layout?.pixelWidth !== width || layout?.pixelHeight !== height || !MAP.hideSanctuary) {
             const previousLength = sim.path.length;
             const config = mapForBattlefieldLayout(next), geometry = new Path(config);
             const altars = sim.gridTiles ? sim.altars : relocateAltars(sim.altars ?? [], geometry, layout, next, ALTAR_RULES.radius);
@@ -33,7 +33,7 @@ export function installResponsiveBattlefield(scene) {
             // Keep the Path instance: the altar placement extension binds its
             // hit/clearance methods to this object.
             Object.assign(MAP, { width: config.width, height: config.height, points: config.points, curve: config.curve,
-                portal: config.portal, sanctuary: config.sanctuary, blocked: config.blocked, hideSanctuary: true });
+                pathWidth: config.pathWidth, portal: config.portal, sanctuary: config.sanctuary, blocked: config.blocked, hideSanctuary: true });
             Object.assign(sim.path, { config: MAP, points: geometry.points, segments: geometry.segments, length: geometry.length });
             layout = next;
             scene.battlefieldLayout = next;

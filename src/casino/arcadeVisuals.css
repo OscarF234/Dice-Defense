@@ -1,0 +1,38 @@
+/* Presentation only: keep every existing control and interaction target. */
+.mythbound-game.casino-game { --ink:#111923; --panel:#202b3a; --line:#4c5c6f; --muted:#a9bacb; background:#121923; }
+.casino-game .world-stage { background:#121923; }
+.casino-game .hud-left,.casino-game .wave-readout { background:#192331f5; border-color:#596276; border-radius:17px; box-shadow:0 4px 0 #0d141f,inset 0 1px #ffffff13; }
+.casino-game .hud-actions button,.casino-game .farm-control select { background:#263445; border-color:#52657b; }
+.casino-game .hud-actions .summoning-open { background:linear-gradient(#ee626b,#c73c51); border-color:#ff9190; }
+.mythbound-game.casino-game .management-dock { background:linear-gradient(#243142,#172230); border-top:2px solid #566879; box-shadow:0 -6px 24px #080e1866,inset 0 1px #ffffff12; }
+.casino-game .casino-deck-label { border-left-color:#d5b16d; }
+.casino-game .casino-deck-label>b { color:#f2d8a2; }
+.casino-game .casino-deck-label>span { color:#b0c1d1; }
+.casino-game .casino-deck-cards { gap:10px; padding:3px 6px 8px; scrollbar-color:#7592a5 #172230; }
+.mythbound-game.casino-game .casino-deck-card,
+.mythbound-game.casino-game .casino-deck-card.starter,
+.mythbound-game.casino-game .casino-deck-card.owned {
+    position:relative; width:86px; height:112px; padding:2px 2px 6px; gap:1px;
+    border:1px solid transparent; border-radius:16px; background:transparent; box-shadow:none;
+    transition:background .15s,border-color .15s,transform .15s;
+}
+.mythbound-game.casino-game .casino-deck-card:hover { background:#ffffff0b; border-color:#718697; }
+.mythbound-game.casino-game .casino-deck-card:active { background:#8ebcd71a; transform:translateY(2px); }
+.mythbound-game.casino-game .casino-deck-card .casino-die-art { width:76px; height:76px; filter:drop-shadow(0 5px 2px #080e1866); }
+.mythbound-game.casino-game .casino-deck-card strong { font-size:10px; text-shadow:0 1px #08111c; }
+.mythbound-game.casino-game .casino-deck-card small { font-size:8px; color:#e7ca8e; letter-spacing:.6px; }
+.mythbound-game.casino-game .casino-deck-card.locked { opacity:.47; filter:saturate(.45); }
+.mythbound-game.casino-game .new-square-portrait { background:radial-gradient(ellipse at 50% 75%,#66889935,transparent 70%); border-color:#6c879a; box-shadow:none; }
+.mythbound-game.casino-game .new-hero-dock>.hero-image { background:transparent; border-color:transparent; }
+.mythbound-game.casino-game .new-hero-dock>.hero-identity,
+.mythbound-game.casino-game .casino-die-abilities,
+.mythbound-game.casino-game .new-hero-dock>.casino-loadout-open { background:linear-gradient(#2b3a4c,#202c3d); border-color:#506276; }
+.casino-clean-die.casino-collectible-die .casino-skill-pips { width:100%; height:100%; left:0; top:0; }
+.casino-clean-die.casino-collectible-die .casino-skill-pips i { width:13%; height:13%; background:var(--die-tint); box-shadow:0 0 0 .8px #24162b,0 0 0 2px #fffaf3; }
+.casino-die-veil { display:block!important; position:absolute!important; inset:0; background-size:100% 100%; background-repeat:no-repeat; pointer-events:none; z-index:2; }
+@media(max-width:760px) {
+ .mythbound-game.casino-game .casino-deck-card,.mythbound-game.casino-game .casino-deck-card.starter,.mythbound-game.casino-game .casino-deck-card.owned { width:70px;height:98px; }
+ .mythbound-game.casino-game .casino-deck-card .casino-die-art { width:62px;height:62px; }
+ .mythbound-game.casino-game.buildable-altars-enabled:not(.casino-die-selected):not(.casino-empty-slot-selected) { --dock-height:150px; }
+}
+@media(prefers-reduced-motion:reduce) { .mythbound-game.casino-game .casino-deck-card { transition:none; } }

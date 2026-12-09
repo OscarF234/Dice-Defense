@@ -52,9 +52,9 @@ test('large chessboard omits every square overlapping the full road and keeps st
     const layouts = [[1920, 790], [1366, 620], [390, 650]];
     let ids;
     for (const [pixelWidth, pixelHeight] of layouts) {
-        const path = new Path(mapForBattlefieldLayout({ version: 2, pixelWidth, pixelHeight }));
+        const path = new Path(mapForBattlefieldLayout({ version: 4, pixelWidth, pixelHeight }));
         const tiles = createChessGrid(path);
-        assert.equal(tiles.length, 115);
+        assert.equal(tiles.length, 28);
         assert.ok(tiles.every(tile => !tile.unlocked && !tileTouchesRoad(tile, path)));
         for (let distance = 0; distance < path.length; distance += 5) {
             const point = path.at(distance); assert.equal(gridTileAt(tiles, point.x, point.y), null);
@@ -150,13 +150,13 @@ test('glossy board preserves identical tile art in muted locked and full-color u
         } }, ui: { selectedId: null, selectedSpotId: null } });
         installChessGridRendering(scene); scene.preload(); scene.create(); scene.drawUnits(0);
         assert.deepEqual(loads, [[GRID_MARBLE_ART.key, GRID_MARBLE_ART.url]]);
-        assert.equal(images.length, 115); assert.equal(frames.size, 16); assert.equal(MAP.summonSpots.length, 0);
+        assert.equal(images.length, sim.gridTiles.length); assert.equal(frames.size, 16); assert.equal(MAP.summonSpots.length, 0);
         assert.ok(images.every(sprite => sprite.key === LOCKED_MARBLE_KEY && frames.has(sprite.frame.name)));
         assert.deepEqual([...lockedFrames], [...frames], 'both states preserve exact texture coordinates');
         assert.deepEqual(materialDraws, [{ args: [source, 0, 0], filter: LOCKED_MARBLE_FILTER }]);
         for (const [index, sprite] of images.entries()) {
             const tile = sim.gridTiles[index];
-            assert.deepEqual([sprite.x, sprite.y, sprite.width, sprite.height, sprite.depth], [tile.x, tile.y, 64, 64, -24]);
+            assert.deepEqual([sprite.x, sprite.y, sprite.width, sprite.height, sprite.depth], [tile.x, tile.y, GRID_RULES.tileSize, GRID_RULES.tileSize, -24]);
             assert.equal(sprite.frame.name, `marble-${tile.row % 4}-${tile.column % 4}`);
         }
         assert.ok(!calls.includes('lineBetween'), 'locked stone has no artificial grid strokes');
@@ -165,7 +165,7 @@ test('glossy board preserves identical tile art in muted locked and full-color u
         assert.equal(images[0].key, GRID_MARBLE_ART.key); assert.equal(images[1].key, LOCKED_MARBLE_KEY);
         assert.equal(images[0].frame.name, `marble-${sim.gridTiles[0].row % 4}-${sim.gridTiles[0].column % 4}`);
         assert.equal(materialDraws.length, 1, 'material filtering runs once, not each frame or purchase');
-        assert.equal(images.length, 115, 'purchases reuse tile sprites');
+        assert.equal(images.length, sim.gridTiles.length, 'purchases reuse tile sprites');
         assert.ok(calls.includes('lineBetween'), 'unlocked tile receives small gold corner inlays');
         scene.ui.selectedSpotId = sim.gridTiles[0].id; scene.drawUnits(200);
         assert.ok(calls.includes('strokeRoundedRect'), 'selection outlines the marble');

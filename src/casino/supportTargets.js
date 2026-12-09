@@ -20,7 +20,7 @@ export const supportSources = (sim, target) => sim.towers.filter(source => buffs
 
 function clearBuffs(sim, sourceId) {
     for (const hero of sim.towers) for (const [key, status] of hero.statuses ?? [])
-        if (status.diceSource === sourceId && (status.rosterAura || status.diceAura)) hero.statuses.delete(key);
+        if (status.diceSource === sourceId && (status.rosterAura || status.diceAura || key.startsWith('skill:'))) hero.statuses.delete(key);
 }
 
 export function installSupportTargets(scene) {

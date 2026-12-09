@@ -1,0 +1,21 @@
+{
+  "version": "square-patterned-collectible-v6",
+  "status": "Six representative assets integrated. Remaining 24 active dice retain their previous artwork until the required six-dice battlefield review is complete.",
+  "registry": "src/casino/coreRoster.js",
+  "tool": "Built-in image_gen.imagegen; one transparent sprite per call",
+  "templatePrompt": "One original colorful 2D arcade die. Square long straight sides, small 8% rounded corners, bold dark navy-plum outline, nearly frontal face, shallow bottom/right bevel. Upper-left short restrained highlight and smooth two-tone shading. Strong saturated primary color and a broad identifying pattern in the upper third. Lower two thirds left clear for engine-added classic 1–6 pips. No baked pips, letters, numbers, faces, accessories, scenes or UI frame. One centered object occupying 90% of transparent square canvas. Match the same body proportions and rendering for every die.",
+  "representativePrompts": {
+    "hyperion": "Fire: red-orange body, dark crimson bottom bevel, two broad yellow-orange flame-wave stripes across upper third.",
+    "roster-dart": "Dart: turquoise body, deep teal bevel, three broad ivory arrowheads with warm gold centers across upper third.",
+    "roster-cannon": "Cannon: brick-red body, burgundy bevel, slate-blue reinforced upper band with brass cannon-muzzle ring and two rivets.",
+    "roster-frost": "Frost: icy blue body, cobalt bevel, white angular crystal crown with three chunky icicles across upper third.",
+    "roster-lightning": "Lightning: violet body, indigo bevel, broad yellow lightning zigzag across upper third.",
+    "roster-ricochet": "Ricochet: rose-pink body, magenta bevel, two broad mint curved chevrons forming a boomerang return path across upper third."
+  },
+  "reference": "Fire v6 is the shape and rendering reference for the other five; original art, not extracted Random Dice assets.",
+  "discardedDirection": "v5 rounded large-emblem prototypes were not integrated; user requested a closer-to-dice silhouette and clearer pips.",
+  "exports": "512×512 individual transparent WebP files in src/casino/assets/core/units; normalized from matching *-v6.png masters by scripts/export-collectible-dice.py",
+  "pips": "Classic arrangements, 1–6 purchased major stages only, in the lower face; same artwork used in battlefield and all menus.",
+  "board": "Charcoal composite continuous platform, glossy inset seats, dim locked seats, brass available accents, mint occupied edge, gold selection. Existing route centerline, 80px width, 96px hitboxes, grid IDs and costs preserved.",
+  "validation": "Fire inspected in actual 1920×1080 game viewport via disposable review harness. Browser control was stopped with Escape before the complete six-dice review and final captures. No full-roster rollout claimed."
+}

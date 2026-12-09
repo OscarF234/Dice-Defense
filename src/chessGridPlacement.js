@@ -1,3 +1,6 @@
+import { migrateRosterSave } from './casino/rosterMigration.js';
+import { Path } from './game/core/Path.js';
+import { mapForBattlefieldLayout } from './battlefieldLayout.js';
 import { GAME, MAP, HYPERION } from './game/config.js';
 import { Hero } from './game/entities/Hero.js';
 import { Economy } from './game/systems/Economy.js';
@@ -5,7 +8,7 @@ import { Progression } from './game/systems/Progression.js';
 import { HERO_ART } from './game/art/heroArt.js';
 import { PLAYABLE_HEROES } from './scrollProgression.js';
 import { SOLAR_SKILLS } from './solarSkills.js';
-import { createChessGrid, selectPlaySpots, migrateAltarTiles, installGridState } from './chessGrid.js';
+import { GRID_RULES, savedGridSize, createChessGrid, selectPlaySpots, migrateAltarTiles, installGridState, heroOccupiesTile } from './chessGrid.js';
 import { installChessGridRendering } from './chessGridRendering.js';
 import { installDock, installPointer } from './buildableAltars.js';
 import { captureDiceProgress, restoreStoredDice, clearRemovedDieEffects } from './casino/diceProgress.js';
@@ -28,23 +31,27 @@ export function installChessGrid(scene, { presentation = true, renderTiles = tru
     const sim = scene.sim, ui = scene.ui, legacySpots = [...MAP.summonSpots];
     const playable = new Map([[HYPERION.id, HYPERION], ...PLAYABLE_HEROES
         .filter(entry => entry.definition?.id === entry.id && (HERO_ART[entry.id] || entry.art)).map(entry => [entry.id, entry.definition])]);
-    const boardTiles = createChessGrid(sim.path), tiles = selectPlaySpots(boardTiles);
+    const boardTiles = createChessGrid(sim.path), tiles = selectPlaySpots(boardTiles, undefined, sim.path);
     const byId = new Map(tiles.map(tile => [tile.id, tile])), allById = new Map(boardTiles.map(tile => [tile.id, tile]));
     let saved = null;
     for (const key of [SAVE_KEY, GAME.saveKey]) try {
         const candidate = JSON.parse(localStorage.getItem(key));
         if (validSave(candidate)) { saved = candidate; break; }
     } catch { /* One damaged key must not hide a valid copy in the other key. */ }
+    saved = migrateRosterSave(saved);
     let mapping = new Map();
     if (saved?.gridVersion === 1) {
+        const oldTiles = createChessGrid(new Path(mapForBattlefieldLayout(saved.battlefieldLayout ?? { version: 2, pixelWidth: 1920, pixelHeight: 790 })), savedGridSize(saved));
+        const previousTiles = new Map(oldTiles.map(t => [t.id, t]));
         if (!Array.isArray(saved.unlockedTiles) || new Set(saved.unlockedTiles).size !== saved.unlockedTiles.length
-            || saved.unlockedTiles.some(id => !allById.has(id))) saved = null;
+            || saved.unlockedTiles.some(id => !allById.has(id) && !previousTiles.has(id))) saved = null;
         else {
             const savedIds = saved.unlockedTiles;
-            const isCurrentLayout = savedIds.length <= tiles.length && savedIds.every(id => byId.has(id));
-            const count = Math.min(tiles.length, savedIds.length);
-            (isCurrentLayout ? savedIds.map(id => byId.get(id)) : tiles.slice(0, count)).forEach(tile => { tile.unlocked = true; });
-            savedIds.forEach((id, index) => mapping.set(id, isCurrentLayout ? id : tiles[index]?.id));
+            const isCurrentLayout = savedGridSize(saved) === GRID_RULES.tileSize
+                && saved.battlefieldLayout?.version === scene.battlefieldLayout?.version
+                && savedIds.length <= tiles.length && savedIds.every(id => byId.has(id));
+            if (isCurrentLayout) savedIds.forEach(id => { byId.get(id).unlocked = true; mapping.set(id, id); });
+            else mapping = migrateAltarTiles(savedIds.map(id => previousTiles.get(id) ?? allById.get(id)), tiles, saved.battlefieldLayout, scene.battlefieldLayout);
         }
     } else if (saved) {
         const oldAltars = Array.isArray(saved.altars) ? saved.altars : saved.towers.map(hero => ({ id: hero.slotId ?? hero.id, x: hero.x, y: hero.y }));
@@ -93,7 +100,7 @@ export function installChessGrid(scene, { presentation = true, renderTiles = tru
     const placeHero = (x, y, heroId = HYPERION.id) => {
         const tile = sim.path.spotAt(x, y), definition = playable.get(heroId);
         if (!tile?.unlocked || !definition || !(heroId === HYPERION.id || sim.summonedHeroIds?.includes(heroId))
-            || sim.towers.some(hero => hero.definition.id === heroId || hero.slotId === tile.id)) return null;
+            || sim.towers.some(hero => hero.definition.id === heroId || heroOccupiesTile(hero, tile))) return null;
         const storedProgress = sim.storedDice.get(heroId);
         const hero = Object.assign(new Hero(sim.nextId++, tile.x, tile.y, definition, storedProgress?.level ?? 1),
             { slotId: tile.id, storedProgress });
@@ -105,8 +112,17 @@ export function installChessGrid(scene, { presentation = true, renderTiles = tru
     sim.move = (id, x, y) => {
         const hero = sim.towers.find(hero => hero.id === id), tile = sim.path.spotAt(x, y);
         if (!hero || !tile?.unlocked) return false;
-        const other = sim.towers.find(item => item.id !== id && item.slotId === tile.id);
-        if (other) Object.assign(other, { x: hero.x, y: hero.y, slotId: hero.slotId });
+        if (hero.slotId === tile.id) {
+            Object.assign(hero, { x: tile.x, y: tile.y });
+            return true;
+        }
+        const source = sim.gridTiles.find(item => item.id === hero.slotId)
+            ?? sim.gridTiles.find(item => Math.abs(item.x - hero.x) < 1 && Math.abs(item.y - hero.y) < 1);
+        const occupants = sim.towers.filter(item => item.id !== id && heroOccupiesTile(item, tile));
+        if (occupants.length > 1 || occupants.length && (!source || source.id === tile.id
+            || sim.towers.some(item => item.id !== id && item.id !== occupants[0].id && heroOccupiesTile(item, source)))) return false;
+        const other = occupants[0];
+        if (other) Object.assign(other, { x: source.x, y: source.y, slotId: source.id });
         Object.assign(hero, { x: tile.x, y: tile.y, slotId: tile.id });
         sim.notify(other ? `${hero.definition.name} and ${other.definition.name} switched places.` : `${hero.definition.name} moved to ${tile.label}.`);
         return true;
@@ -130,7 +146,9 @@ export function installChessGrid(scene, { presentation = true, renderTiles = tru
         sim[method] = (...args) => { const result = original(...args); if (sim.phase === 'intermission' && sim.progression.mode === 'push' && (!continuousPush || !sim.towers.length)) sim.phase = 'ready'; return result; };
     }
     const snapshot = sim.snapshot.bind(sim);
-    sim.snapshot = () => ({ ...snapshot(), gridVersion: 1, unlockedTiles: sim.altars.map(tile => tile.id),
+    sim.snapshot = () => ({ ...snapshot(), gridVersion: 1, gridTileSize: GRID_RULES.tileSize, unlockedTiles: sim.altars.map(tile => tile.id),
+        ...(scene.battlefieldLayout ? { battlefieldLayout: { ...scene.battlefieldLayout } } : {}),
+        rosterVersion: saved?.rosterVersion ?? 1, rosterArchive: saved?.rosterArchive ?? {}, rosterMigration: saved?.rosterMigration ?? null,
         storedDice: Object.fromEntries([...sim.storedDice].map(([id, progress]) => [id, structuredClone(progress)])),
         altars: sim.altars.map(({ id, x, y }) => ({ id, x, y })),
         towers: sim.towers.map(({ id, x, y, level, slotId, definition }) => ({ id, x, y, level, slotId, heroId: definition.id })) });

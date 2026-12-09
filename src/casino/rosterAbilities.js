@@ -1,3 +1,5 @@
+import { createCoreSkillEffects } from './coreSkillEffects.js';
+import { secondaryHit } from './attackDelivery.js';
 import { ROSTER_100 } from './roster100.js';
 import { addStatus, strongestStatus } from '../game/combat/statuses.js';
 import { abilitiesSuppressed, auraSuppressed, consumeMisroll } from '../game/combat/diceDebuffs.js';
@@ -14,6 +16,13 @@ const sourceKey = hero => `roster:${hero.id}`;
 export function installRosterAbilities(scene) {
     const sim = scene.sim, prepared = new WeakSet();
     const pending = [], zones = [];
+    sim.rosterZones = zones;
+    sim.clearRosterEffects = id => {
+        for (const list of [pending, zones]) for (let i = list.length - 1; i >= 0; i--) if (list[i].owner === id) list.splice(i, 1);
+        const hero = sim.towers.find(h => h.id === id); if (hero?.roster) hero.roster.coreHits = 0;
+        sim.projectiles = sim.projectiles.filter(p => p.sourceHeroId !== id || !p.secondaryAttack);
+        if (sim.attackFields) sim.attackFields = sim.attackFields.filter(f => f.owner !== id);
+    };
     let earnedBase = 0, earnedBonus = 0, collected = new Set();
     sim.rollDie = () => 1 + Math.floor(Math.random() * 6);
     const dieOf = hero => byId.get(hero?.definition.id);
@@ -41,11 +50,17 @@ export function installRosterAbilities(scene) {
             dotKind: 'poison', dotType: 'magical' }, duration);
     const mark = (hero, enemy, amount = .15, duration = 3, label = 'Marked') =>
         status(hero, enemy, label, { rosterVulnerability: amount }, duration);
-    const pull = (enemy, amount) => {
+    const pull = (enemy, amount, extendSameImpact = false) => {
         if (!enemy.alive) return;
-        if (strongestStatus(enemy, 'rosterDisplacementCooldown', 0, 'max') > 0) return;
-        addStatus(enemy, 'roster:displacement-recovery', { name: 'Displacement recovery',
+        let prior = 0;
+        if (strongestStatus(enemy, 'rosterDisplacementCooldown', 0, 'max') > 0) {
+            if (!extendSameImpact || enemy.rosterDisplacement?.impact !== sim.rosterImpactSequence) return;
+            prior = enemy.rosterDisplacement.amount;
+            amount = Math.max(0, amount - prior);
+            if (!amount) return;
+        } else addStatus(enemy, 'roster:displacement-recovery', { name: 'Displacement recovery',
             rosterDisplacementCooldown: 1, remaining: BALANCE.displacementCooldown });
+        enemy.rosterDisplacement = { impact: sim.rosterImpactSequence, amount: prior + amount };
         enemy.progress = Math.max(0, enemy.progress - amount * (enemy.traits?.includes('boss') ? .25 : 1));
         Object.assign(enemy, sim.path.at(enemy.progress));
     };
@@ -82,7 +97,9 @@ export function installRosterAbilities(scene) {
         if (paid) { earnedBonus += paid; sim.economy.gold += paid; sim.emit('chipBonus', { amount: paid }); }
         return paid;
     };
+    const coreSkills = createCoreSkillEffects(sim, { near: aliveNear, chain, hit, delayed, zone, slow, pull, burn, poison, mark, status });
     const applySkillEffect = (hero, die, target, roll) => {
+        if (coreSkills(hero, target)) return;
         const level = tier(hero);
         if (!level || !target?.alive) return;
         const runtime = hero.roster;
@@ -332,6 +349,11 @@ export function installRosterAbilities(scene) {
     }
     const impact = sim.impact.bind(sim);
     sim.impact = projectile => {
+        if (projectile.secondaryAttack) {
+            const owner = heroOf(projectile.sourceHeroId);
+            return owner && projectile.target?.alive ? secondaryHit(sim, owner, projectile.target, projectile.stats.damage, projectile.secondaryAttack) : { hit: false };
+        }
+        sim.rosterImpactSequence = (sim.rosterImpactSequence ?? 0) + 1;
         const hero = heroOf(projectile.sourceHeroId), die = dieOf(hero), target = projectile.target;
         if (!die || !target?.alive || abilitiesSuppressed(hero)) {
             const result = impact(projectile);
@@ -596,7 +618,7 @@ export function installRosterAbilities(scene) {
             pending.length = 0; zones.length = 0; collected = new Set(); earnedBase = 0; earnedBonus = 0;
             for (const hero of sim.towers) if (dieOf(hero)) {
                 hero.roster ??= {}; Object.assign(hero.roster, { target: null, focus: 0, lastRoll: 0,
-                    high: 0, low: 0, skillHits: 0, energy: 0, time: 0, attacks: 0, vault: 0,
+                    high: 0, low: 0, skillHits: 0, coreHits: 0, energy: 0, time: 0, attacks: 0, vault: 0,
                     frost: new Map(), poison: new Map(), acid: new Map() });
             }
             return previous(...args);

@@ -1,20 +1,21 @@
 import { CASINO_STYLE, DICE_LOOKS } from './config.js';
 import { DICE_ART_STYLE } from './diceArtStyle.js';
+import { GRID_RULES } from '../chessGrid.js';
 
 // Visual timing and density are kept here, away from combat and wave balance.
 export const CASINO_EFFECTS = Object.freeze({
     maxParticles: CASINO_STYLE.maxParticles,
-    trailSpacing: 9, maxTrailSpawnsPerFrame: 24,
-    deathShakeIntervalMs: 280, deathShakeDurationMs: 170, deathShakeIntensity: .009,
-    bossShakeDurationMs: 210, bossShakeIntensity: .014,
+    trailSpacing: 20, maxTrailSpawnsPerFrame: 8,
+    deathShakeIntervalMs: 280, deathShakeDurationMs: 170, deathShakeIntensity: .0035,
+    bossShakeDurationMs: 210, bossShakeIntensity: .007,
     upgradeShakeIntervalMs: 180, upgradeShakeDurationMs: 160, upgradeShakeIntensity: .006,
-    deathPieces: 18, upgradePieces: 22, unlockPieces: 20
+    deathPieces: 7, upgradePieces: 14, unlockPieces: 12
 });
 
 const palette = {
     death: [0xe24851, 0xffffff, 0xaaa6a8, 0x74252c],
-    upgrade: [0xff5d69, 0xe24851, 0xb52735, 0xffa4ac],
-    unlock: [0xe24851, 0xffffff, 0xaaa6a8, 0x74252c],
+    upgrade: [0xffd27a, 0xfff4d2, 0xf2ad57, 0x82d8cd],
+    unlock: [0x82d8cd, 0xe4fff1, 0xffd27a, 0x5794ac],
     hit: [0xffffff, 0xe9e6e7, 0xd5424b]
 };
 
@@ -79,26 +80,38 @@ export function createCasinoEffects(scene) {
         if (event.type === 'kill') {
             burst(event.x, event.y, 'death', CASINO_EFFECTS.deathPieces, 130);
             ring(event.x, event.y, 0xffffff, 5, 22, .23);
-            ring(event.x, event.y, 0xe24851, 8, 58, .55);
+            if (event.boss) ring(event.x, event.y, 0xe24851, 8, 58, .55);
             if (!scene.reducedMotion && (event.boss || elapsedMs >= nextShakeMs)) {
                 scene.cameras.main.shake(event.boss ? CASINO_EFFECTS.bossShakeDurationMs : CASINO_EFFECTS.deathShakeDurationMs,
                     event.boss ? CASINO_EFFECTS.bossShakeIntensity : CASINO_EFFECTS.deathShakeIntensity, true);
                 nextShakeMs = elapsedMs + CASINO_EFFECTS.deathShakeIntervalMs;
             }
         } else if (event.type === 'hit') {
-            burst(event.x, event.y, 'hit', 5, 48);
+            if (event.critical) burst(event.x, event.y, 'hit', 2, 38);
         } else if (event.type === 'upgrade') {
             burst(event.x, event.y - 7, 'upgrade', CASINO_EFFECTS.upgradePieces, 140);
-            ring(event.x, event.y - 7, 0xff5d69, 32, 78, .5);
+            ring(event.x, event.y - 7, 0xffd27a, 32, 78, .5);
             if (!scene.reducedMotion && elapsedMs >= nextUpgradeShakeMs) {
                 scene.cameras.main.shake(CASINO_EFFECTS.upgradeShakeDurationMs, CASINO_EFFECTS.upgradeShakeIntensity, true);
                 nextUpgradeShakeMs = elapsedMs + CASINO_EFFECTS.upgradeShakeIntervalMs;
             }
+        } else if (event.type === 'weaponProc') {
+            const hero = scene.sim.towers.find(h => h.id === event.sourceHeroId);
+            const look = DICE_LOOKS.find(d => d.heroId === hero?.definition.id);
+            const color = Number.parseInt((look?.color ?? '#ffd580').slice(1),16);
+            ring(event.fromX, event.fromY - 7, color, CASINO_STYLE.dieSize * .35, CASINO_STYLE.dieSize * .62, .28);
+            ring(event.x, event.y, color, 8, event.pattern === 'surge' ? 44 : 27, .3);
+            for (let n=0;n<4;n++) {
+                const angle = n * Math.PI / 2;
+                addParticle({ kind:'weapon', x:event.x,y:event.y,vx:Math.cos(angle)*55,vy:Math.sin(angle)*55,
+                    color,age:0,life:.3,size:3,diamond:event.pattern==='fragmentation',gravity:0 });
+            }
         } else if (event.type === 'tileUnlocked') {
             // The glow starts at the four corners of the purchased tile.
-            for (const [dx, dy] of [[-24, -24], [24, -24], [24, 24], [-24, 24]])
+            const edge = GRID_RULES.tileSize * .38;
+            for (const [dx, dy] of [[-edge, -edge], [edge, -edge], [edge, edge], [-edge, edge]])
                 burst(event.x + dx, event.y + dy, 'unlock', CASINO_EFFECTS.unlockPieces / 4, 45);
-            ring(event.x, event.y, CASINO_STYLE.mint, 12, 43, .48);
+            ring(event.x, event.y, CASINO_STYLE.mint, 12, GRID_RULES.tileSize * .67, .48);
         } else if (event.type === 'placed') {
             burst(event.x, event.y, 'unlock', 7, 52);
         }

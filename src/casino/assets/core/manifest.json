@@ -1,0 +1,1055 @@
+{
+  "artDirection": "illustrated-artifact-v7",
+  "generatedWith": "built-in image_gen.imagegen; individual transparent sprites",
+  "phase": "complete active roster",
+  "sourceDirectory": "artwork/core-dice/v7",
+  "exportDirectory": "src/casino/assets/core/units/v7",
+  "promptSet": "artwork/core-dice/v7/prompts.json",
+  "styleGuide": "artwork/core-dice/v7/style.json",
+  "presentation": "src/casino/artifactPresentation.js",
+  "pendingDiceArt": [],
+  "sharedMaster": "artwork/core-dice/shared-body.png",
+  "exportedFile": "src/casino/assets/core/shared-body.webp",
+  "width": 512,
+  "height": 512,
+  "transparent": true,
+  "bytes": 16954,
+  "sha256": "cf0eaa4aa2d96175c6f8ed0c6754f6ffa7908b230e5f2dae42e78dd82a4ff5b8",
+  "rim": {
+    "file": "shared-rim.webp",
+    "bytes": 12996,
+    "sha256": "f411cdf149257c0e3f9e7dea69b9b10262d200022d873e93c0c88350330b5739",
+    "purpose": "Tint the rim without coloring the white face"
+  },
+  "texture": "core-die-body",
+  "frame": null,
+  "missingAssets": [],
+  "dice": [
+    {
+      "id": "hyperion",
+      "name": "Fire Die",
+      "rarity": "Starter",
+      "tint": "#ff784a",
+      "faceFeature": "Fire: large themed emblem and illustrated ornamental frame",
+      "faceSource": "individual raster artwork",
+      "file": "units/v7/fire.webp",
+      "sha256": "848b93625ca66076f18cd2906db691d149472f1cf9b336ae8d3dc36511a5668f",
+      "source": "artwork/core-dice/v7/fire.png",
+      "bytes": 46670,
+      "status": "illustrated-artifact-v7",
+      "texture": "collectible-hyperion",
+      "pips": "runtime 1–6; skill stages only"
+    },
+    {
+      "id": "roster-dart",
+      "name": "Dart",
+      "rarity": "Common",
+      "tint": "#36c7df",
+      "faceFeature": "Dart: large themed emblem and illustrated ornamental frame",
+      "faceSource": "individual raster artwork",
+      "file": "units/v7/dart.webp",
+      "sha256": "cab0906e478d05c5e568a985601e46196eb4265c3af5142d3ee45c09805352c1",
+      "source": "artwork/core-dice/v7/dart.png",
+      "bytes": 48418,
+      "status": "illustrated-artifact-v7",
+      "texture": "collectible-roster-dart",
+      "pips": "runtime 1–6; skill stages only"
+    },
+    {
+      "id": "roster-cannon",
+      "name": "Cannon",
+      "rarity": "Common",
+      "tint": "#e55c73",
+      "faceFeature": "Cannon: large themed emblem and illustrated ornamental frame",
+      "faceSource": "individual raster artwork",
+      "file": "units/v7/cannon.webp",
+      "sha256": "bbbff2c9f20e0a4faa55821c35654de5a6edc5be84f04d9ed9ee7f4e5c57bd57",
+      "source": "artwork/core-dice/v7/cannon.png",
+      "bytes": 48218,
+      "status": "illustrated-artifact-v7",
+      "texture": "collectible-roster-cannon",
+      "pips": "runtime 1–6; skill stages only"
+    },
+    {
+      "id": "roster-sniper",
+      "name": "Sniper",
+      "rarity": "Common",
+      "tint": "#87d65c",
+      "faceFeature": "Pale sage face, LARGE bronze-and-emerald telescopic crosshair emblem with one precise central lens. Forest-green frame with straight sight-rail sides and compact squared corner brackets; ivory edge gleams.",
+      "faceSource": "individual raster artwork",
+      "file": "units/v7/sniper.webp",
+      "sha256": "e59132089c51b64e9a8d0eb2d2934ef2c7762073d55ec9180df75499669d01c0",
+      "source": "artwork/core-dice/v7/sniper.png",
+      "bytes": 42724,
+      "status": "illustrated-artifact-v7",
+      "texture": "collectible-roster-sniper",
+      "pips": "runtime 1–6; skill stages only"
+    },
+    {
+      "id": "roster-gatling",
+      "name": "Gatling",
+      "rarity": "Rare",
+      "tint": "#9765e7",
+      "faceFeature": "Pale lilac face, LARGE stylized three-barrel rotary blaster emblem in steel violet and brass, one clear grouped silhouette. Purple reinforced frame with chunky gear-like corner caps and restrained brass vent accents.",
+      "faceSource": "individual raster artwork",
+      "file": "units/v7/gatling.webp",
+      "sha256": "83ad5cb146f263f1f83811fd09492d447f680f3ea7b1873789adc7367fa1dfbc",
+      "source": "artwork/core-dice/v7/gatling.png",
+      "bytes": 61842,
+      "status": "illustrated-artifact-v7",
+      "texture": "collectible-roster-gatling",
+      "pips": "runtime 1–6; skill stages only"
+    },
+    {
+      "id": "roster-piercing",
+      "name": "Piercing",
+      "rarity": "Common",
+      "tint": "#35c9a6",
+      "faceFeature": "Pale mint face, LARGE long teal spearhead piercing two broad silver rings, strong diagonal composition. Deep jade frame with pointed angular corner plates and sleek silver edge bevels.",
+      "faceSource": "individual raster artwork",
+      "file": "units/v7/piercing.webp",
+      "sha256": "333487245868d666de628b436b9802d6e517cdbed1c8bf30d317e49af802f2de",
+      "source": "artwork/core-dice/v7/piercing.png",
+      "bytes": 45954,
+      "status": "illustrated-artifact-v7",
+      "texture": "collectible-roster-piercing",
+      "pips": "runtime 1–6; skill stages only"
+    },
+    {
+      "id": "roster-ricochet",
+      "name": "Ricochet",
+      "rarity": "Common",
+      "tint": "#f078c3",
+      "faceFeature": "Ricochet: large themed emblem and illustrated ornamental frame",
+      "faceSource": "individual raster artwork",
+      "file": "units/v7/ricochet.webp",
+      "sha256": "3af35e561108d09e41508bd57d9efaa393d93268ef852326f7a03f3331710dff",
+      "source": "artwork/core-dice/v7/ricochet.png",
+      "bytes": 47792,
+      "status": "illustrated-artifact-v7",
+      "texture": "collectible-roster-ricochet",
+      "pips": "runtime 1–6; skill stages only"
+    },
+    {
+      "id": "roster-mortar",
+      "name": "Mortar",
+      "rarity": "Rare",
+      "tint": "#568de9",
+      "faceFeature": "Pale sky-ivory face, LARGE navy-and-brass mortar shell with a single broad arcing trajectory swoosh. Cobalt frame with reinforced gold corner clamps and two compact rounded rivets.",
+      "faceSource": "individual raster artwork",
+      "file": "units/v7/mortar.webp",
+      "sha256": "60cf59466fdaef248189cc93bde2d301eaf0c8bfc14072fcf314149968164a38",
+      "source": "artwork/core-dice/v7/mortar.png",
+      "bytes": 56500,
+      "status": "illustrated-artifact-v7",
+      "texture": "collectible-roster-mortar",
+      "pips": "runtime 1–6; skill stages only"
+    },
+    {
+      "id": "roster-executioner",
+      "name": "Executioner",
+      "rarity": "Rare",
+      "tint": "#ffb45c",
+      "faceFeature": "Pale amber-ivory face, LARGE dramatic curved steel axe blade with crimson inset. Dark charcoal frame, amber-gold sharp corner guards, restrained crimson recessed edges. No gore or character.",
+      "faceSource": "individual raster artwork",
+      "file": "units/v7/executioner.webp",
+      "sha256": "72aaf0a555ef1d356d4a2a5bf8e790b0ba6a3b844054fb67227466606304308e",
+      "source": "artwork/core-dice/v7/executioner.png",
+      "bytes": 58314,
+      "status": "illustrated-artifact-v7",
+      "texture": "collectible-roster-executioner",
+      "pips": "runtime 1–6; skill stages only"
+    },
+    {
+      "id": "roster-frost",
+      "name": "Frost",
+      "rarity": "Common",
+      "tint": "#76e2ff",
+      "faceFeature": "Frost: large themed emblem and illustrated ornamental frame",
+      "faceSource": "individual raster artwork",
+      "file": "units/v7/frost.webp",
+      "sha256": "5f11a8b9356d1b765ea71cf6196865d28b2bf0b4d5d79d3fd1a217cde8c43c8a",
+      "source": "artwork/core-dice/v7/frost.png",
+      "bytes": 54740,
+      "status": "illustrated-artifact-v7",
+      "texture": "collectible-roster-frost",
+      "pips": "runtime 1–6; skill stages only"
+    },
+    {
+      "id": "roster-lightning",
+      "name": "Lightning",
+      "rarity": "Common",
+      "tint": "#f1d15b",
+      "faceFeature": "Lightning: large themed emblem and illustrated ornamental frame",
+      "faceSource": "individual raster artwork",
+      "file": "units/v7/lightning.webp",
+      "sha256": "83c22d4ceace7c8bcd28057aa7bc8d30c9a2841bd7e9e6b966fae1972712cb21",
+      "source": "artwork/core-dice/v7/lightning.png",
+      "bytes": 45114,
+      "status": "illustrated-artifact-v7",
+      "texture": "collectible-roster-lightning",
+      "pips": "runtime 1–6; skill stages only"
+    },
+    {
+      "id": "roster-venom",
+      "name": "Venom",
+      "rarity": "Common",
+      "tint": "#b3d95a",
+      "faceFeature": "Pale yellow-green face, LARGE vivid green venom droplet with two sharp fang-like highlights. Dark leaf-green frame with controlled curving vines and one small pointed leaf on each upper corner.",
+      "faceSource": "individual raster artwork",
+      "file": "units/v7/venom.webp",
+      "sha256": "7ef7bac8e8755d599ade4f4f34d59ca10434d4b459fb828dffc9c67ba3300646",
+      "source": "artwork/core-dice/v7/venom.png",
+      "bytes": 44798,
+      "status": "illustrated-artifact-v7",
+      "texture": "collectible-roster-venom",
+      "pips": "runtime 1–6; skill stages only"
+    },
+    {
+      "id": "roster-acid",
+      "name": "Acid",
+      "rarity": "Rare",
+      "tint": "#da72b0",
+      "faceFeature": "Pale rose-ivory face, LARGE bright lime bubbling flask emblem with one stylized corroded metal shard beneath it. Plum-magenta frame with smooth rounded alchemical corner caps and lime accents. No tiny bubbles everywhere.",
+      "faceSource": "individual raster artwork",
+      "file": "units/v7/acid.webp",
+      "sha256": "2b6bcafe86ec9501328bf7b62958d203646faece3fcbbe492ddb8936384ef3e4",
+      "source": "artwork/core-dice/v7/acid.png",
+      "bytes": 53606,
+      "status": "illustrated-artifact-v7",
+      "texture": "collectible-roster-acid",
+      "pips": "runtime 1–6; skill stages only"
+    },
+    {
+      "id": "roster-gale",
+      "name": "Gale",
+      "rarity": "Rare",
+      "tint": "#a3b8ed",
+      "faceFeature": "Pale blue face, LARGE turquoise and silver wind vortex with three broad flowing arms. Periwinkle frame with swept feather-like corner fins and curved silver rails. No flame-shaped corners.",
+      "faceSource": "individual raster artwork",
+      "file": "units/v7/gale.webp",
+      "sha256": "93dfe4c40f78417c27cfffdbd670a0a2d02096040621c44dc6621ca0ad19e0fb",
+      "source": "artwork/core-dice/v7/gale.png",
+      "bytes": 60198,
+      "status": "illustrated-artifact-v7",
+      "texture": "collectible-roster-gale",
+      "pips": "runtime 1–6; skill stages only"
+    },
+    {
+      "id": "roster-gravity",
+      "name": "Gravity",
+      "rarity": "Rare",
+      "tint": "#b98be4",
+      "faceFeature": "Pale lavender face, LARGE dark violet gravity orb with two broad cyan orbital rings spiraling inward. Indigo frame with inward-curving geometric corner segments and small violet crystal tips.",
+      "faceSource": "individual raster artwork",
+      "file": "units/v7/gravity.webp",
+      "sha256": "a9bca641ca63efcbfcedbdbd3f2224e1bb5b522f786d7eb11ea2ad13ef2e20d1",
+      "source": "artwork/core-dice/v7/gravity.png",
+      "bytes": 53048,
+      "status": "illustrated-artifact-v7",
+      "texture": "collectible-roster-gravity",
+      "pips": "runtime 1–6; skill stages only"
+    },
+    {
+      "id": "roster-time",
+      "name": "Time",
+      "rarity": "Epic",
+      "tint": "#3bc6d6",
+      "faceFeature": "Pale mint-ivory face, LARGE turquoise hourglass emblem with golden sand and a broad circular time arc. Layered teal-and-antique-gold frame with sculpted clockwork corner ornaments and two luminous cyan gems. No clock digits or text.",
+      "faceSource": "individual raster artwork",
+      "file": "units/v7/time.webp",
+      "sha256": "522cfe455060b3aeb94be654072a6f0ea40101bc928d36a8ec37db0420961269",
+      "source": "artwork/core-dice/v7/time.png",
+      "bytes": 68580,
+      "status": "illustrated-artifact-v7",
+      "texture": "collectible-roster-time",
+      "pips": "runtime 1–6; skill stages only"
+    },
+    {
+      "id": "roster-silence",
+      "name": "Silence",
+      "rarity": "Legendary",
+      "tint": "#c6a1eb",
+      "faceFeature": "Pale silver-lavender face, LARGE muted silver bell sealed by one bold violet diagonal magic ribbon. Elaborate deep-violet frame with pointed dark crystal corners, silver crescent trim and restrained cyan magical insets. No face, eyes or writing.",
+      "faceSource": "individual raster artwork",
+      "file": "units/v7/silence.webp",
+      "sha256": "9f39defdc10a76a16c7b4700288d557b5dc31fc92345e6dcf444374840443ced",
+      "source": "artwork/core-dice/v7/silence.png",
+      "bytes": 54662,
+      "status": "illustrated-artifact-v7",
+      "texture": "collectible-roster-silence",
+      "pips": "runtime 1–6; skill stages only"
+    },
+    {
+      "id": "roster-beacon",
+      "name": "Beacon",
+      "rarity": "Rare",
+      "tint": "#f6cc8a",
+      "faceFeature": "Pale warm ivory face, LARGE luminous golden lantern emblem emitting three bold amber rays. Sand-gold frame with warm orange corner ornaments shaped like beacon rays and small teal gemstone caps.",
+      "faceSource": "individual raster artwork",
+      "file": "units/v7/beacon.webp",
+      "sha256": "10b39f8aa29961b970914c5417f8c6d31b72e0b62c45479c7fd2c44458770c67",
+      "source": "artwork/core-dice/v7/beacon.png",
+      "bytes": 57112,
+      "status": "illustrated-artifact-v7",
+      "texture": "collectible-roster-beacon",
+      "pips": "runtime 1–6; skill stages only"
+    },
+    {
+      "id": "roster-dispel",
+      "name": "Dispel",
+      "rarity": "Rare",
+      "tint": "#70cee7",
+      "faceFeature": "Pale ice-blue face, LARGE brilliant cyan starburst breaking through one violet protective ring. Deep blue frame with angular silver corner wedges and restrained bright cyan linework.",
+      "faceSource": "individual raster artwork",
+      "file": "units/v7/dispel.webp",
+      "sha256": "9a6993d1d4f67e966029844baa1d1044edb90246d72a0408b4a260014ce98d52",
+      "source": "artwork/core-dice/v7/dispel.png",
+      "bytes": 58154,
+      "status": "illustrated-artifact-v7",
+      "texture": "collectible-roster-dispel",
+      "pips": "runtime 1–6; skill stages only"
+    },
+    {
+      "id": "roster-warden",
+      "name": "Warden",
+      "rarity": "Epic",
+      "tint": "#d9b458",
+      "faceFeature": "Pale blue-ivory face, LARGE cobalt shield with a gold star-shaped crest. Layered navy-and-gold fortified frame with four wing-like protective corner plates and turquoise gems. Majestic, compact and clearly a die.",
+      "faceSource": "individual raster artwork",
+      "file": "units/v7/warden.webp",
+      "sha256": "f245a5f04369978cf01153ed58b7426f9bb47cb54b974c21329f7cdd2758d77c",
+      "source": "artwork/core-dice/v7/warden.png",
+      "bytes": 62068,
+      "status": "illustrated-artifact-v7",
+      "texture": "collectible-roster-warden",
+      "pips": "runtime 1–6; skill stages only"
+    },
+    {
+      "id": "roster-haste",
+      "name": "Haste",
+      "rarity": "Common",
+      "tint": "#4ed5a9",
+      "faceFeature": "Pale mint face, LARGE turquoise winged golden arrow emblem clearly communicating speed. Deep teal frame with swept wing-tip corner ornaments and clean silver highlights.",
+      "faceSource": "individual raster artwork",
+      "file": "units/v7/haste.webp",
+      "sha256": "c7d0cc1980914b4c3ec1d97f1f6caf07afda0612d412132f2047e19baf7bc419",
+      "source": "artwork/core-dice/v7/haste.png",
+      "bytes": 50948,
+      "status": "illustrated-artifact-v7",
+      "texture": "collectible-roster-haste",
+      "pips": "runtime 1–6; skill stages only"
+    },
+    {
+      "id": "roster-scope",
+      "name": "Scope",
+      "rarity": "Common",
+      "tint": "#aba5ed",
+      "faceFeature": "Pale lavender-ivory face, LARGE violet-and-silver targeting lens with four bold sight marks. Indigo frame with clean silver squared corner guards, modest polished lavender accents. Different from Sniper's green/brass telescope.",
+      "faceSource": "individual raster artwork",
+      "file": "units/v7/scope.webp",
+      "sha256": "cad08798ab05047f5ddfaa3624c56782a75f1d2e6df66a855a92c4964905b991",
+      "source": "artwork/core-dice/v7/scope.png",
+      "bytes": 48214,
+      "status": "illustrated-artifact-v7",
+      "texture": "collectible-roster-scope",
+      "pips": "runtime 1–6; skill stages only"
+    },
+    {
+      "id": "roster-amplifier",
+      "name": "Amplifier",
+      "rarity": "Common",
+      "tint": "#f08089",
+      "faceFeature": "Pale warm ivory face, LARGE coral-and-gold amplification horn with two broad radiating chevrons. Rich red frame with rounded brass amplifier-corner plates and warm cream highlights.",
+      "faceSource": "individual raster artwork",
+      "file": "units/v7/amplifier.webp",
+      "sha256": "2a620081deb1e4def724ab2cff4d5c23c5f3616c1a1589c36c52b525fe54bd76",
+      "source": "artwork/core-dice/v7/amplifier.png",
+      "bytes": 48294,
+      "status": "illustrated-artifact-v7",
+      "texture": "collectible-roster-amplifier",
+      "pips": "runtime 1–6; skill stages only"
+    },
+    {
+      "id": "roster-catalyst",
+      "name": "Catalyst",
+      "rarity": "Rare",
+      "tint": "#a0d766",
+      "faceFeature": "Pale yellow-green face, LARGE green alchemical diamond crystal inside a simple golden flask silhouette, two broad energy arcs. Jade-and-gold frame with leaf-shaped alchemical corner ornaments and small amber highlights.",
+      "faceSource": "individual raster artwork",
+      "file": "units/v7/catalyst.webp",
+      "sha256": "ac0f8125de566f47873b8920553ede08bef17cb1c6fa4504f6899e1e658968c2",
+      "source": "artwork/core-dice/v7/catalyst.png",
+      "bytes": 64902,
+      "status": "illustrated-artifact-v7",
+      "texture": "collectible-roster-catalyst",
+      "pips": "runtime 1–6; skill stages only"
+    },
+    {
+      "id": "roster-conductor",
+      "name": "Conductor",
+      "rarity": "Rare",
+      "tint": "#f4ae57",
+      "faceFeature": "Pale cream face, LARGE golden Y-shaped conductor rod linking three blue electrical nodes with chunky bolts. Amber-and-indigo frame with distinct metallic coil-like corner caps and cyan energy facets.",
+      "faceSource": "individual raster artwork",
+      "file": "units/v7/conductor.webp",
+      "sha256": "3d542e1443ea1948c9c07dab9918e91c2d20a35c14a4f1a6437f272209014aa9",
+      "source": "artwork/core-dice/v7/conductor.png",
+      "bytes": 68270,
+      "status": "illustrated-artifact-v7",
+      "texture": "collectible-roster-conductor",
+      "pips": "runtime 1–6; skill stages only"
+    },
+    {
+      "id": "roster-oracle",
+      "name": "Oracle",
+      "rarity": "Legendary",
+      "tint": "#5fc4b8",
+      "faceFeature": "Pale aqua-ivory face, LARGE luminous turquoise crystal-eye emblem in a golden geometric setting, mystical glyph-eye not a cartoon face. Rich violet-and-gold ornamental frame, layered sweeping corner crescents, two cyan crystals and restrained magical accents.",
+      "faceSource": "individual raster artwork",
+      "file": "units/v7/oracle.webp",
+      "sha256": "fd12106811d9a2f6073a5c89411eca382a67b2408ca23ef99654d214724b4a2a",
+      "source": "artwork/core-dice/v7/oracle.png",
+      "bytes": 67676,
+      "status": "illustrated-artifact-v7",
+      "texture": "collectible-roster-oracle",
+      "pips": "runtime 1–6; skill stages only"
+    },
+    {
+      "id": "roster-mint",
+      "name": "Mint",
+      "rarity": "Common",
+      "tint": "#dc72ae",
+      "faceFeature": "Pale warm ivory face, LARGE stack of three gold casino chips with a single bold star engraving, no numbers or pips. Deep jade frame with rounded gold coin-like corner caps and simple ivory highlights.",
+      "faceSource": "individual raster artwork",
+      "file": "units/v7/mint.webp",
+      "sha256": "86e45142c34027a161591368bb75b7ef10358faf179bf1352f58b02e4e50aa1d",
+      "source": "artwork/core-dice/v7/mint.png",
+      "bytes": 56652,
+      "status": "illustrated-artifact-v7",
+      "texture": "collectible-roster-mint",
+      "pips": "runtime 1–6; skill stages only"
+    },
+    {
+      "id": "roster-bounty",
+      "name": "Bounty",
+      "rarity": "Common",
+      "tint": "#64be8b",
+      "faceFeature": "Pale pink-ivory face, LARGE golden marked chip with a bold ruby target emblem. Burgundy frame with attractive small brass bounty-seal corner plates and dark red beveled edges. No text or numbers.",
+      "faceSource": "individual raster artwork",
+      "file": "units/v7/bounty.webp",
+      "sha256": "06bb7731718d9016012002d1fa49a0f3191ad3d03b1b03fcb99467d92a396fd8",
+      "source": "artwork/core-dice/v7/bounty.png",
+      "bytes": 45618,
+      "status": "illustrated-artifact-v7",
+      "texture": "collectible-roster-bounty",
+      "pips": "runtime 1–6; skill stages only"
+    },
+    {
+      "id": "roster-loaded",
+      "name": "Loaded",
+      "rarity": "Legendary",
+      "tint": "#f48565",
+      "faceFeature": "Pale warm ivory face, LARGE ornate golden probability balance scale with a luminous red star outweighing a blue gem. Ornamental dark crimson-and-gold frame, stepped golden corner crowns and deep blue inset gems. No literal playing card or numbered dice inside the face.",
+      "faceSource": "individual raster artwork",
+      "file": "units/v7/loaded.webp",
+      "sha256": "270c433429b6a4b87168e9b0ea5faa736065e4ceb2f4de5294a5b5fbb7ca4f1e",
+      "source": "artwork/core-dice/v7/loaded.png",
+      "bytes": 64990,
+      "status": "illustrated-artifact-v7",
+      "texture": "collectible-roster-loaded",
+      "pips": "runtime 1–6; skill stages only"
+    },
+    {
+      "id": "roster-battery",
+      "name": "Battery",
+      "rarity": "Epic",
+      "tint": "#a58bf3",
+      "faceFeature": "Pale violet-ivory face, LARGE charged cyan crystal battery core between two gold caps with a bold yellow energy zigzag. Layered indigo frame with electrical corner pylons, brass connectors and controlled turquoise highlights.",
+      "faceSource": "individual raster artwork",
+      "file": "units/v7/battery.webp",
+      "sha256": "9a8f067fe4c319ec9f1df5115986e0628ad94056b1ace34418551e9152130265",
+      "source": "artwork/core-dice/v7/battery.png",
+      "bytes": 58388,
+      "status": "illustrated-artifact-v7",
+      "texture": "collectible-roster-battery",
+      "pips": "runtime 1–6; skill stages only"
+    }
+  ],
+  "retired": [
+    {
+      "id": "ice",
+      "name": "Ice Die",
+      "convertsTo": "roster-frost",
+      "originalArt": "src/casino/assets/dice-atlas-flat.png",
+      "frame": 1
+    },
+    {
+      "id": "storm",
+      "name": "Storm Die",
+      "convertsTo": "roster-lightning",
+      "originalArt": "src/casino/assets/dice-atlas-flat.png",
+      "frame": 2
+    },
+    {
+      "id": "venom",
+      "name": "Venom Die",
+      "convertsTo": "roster-venom",
+      "originalArt": "src/casino/assets/dice-atlas-flat.png",
+      "frame": 3
+    },
+    {
+      "id": "luck",
+      "name": "Lucky Die",
+      "convertsTo": "roster-loaded",
+      "originalArt": "src/casino/assets/dice-atlas-flat.png",
+      "frame": 4
+    },
+    {
+      "id": "support",
+      "name": "Heart Die",
+      "convertsTo": "roster-haste",
+      "originalArt": "src/casino/assets/dice-atlas-flat.png",
+      "frame": 5
+    },
+    {
+      "id": "blast",
+      "name": "Blast Die",
+      "convertsTo": "roster-cannon",
+      "originalArt": "src/casino/assets/dice-atlas-flat.png",
+      "frame": 6
+    },
+    {
+      "id": "prism",
+      "name": "Prism Die",
+      "convertsTo": "roster-ricochet",
+      "originalArt": "src/casino/assets/dice-atlas-flat.png",
+      "frame": 7
+    },
+    {
+      "id": "magnet",
+      "name": "Magnet Die",
+      "convertsTo": "roster-gravity",
+      "originalArt": "src/casino/assets/dice-extra-atlas.png",
+      "frame": 0
+    },
+    {
+      "id": "shatter",
+      "name": "Shatter Die",
+      "convertsTo": "roster-dispel",
+      "originalArt": "src/casino/assets/dice-extra-atlas.png",
+      "frame": 1
+    },
+    {
+      "id": "echo",
+      "name": "Echo Die",
+      "convertsTo": "roster-ricochet",
+      "originalArt": "src/casino/assets/dice-extra-atlas.png",
+      "frame": 2
+    },
+    {
+      "id": "roulette",
+      "name": "Roulette Die",
+      "convertsTo": "roster-loaded",
+      "originalArt": "src/casino/assets/dice-extra-atlas.png",
+      "frame": 3
+    },
+    {
+      "id": "roster-scatter",
+      "name": "Scatter",
+      "convertsTo": "roster-cannon",
+      "originalArt": "src/casino/assets/roster/006.webp",
+      "frame": null
+    },
+    {
+      "id": "roster-boomerang",
+      "name": "Boomerang",
+      "convertsTo": "roster-ricochet",
+      "originalArt": "src/casino/assets/roster/009.webp",
+      "frame": null
+    },
+    {
+      "id": "roster-flame",
+      "name": "Flame",
+      "convertsTo": "hyperion",
+      "originalArt": "src/casino/assets/roster/011.webp",
+      "frame": null
+    },
+    {
+      "id": "roster-earthquake",
+      "name": "Earthquake",
+      "convertsTo": "roster-mortar",
+      "originalArt": "src/casino/assets/roster/017.webp",
+      "frame": null
+    },
+    {
+      "id": "roster-tidal",
+      "name": "Tidal",
+      "convertsTo": "roster-gale",
+      "originalArt": "src/casino/assets/roster/018.webp",
+      "frame": null
+    },
+    {
+      "id": "roster-solar",
+      "name": "Solar",
+      "convertsTo": "hyperion",
+      "originalArt": "src/casino/assets/roster/019.webp",
+      "frame": null
+    },
+    {
+      "id": "roster-lunar",
+      "name": "Lunar",
+      "convertsTo": "roster-frost",
+      "originalArt": "src/casino/assets/roster/020.webp",
+      "frame": null
+    },
+    {
+      "id": "roster-flame-dragon",
+      "name": "Flame Dragon",
+      "convertsTo": "hyperion",
+      "originalArt": "src/casino/assets/roster/021.webp",
+      "frame": null
+    },
+    {
+      "id": "roster-frost-dragon",
+      "name": "Frost Dragon",
+      "convertsTo": "roster-frost",
+      "originalArt": "src/casino/assets/roster/022.webp",
+      "frame": null
+    },
+    {
+      "id": "roster-thunder-dragon",
+      "name": "Thunder Dragon",
+      "convertsTo": "roster-lightning",
+      "originalArt": "src/casino/assets/roster/023.webp",
+      "frame": null
+    },
+    {
+      "id": "roster-jade-dragon",
+      "name": "Jade Dragon",
+      "convertsTo": "roster-haste",
+      "originalArt": "src/casino/assets/roster/024.webp",
+      "frame": null
+    },
+    {
+      "id": "roster-obsidian-dragon",
+      "name": "Obsidian Dragon",
+      "convertsTo": "roster-piercing",
+      "originalArt": "src/casino/assets/roster/025.webp",
+      "frame": null
+    },
+    {
+      "id": "roster-crystal-dragon",
+      "name": "Crystal Dragon",
+      "convertsTo": "roster-ricochet",
+      "originalArt": "src/casino/assets/roster/026.webp",
+      "frame": null
+    },
+    {
+      "id": "roster-golden-dragon",
+      "name": "Golden Dragon",
+      "convertsTo": "roster-amplifier",
+      "originalArt": "src/casino/assets/roster/027.webp",
+      "frame": null
+    },
+    {
+      "id": "roster-hydra-dragon",
+      "name": "Hydra Dragon",
+      "convertsTo": "roster-ricochet",
+      "originalArt": "src/casino/assets/roster/028.webp",
+      "frame": null
+    },
+    {
+      "id": "roster-moon-dragon",
+      "name": "Moon Dragon",
+      "convertsTo": "roster-frost",
+      "originalArt": "src/casino/assets/roster/029.webp",
+      "frame": null
+    },
+    {
+      "id": "roster-ancient-dragon",
+      "name": "Ancient Dragon",
+      "convertsTo": "hyperion",
+      "originalArt": "src/casino/assets/roster/030.webp",
+      "frame": null
+    },
+    {
+      "id": "roster-rune",
+      "name": "Rune",
+      "convertsTo": "roster-silence",
+      "originalArt": "src/casino/assets/roster/031.webp",
+      "frame": null
+    },
+    {
+      "id": "roster-curse",
+      "name": "Curse",
+      "convertsTo": "roster-acid",
+      "originalArt": "src/casino/assets/roster/032.webp",
+      "frame": null
+    },
+    {
+      "id": "roster-mirror",
+      "name": "Mirror",
+      "convertsTo": "roster-oracle",
+      "originalArt": "src/casino/assets/roster/035.webp",
+      "frame": null
+    },
+    {
+      "id": "roster-portal",
+      "name": "Portal",
+      "convertsTo": "roster-gale",
+      "originalArt": "src/casino/assets/roster/036.webp",
+      "frame": null
+    },
+    {
+      "id": "roster-hex",
+      "name": "Hex",
+      "convertsTo": "roster-acid",
+      "originalArt": "src/casino/assets/roster/037.webp",
+      "frame": null
+    },
+    {
+      "id": "roster-prism",
+      "name": "Prism",
+      "convertsTo": "roster-ricochet",
+      "originalArt": "src/casino/assets/roster/038.webp",
+      "frame": null
+    },
+    {
+      "id": "roster-spellbook",
+      "name": "Spellbook",
+      "convertsTo": "roster-silence",
+      "originalArt": "src/casino/assets/roster/040.webp",
+      "frame": null
+    },
+    {
+      "id": "roster-lucky",
+      "name": "Lucky",
+      "convertsTo": "roster-loaded",
+      "originalArt": "src/casino/assets/roster/041.webp",
+      "frame": null
+    },
+    {
+      "id": "roster-snake-eyes",
+      "name": "Snake Eyes",
+      "convertsTo": "roster-loaded",
+      "originalArt": "src/casino/assets/roster/043.webp",
+      "frame": null
+    },
+    {
+      "id": "roster-doubles",
+      "name": "Doubles",
+      "convertsTo": "roster-loaded",
+      "originalArt": "src/casino/assets/roster/044.webp",
+      "frame": null
+    },
+    {
+      "id": "roster-jackpot",
+      "name": "Jackpot",
+      "convertsTo": "roster-cannon",
+      "originalArt": "src/casino/assets/roster/045.webp",
+      "frame": null
+    },
+    {
+      "id": "roster-roulette",
+      "name": "Roulette",
+      "convertsTo": "roster-loaded",
+      "originalArt": "src/casino/assets/roster/046.webp",
+      "frame": null
+    },
+    {
+      "id": "roster-coinflip",
+      "name": "Coinflip",
+      "convertsTo": "roster-loaded",
+      "originalArt": "src/casino/assets/roster/047.webp",
+      "frame": null
+    },
+    {
+      "id": "roster-high-roller",
+      "name": "High Roller",
+      "convertsTo": "roster-loaded",
+      "originalArt": "src/casino/assets/roster/048.webp",
+      "frame": null
+    },
+    {
+      "id": "roster-comeback",
+      "name": "Comeback",
+      "convertsTo": "roster-loaded",
+      "originalArt": "src/casino/assets/roster/049.webp",
+      "frame": null
+    },
+    {
+      "id": "roster-wildcard",
+      "name": "Wildcard",
+      "convertsTo": "roster-oracle",
+      "originalArt": "src/casino/assets/roster/050.webp",
+      "frame": null
+    },
+    {
+      "id": "roster-glue",
+      "name": "Glue",
+      "convertsTo": "roster-time",
+      "originalArt": "src/casino/assets/roster/051.webp",
+      "frame": null
+    },
+    {
+      "id": "roster-chain",
+      "name": "Chain",
+      "convertsTo": "roster-time",
+      "originalArt": "src/casino/assets/roster/052.webp",
+      "frame": null
+    },
+    {
+      "id": "roster-quicksand",
+      "name": "Quicksand",
+      "convertsTo": "roster-time",
+      "originalArt": "src/casino/assets/roster/053.webp",
+      "frame": null
+    },
+    {
+      "id": "roster-mine",
+      "name": "Mine",
+      "convertsTo": "roster-mortar",
+      "originalArt": "src/casino/assets/roster/054.webp",
+      "frame": null
+    },
+    {
+      "id": "roster-magnet",
+      "name": "Magnet",
+      "convertsTo": "roster-gravity",
+      "originalArt": "src/casino/assets/roster/055.webp",
+      "frame": null
+    },
+    {
+      "id": "roster-repulsion",
+      "name": "Repulsion",
+      "convertsTo": "roster-gale",
+      "originalArt": "src/casino/assets/roster/056.webp",
+      "frame": null
+    },
+    {
+      "id": "roster-frostbite",
+      "name": "Frostbite",
+      "convertsTo": "roster-frost",
+      "originalArt": "src/casino/assets/roster/057.webp",
+      "frame": null
+    },
+    {
+      "id": "roster-echo",
+      "name": "Echo",
+      "convertsTo": "roster-lightning",
+      "originalArt": "src/casino/assets/roster/066.webp",
+      "frame": null
+    },
+    {
+      "id": "roster-harmony",
+      "name": "Harmony",
+      "convertsTo": "roster-warden",
+      "originalArt": "src/casino/assets/roster/067.webp",
+      "frame": null
+    },
+    {
+      "id": "roster-relay",
+      "name": "Relay",
+      "convertsTo": "roster-conductor",
+      "originalArt": "src/casino/assets/roster/069.webp",
+      "frame": null
+    },
+    {
+      "id": "roster-tempo",
+      "name": "Tempo",
+      "convertsTo": "roster-haste",
+      "originalArt": "src/casino/assets/roster/070.webp",
+      "frame": null
+    },
+    {
+      "id": "roster-vault",
+      "name": "Vault",
+      "convertsTo": "roster-mint",
+      "originalArt": "src/casino/assets/roster/073.webp",
+      "frame": null
+    },
+    {
+      "id": "roster-coupon",
+      "name": "Coupon",
+      "convertsTo": "roster-bounty",
+      "originalArt": "src/casino/assets/roster/074.webp",
+      "frame": null
+    },
+    {
+      "id": "roster-dividend",
+      "name": "Dividend",
+      "convertsTo": "roster-mint",
+      "originalArt": "src/casino/assets/roster/075.webp",
+      "frame": null
+    },
+    {
+      "id": "roster-treasure",
+      "name": "Treasure",
+      "convertsTo": "roster-mint",
+      "originalArt": "src/casino/assets/roster/076.webp",
+      "frame": null
+    },
+    {
+      "id": "roster-gambit",
+      "name": "Gambit",
+      "convertsTo": "roster-bounty",
+      "originalArt": "src/casino/assets/roster/077.webp",
+      "frame": null
+    },
+    {
+      "id": "roster-cashback",
+      "name": "Cashback",
+      "convertsTo": "roster-bounty",
+      "originalArt": "src/casino/assets/roster/078.webp",
+      "frame": null
+    },
+    {
+      "id": "roster-interest",
+      "name": "Interest",
+      "convertsTo": "roster-mint",
+      "originalArt": "src/casino/assets/roster/079.webp",
+      "frame": null
+    },
+    {
+      "id": "roster-collector",
+      "name": "Collector",
+      "convertsTo": "roster-mint",
+      "originalArt": "src/casino/assets/roster/080.webp",
+      "frame": null
+    },
+    {
+      "id": "roster-thorn",
+      "name": "Thorn",
+      "convertsTo": "roster-piercing",
+      "originalArt": "src/casino/assets/roster/081.webp",
+      "frame": null
+    },
+    {
+      "id": "roster-vine",
+      "name": "Vine",
+      "convertsTo": "roster-time",
+      "originalArt": "src/casino/assets/roster/082.webp",
+      "frame": null
+    },
+    {
+      "id": "roster-spore",
+      "name": "Spore",
+      "convertsTo": "roster-venom",
+      "originalArt": "src/casino/assets/roster/083.webp",
+      "frame": null
+    },
+    {
+      "id": "roster-bee",
+      "name": "Bee",
+      "convertsTo": "roster-conductor",
+      "originalArt": "src/casino/assets/roster/084.webp",
+      "frame": null
+    },
+    {
+      "id": "roster-mushroom",
+      "name": "Mushroom",
+      "convertsTo": "roster-venom",
+      "originalArt": "src/casino/assets/roster/085.webp",
+      "frame": null
+    },
+    {
+      "id": "roster-phoenix",
+      "name": "Phoenix",
+      "convertsTo": "hyperion",
+      "originalArt": "src/casino/assets/roster/086.webp",
+      "frame": null
+    },
+    {
+      "id": "roster-wolf",
+      "name": "Wolf",
+      "convertsTo": "roster-executioner",
+      "originalArt": "src/casino/assets/roster/087.webp",
+      "frame": null
+    },
+    {
+      "id": "roster-serpent",
+      "name": "Serpent",
+      "convertsTo": "roster-venom",
+      "originalArt": "src/casino/assets/roster/088.webp",
+      "frame": null
+    },
+    {
+      "id": "roster-coral",
+      "name": "Coral",
+      "convertsTo": "roster-time",
+      "originalArt": "src/casino/assets/roster/089.webp",
+      "frame": null
+    },
+    {
+      "id": "roster-leviathan",
+      "name": "Leviathan",
+      "convertsTo": "roster-gale",
+      "originalArt": "src/casino/assets/roster/090.webp",
+      "frame": null
+    },
+    {
+      "id": "roster-comet",
+      "name": "Comet",
+      "convertsTo": "roster-sniper",
+      "originalArt": "src/casino/assets/roster/091.webp",
+      "frame": null
+    },
+    {
+      "id": "roster-black-hole",
+      "name": "Black Hole",
+      "convertsTo": "roster-gravity",
+      "originalArt": "src/casino/assets/roster/092.webp",
+      "frame": null
+    },
+    {
+      "id": "roster-eclipse",
+      "name": "Eclipse",
+      "convertsTo": "roster-oracle",
+      "originalArt": "src/casino/assets/roster/093.webp",
+      "frame": null
+    },
+    {
+      "id": "roster-quantum",
+      "name": "Quantum",
+      "convertsTo": "roster-oracle",
+      "originalArt": "src/casino/assets/roster/094.webp",
+      "frame": null
+    },
+    {
+      "id": "roster-chronos",
+      "name": "Chronos",
+      "convertsTo": "roster-time",
+      "originalArt": "src/casino/assets/roster/095.webp",
+      "frame": null
+    },
+    {
+      "id": "roster-void",
+      "name": "Void",
+      "convertsTo": "roster-gravity",
+      "originalArt": "src/casino/assets/roster/096.webp",
+      "frame": null
+    },
+    {
+      "id": "roster-constellation",
+      "name": "Constellation",
+      "convertsTo": "roster-oracle",
+      "originalArt": "src/casino/assets/roster/098.webp",
+      "frame": null
+    },
+    {
+      "id": "roster-crown",
+      "name": "Crown",
+      "convertsTo": "roster-amplifier",
+      "originalArt": "src/casino/assets/roster/099.webp",
+      "frame": null
+    },
+    {
+      "id": "roster-dragon-emperor",
+      "name": "Dragon Emperor",
+      "convertsTo": "roster-amplifier",
+      "originalArt": "src/casino/assets/roster/100.webp",
+      "frame": null
+    }
+  ]
+}

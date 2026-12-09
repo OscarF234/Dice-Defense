@@ -168,6 +168,11 @@ export function installSolarSkills(scene) {
             enemy.solarIllumination.set(hero.id, duration);
         }
     }
+    // Secondary delivery patterns refresh the same Sunscorch instance without
+    // re-entering projectile impacts, flares or other ability triggers.
+    sim.applySolarBurn = (hero, enemy) => {
+        if (isHyperion(hero) && owns(hero, 'sunscorch') && !abilitiesSuppressed(hero)) applyBurn(enemy, hero);
+    };
 
     const originalImpact = sim.impact.bind(sim);
     sim.impact = projectile => {
@@ -314,6 +319,7 @@ export function installSolarSkills(scene) {
     }
 
     function clearTemporaryEffects(id) {
+        sim.clearRosterEffects?.(id);
         for (const enemy of sim.enemies) {
             enemy.solarBurns?.delete(id);
             enemy.solarIllumination?.delete(id);

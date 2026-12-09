@@ -1,3 +1,7 @@
+import { pipMarkup } from './coreRoster.js';
+import { FACE_VEIL_URL } from './artifactPresentation.js';
+import { CORE_ART, CORE_DIE_COLORS, SHARED_DIE_RIM, FINISHED_DICE_ART } from './coreArt.js';
+import { FACE_ART } from './diceFaceArt.js';
 import { formatNumber } from '../game/utils/format.js';
 import { ROSTER_100 } from './roster100.js';
 import { rosterArtUrl } from './rosterArt.js';
@@ -13,7 +17,7 @@ export const CASINO_ART = Object.freeze({
 export const CASINO_STYLE = {
     ink: 0x100d0f, backdrop: 0x100d0f, felt: 0x292528, gold: 0xe24851,
     mint: 0xe8e6e7, pink: 0xd9434d, blue: 0xbfc0c3, route: 0xe4e1e2,
-    dieSize: 57, enemySize: 54, bossSize: 88, maxParticles: 128
+    dieSize: 82, enemySize: 96, bossSize: 132, maxParticles: 64
 };
 export const CHIP_SYMBOL = '◉';
 export const chipPrice = amount => `${CHIP_SYMBOL} ${amount}`;
@@ -36,6 +40,7 @@ export const DICE_LOOKS = [
         color: die.color, rarity: die.rarity.toUpperCase(), texture: `roster-die-${die.number}`,
         artUrl: rosterArtUrl(die), roster: true, dragon: die.dragon, ...collectibleLook(die) }))
 ];
+for (const look of DICE_LOOKS) if (CORE_ART[look.heroId]) Object.assign(look, { artUrl: CORE_ART[look.heroId], texture: FINISHED_DICE_ART[look.heroId] ? `collectible-${look.heroId}` : 'core-die-body', cleanArt: true, illustratedArt: !!FINISHED_DICE_ART[look.heroId], color: CORE_DIE_COLORS[look.heroId], faceArt: FINISHED_DICE_ART[look.heroId] ? null : FACE_ART[look.heroId] });
 export const ENEMY_NAMES = {
     slime: 'Chip Slime', satyr: 'Speed Imp', stoneGolem: 'Vault Guard', goblin: 'Chip Goblin', troll: 'Troll',
     harpy: 'Flutter', shieldGuardian: 'Bubble Guard', darkPriest: 'Card Dealer', phantom: 'Ghost Chip', cursedSpirit: 'Hex Chip',
@@ -78,9 +83,9 @@ export function casinoText(text) {
         });
     return result.replaceAll('Â·', '·').replaceAll('Ã—', '×').replaceAll('â†’', '→').replaceAll('â€”', '—');
 }
-export function diePortrait(look = DICE_LOOKS[0], extra = '') {
+export function diePortrait(look = DICE_LOOKS[0], extra = '', pips = 1) {
     if (typeof look === 'number') look = { frame: look };
-    if (look?.artUrl) return `<span class="casino-die-art ${extra}" style="--die-atlas:url('${look.artUrl}');--die-size:100% 100%;--die-x:0%;--die-y:0%" aria-hidden="true"></span>`;
+    if (look?.artUrl) return `<span class="casino-die-art ${look.cleanArt ? 'casino-clean-die' : ''} ${look.illustratedArt ? 'casino-collectible-die' : ''} ${extra}" style="--die-tint:${look.color};--die-rim:url('${SHARED_DIE_RIM}');--die-atlas:url('${look.artUrl}');--die-size:100% 100%;--die-x:0%;--die-y:0%" aria-hidden="true">${look.cleanArt && !look.illustratedArt ? '<span class="casino-die-tint"></span>' : ''}${look.illustratedArt ? `<span class="casino-die-veil" style="background-image:url('${FACE_VEIL_URL}')"></span>` : ''}${look.faceArt ? `<span class="casino-die-feature" style="background-image:url('${look.faceArt.url}')"></span>` : ''}${look.cleanArt ? `<span class="casino-skill-pips">${pipMarkup(pips, look.illustratedArt)}</span>` : ''}</span>`;
     const art = CASINO_ART[look.atlas ?? 'dice'], frame = look.frame ?? 0;
     return `<span class="casino-die-art ${extra}" style="--die-atlas:url('${art.url}');--die-size:${art.columns * 100}% ${art.rows * 100}%;--die-x:${frame % art.columns * 100 / (art.columns - 1)}%;--die-y:${Math.floor(frame / art.columns) * 100 / (art.rows - 1)}%" aria-hidden="true"></span>`;
 }
@@ -89,3 +94,4 @@ export function diePose(time, id, pulse = 0, reducedMotion = false) {
     return { lift: reducedMotion ? 0 : idle * 1.2, scaleX: 1 + pulse * .12, scaleY: 1 - pulse * .07,
         angle: reducedMotion ? 0 : idle * .012 + pulse * .10 };
 }
+

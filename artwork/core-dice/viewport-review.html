@@ -1,0 +1,14 @@
+<!doctype html>
+<html lang="en"><head><meta charset="utf-8"><title>Dice battlefield visual review</title>
+<style>body{margin:0;background:#0e1622;color:#e3eef7;font:14px system-ui}header{height:46px;display:flex;align-items:center;gap:16px;padding:0 16px}button{padding:6px 14px;color:inherit;background:#2a3d50;border:1px solid #7995a8;border-radius:8px;cursor:pointer}#viewport{transform-origin:top left;border:0;display:block}#frame{margin:auto;overflow:hidden}small{color:#9fb7cc}</style></head>
+<body><header><strong>Disposable visual review</strong><button data-size="1920,1080">1920 × 1080</button><button data-size="1280,800">1280 × 800</button><button id="combat">Combat / still</button><button id="capture">Download battlefield PNG</button><small id="size"></small></header><div id="frame"><iframe id="viewport" title="Actual dice game" src="./review.html"></iframe></div>
+<script>
+let width=1920,height=1080;
+const viewport=document.getElementById('viewport');
+function fit(){const scale=Math.min(innerWidth/width,(innerHeight-46)/height);viewport.style.width=width+'px';viewport.style.height=height+'px';viewport.style.transform=`scale(${scale})`;document.getElementById('frame').style.width=width*scale+'px';document.getElementById('frame').style.height=height*scale+'px';document.getElementById('size').textContent=`Actual viewport ${width} × ${height}`;}
+document.querySelectorAll('[data-size]').forEach(button=>button.onclick=()=>{[width,height]=button.dataset.size.split(',').map(Number);fit();});
+document.getElementById('combat').onclick=()=>{const scene=viewport.contentWindow.reviewScene;if(scene)scene.sim.paused=!scene.sim.paused;};
+document.getElementById('capture').onclick=()=>{const game=viewport.contentWindow.REVIEW_GAME;if(!game)return;game.renderer.snapshot(image=>{const a=document.createElement('a');a.download=`dice-battlefield-${width}x${height}.png`;a.href=image.src;a.click();});};
+addEventListener('resize',fit);fit();
+setInterval(()=>{try{document.title=viewport.contentDocument.title+' · '+width+'×'+height;}catch{}},1000);
+</script></body></html>
