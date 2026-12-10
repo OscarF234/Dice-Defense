@@ -46,6 +46,15 @@
 .casino-die-abilities header { display:flex; align-items:center; justify-content:space-between; gap:10px; }
 .casino-die-abilities header b { color:#efb7bc; font-size:9px; letter-spacing:1px; }
 .casino-die-abilities header small { color:#a99ca1; font-size:9px; font-weight:500; }
+.casino-die-summary { min-height:0; flex:1; display:grid; grid-template-columns:1fr 1fr; gap:12px; }
+.casino-die-summary section { min-width:0; display:flex; flex-direction:column; align-items:flex-start; gap:5px; }
+.casino-die-summary section+section { border-left:1px solid #57484c; padding-left:12px; }
+.casino-die-summary section>b { color:#edb8be; font-size:8px; letter-spacing:.8px; }
+.casino-die-summary p { margin:0; color:#ded4d7; font-size:10px; line-height:1.35; }
+.casino-target-badges { display:flex; flex-wrap:wrap; gap:3px; }
+.casino-target-badges .enemy-trait { padding:2px 5px; font-size:8px; }
+.casino-die-summary .casino-open-skills { margin-top:auto; padding:4px 7px; color:#f9e7e9; background:#443137; border:1px solid #a65b64; border-radius:6px; font-size:8px; font-weight:900; letter-spacing:.4px; cursor:pointer; }
+.casino-die-summary .casino-open-skills:hover { background:#633b43; }
 .casino-die-details {
     min-height:0; overflow-y:auto; overscroll-behavior:contain; scrollbar-width:thin;
     scrollbar-color:#a15b64 #221b1e; padding-right:8px;

@@ -2,6 +2,7 @@ import { HYPERION } from './game/config.js';
 import { HERO_ART } from './game/art/heroArt.js';
 import { DEFAULT_SUMMON_COST, GOLD_CHIP_RULES, SUMMONABLE_HEROES } from './scrollProgression.js';
 import { DICE_LOOKS, diePortrait } from './casino/config.js';
+import { formatNumber } from './game/utils/format.js';
 import './summoningUI.css';
 
 const scrollIcon = `<svg viewBox="0 0 32 32" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M8 5h15a3 3 0 0 1 3 3v17H11a4 4 0 0 1-4-4V8a3 3 0 0 1 3-3Zm3 20a4 4 0 0 0-4 4h17a3 3 0 0 0 3-3v-1"/><path d="M16 10v10m-4-5h8M4 8h3"/></svg>`;
@@ -119,7 +120,7 @@ export function installSummoningUI(scene, catalog = SUMMONABLE_HEROES) {
     function sync() {
         count.textContent = String(scene.sim.summonScrolls);
         balance.textContent = String(scene.sim.summonScrolls);
-        panel.querySelector('.summoning-gold-balance').textContent = String(scene.sim.economy.goldChips);
+        panel.querySelector('.summoning-gold-balance').textContent = formatNumber(scene.sim.economy.goldChips);
         button.setAttribute('aria-label', `Open dice draw, ${scene.sim.summonScrolls} tickets available`);
         button.setAttribute('aria-expanded', String(open));
         panel.hidden = backdrop.hidden = !open;

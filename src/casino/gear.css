@@ -11,10 +11,6 @@
 .casino-gear-intro { display:grid; gap:4px; margin:13px 16px; padding:10px 13px; border:1px solid #7c5c55; border-radius:10px; background:#4a3336; font-size:11px; }
 .casino-gear-intro strong { color:#ffe1a5; font-size:12px; }
 .casino-gear-intro span { color:#dfc9cb; line-height:1.35; }
-.casino-gear-reveal[hidden] { display:none; }
-.casino-gear-reveal { display:grid; gap:4px; margin:0 16px 12px; padding:10px 13px; border:1px solid #f2c47d; border-radius:10px; background:linear-gradient(120deg,#5b3b3d,#624440); box-shadow:inset 0 1px #ffe2b95e; }
-.casino-gear-reveal strong { color:#ffe0a0; font-size:12px; letter-spacing:1px; }
-.casino-gear-reveal span { color:#f0d8d8; font-size:10px; line-height:1.3; }
 .casino-gear-tabs { display:flex; gap:7px; padding:0 16px; }
 .casino-gear-tabs button { padding:8px 16px; border:1px solid #79676e; border-radius:9px 9px 0 0; background:#453540; color:#d8cbd1; font-size:11px; }
 .casino-gear-tabs button.active { background:#b43d4a; color:#fff; border-color:#ee8b92; }

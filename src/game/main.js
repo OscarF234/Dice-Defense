@@ -1,5 +1,4 @@
 import { installAttackWeapons } from '../casino/attackWeapons.js';
-import { installWeaponUI } from '../casino/weaponPresentation.js';
 import { AUTO, Game, Scale } from 'phaser';
 import { Game as MainGame } from './scenes/Game.js';
 import { installChessGrid } from '../chessGridPlacement.js';
@@ -50,7 +49,6 @@ export default function StartGame() {
     installAttackWeapons(scene);
     installGearProgression(scene);
     installEquipmentUI(scene);
-    installWeaponUI(scene);
     installGearUI(scene);
     installSaveUI(scene);
     scene.codexUI = installCodexUI(scene);

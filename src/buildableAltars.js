@@ -13,6 +13,7 @@ import { MEADOW_ART, MEADOW_ALTARS } from './meadowV2/MapArt.js';
 import { contactShadow } from './meadowV2/ContactShadow.js';
 import { GRID_RULES } from './chessGrid.js';
 import { DICE_LOOKS, diePortrait } from './casino/config.js';
+import { formatNumber } from './game/utils/format.js';
 import './buildableAltars.css';
 
 // This module owns the new placement flow while the legacy scene and save format
@@ -226,7 +227,6 @@ export function installDock(scene) {
     detail.innerHTML = `<div class="new-dock-card hero-image"><span class="new-square-portrait"><img src="${HERO_ART[HYPERION.id].portrait}" alt=""></span></div>
         <div class="new-dock-card hero-identity"><div><small>DEPLOYED HERO <span id="new-hero-level"></span></small><strong id="new-hero-name">Hyperion</strong></div><div class="new-hero-stats"><span><small>DAMAGE</small><b id="new-damage"></b></span><span><small>ATTACK SPEED</small><b id="new-speed"></b></span><span><small>RANGE</small><b id="new-range"></b></span></div></div>
         <div class="new-dock-card new-placeholder"><small>WEAPON</small><strong>Weapon slot</strong><span>Coming later</span></div>
-        <div class="new-dock-card new-runes"><small>RUNES · COMING LATER</small><div>${Array.from({ length: 6 }, (_, i) => `<span title="Rune ${i + 1} · Coming later">${i + 1}</span>`).join('')}</div></div>
         <div class="new-dock-card new-placeholder"><small>TILE BOOST</small><strong>No boost yet</strong><span>Coming later</span></div>
         <button id="new-upgrade" class="new-dock-card new-big-button"><small>LEVEL UP</small><strong>UPGRADE</strong><span id="new-upgrade-damage"></span><b id="new-upgrade-cost"></b></button>
         <button id="dock-skill-tree" class="new-dock-card new-big-button skill-button"><small>ABILITIES</small><strong>SKILL TREE</strong><span>Choose a solar path</span></button>
@@ -318,7 +318,7 @@ export function installDock(scene) {
             detail.querySelector('.hero-image img').src = HERO_ART[hero.definition.id]?.portrait ?? HERO_ART[HYPERION.id].portrait;
             el['new-hero-name'].textContent = hero.definition.name;
             el['new-hero-level'].textContent = `LEVEL ${hero.level}`;
-            el['new-damage'].textContent = Math.round(current.damage).toLocaleString();
+            el['new-damage'].textContent = formatNumber(Math.round(current.damage));
             el['new-speed'].textContent = `${current.attacksPerSecond.toFixed(2)}/s`;
             el['new-range'].textContent = String(Math.round(current.range));
             el['new-upgrade-damage'].textContent = `${Math.round(current.damage)} → ${Math.round(next.damage)} DAMAGE`;

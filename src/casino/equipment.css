@@ -25,31 +25,26 @@
     background:#24334f; border:1px solid #7588a7; border-radius:8px; font-size:23px;
 }
 .casino-loadout-body { padding:18px 22px; }
-.casino-loadout-panel[data-section="weapon"] .casino-rune-section,
-.casino-loadout-panel[data-section="rune"] .casino-weapon-section { display:none; }
 .casino-loadout-body h3 { margin:0 0 4px; }
 .casino-loadout-body h3 span { color:#9fbbd4; }
-.casino-weapon-list,.casino-rune-list { display:grid; gap:5px; margin-top:13px; }
-.casino-weapon-list button,.casino-rune-list button {
+.casino-weapon-list { display:grid; gap:5px; margin-top:13px; }
+.casino-weapon-list button {
     min-height:49px; display:grid; align-items:center; gap:8px; text-align:left;
     color:#e6effc; background:#283953; border:1px solid #4b6384;
     border-radius:8px; padding:5px 10px; font-size:11px;
 }
 .casino-weapon-list button { grid-template-columns:minmax(120px,1fr) 90px; }
-.casino-weapon-list button span,.casino-rune-list button span { display:flex; flex-direction:column; gap:3px; }
-.casino-weapon-list button strong,.casino-rune-list button strong { color:#f4e8c7; font-size:11px; }
-.casino-weapon-list button em,.casino-rune-list button small { color:#a8c8c5; font-size:9px; line-height:1.2; font-style:normal; }
+.casino-weapon-list button span { display:flex; flex-direction:column; gap:3px; }
+.casino-weapon-list button strong { color:#f4e8c7; font-size:11px; }
+.casino-weapon-list button em { color:#a8c8c5; font-size:9px; line-height:1.2; font-style:normal; }
 .casino-weapon-list button small { justify-self:end; color:#f8d484; font-size:9px; }
-.casino-weapon-list button.equipped,.casino-rune-list button.equipped {
+.casino-weapon-list button.equipped {
     background:#30495c; border-color:#d3af73;
 }
-.casino-weapon-list button:enabled,.casino-rune-list button:enabled {
+.casino-weapon-list button:enabled {
     border-color:#92c9bc; cursor:pointer;
 }
-.casino-weapon-list button:disabled:not(.equipped),.casino-rune-list button:disabled:not(.equipped) { opacity:.52; }
-.casino-rune-list button { grid-template-columns:30px minmax(75px,1fr) 69px; }
-.casino-rune-list svg { width:28px; height:28px; }
-.casino-rune-list button b { justify-self:end; color:#ffdc91; font-size:9px; }
+.casino-weapon-list button:disabled:not(.equipped) { opacity:.52; }
 .casino-loadout-panel footer {
     display:flex; align-items:center; justify-content:space-between; gap:12px;
     padding:12px 22px; background:#15233e; border-top:1px solid #4c607d;

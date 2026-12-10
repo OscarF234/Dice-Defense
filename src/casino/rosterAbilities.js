@@ -50,6 +50,13 @@ export function installRosterAbilities(scene) {
             dotKind: 'poison', dotType: 'magical' }, duration);
     const mark = (hero, enemy, amount = .15, duration = 3, label = 'Marked') =>
         status(hero, enemy, label, { rosterVulnerability: amount }, duration);
+    const cleanseAlly = (source, ally) => {
+        let removed = false;
+        for (const [key, effect] of ally.statuses ?? []) if (effect.debuff || effect.stunned || effect.silenced || effect.attackSpeedMultiplier < 1) {
+            ally.statuses.delete(key); removed = true;
+        }
+        if (removed) sim.emit('diceCleansed', { x: ally.x, y: ally.y, sourceHeroId: source.id, targetHeroId: ally.id });
+    };
     const pull = (enemy, amount, extendSameImpact = false) => {
         if (!enemy.alive) return;
         let prior = 0;
@@ -67,21 +74,55 @@ export function installRosterAbilities(scene) {
     const hit = (hero, enemy, ratio, kind = 'roster', context = {}) => enemy?.alive
         ? sim.damage(enemy, hero.stats().damage * ratio, { sourceHeroId: hero.id,
             damageType: hero.definition.damageType, kind, groundEffect: ['mine', 'quake', 'spikes', 'zone'].includes(kind), ...context }) : null;
+    const stripShield = (enemy, amount) => {
+        if (!enemy || (enemy.shield ?? 0) <= 0) return;
+        const before = enemy.shield ?? 0;
+        enemy.shield = Math.max(0, before - amount);
+        if (before > 0 && enemy.shield <= 0) sim.emit('shieldShattered', { x: enemy.x, y: enemy.y, enemyId: enemy.id });
+    };
     const area = (hero, point, radius, ratio, kind = 'area', omit = null) => {
         for (const enemy of aliveNear(point, radius, omit)) hit(hero, enemy, ratio, kind);
+        sim.emit('specialBlast', { x: point.x, y: point.y, radius, sourceHeroId: hero.id, kind, color: 0xff704d });
         emit(point, radius, 0xf5b56b);
+    };
+    const shock = (hero, enemy) => {
+        const name = dieOf(hero)?.name;
+        if (!enemy?.alive || !['Lightning', 'Thunder Dragon', 'Conductor'].includes(name)) return;
+        const boss = enemy.traits?.includes('boss');
+        // Shock is a short movement interrupt, not a stun. Source-keying and
+        // strongestStatus keep multiple lightning dice from multiplying it.
+        status(hero, enemy, 'Shocked', { shocked: true,
+            moveSpeedMultiplier: boss ? .9 : .68 }, boss ? .38 : .72);
+        sim.emit('enemyShocked', { x: enemy.x, y: enemy.y, boss });
+    };
+    // Pattern deliveries (Surge ticks, Wave, fragments, etc.) preserve the
+    // source die's signature contact effect without replaying its full attack
+    // ability or recursively starting another weapon proc.
+    sim.applyPatternContactEffect = (hero, enemy) => {
+        const name = dieOf(hero)?.name;
+        if (!enemy?.alive || !name) return;
+        if (['Lightning', 'Thunder Dragon', 'Conductor'].includes(name)) shock(hero, enemy);
+        if (['Chain', 'Glue', 'Quicksand', 'Time', 'Frostbite', 'Frost Dragon'].includes(name))
+            slow(hero, enemy, name === 'Chain' ? .72 : .78, name === 'Chain' ? 1.4 : 1, name === 'Chain' ? 'Tethered' : 'Pattern slow');
+        if (['Solar', 'Acid', 'Curse', 'Beacon', 'Hex'].includes(name))
+            mark(hero, enemy, name === 'Solar' ? .12 : .14, 1.5, `${name} mark`);
+        if (['Silence', 'Jade Dragon'].includes(name))
+            status(hero, enemy, 'Pattern silence', { silenced: true }, .8);
+        if (name === 'Executioner' && enemy.hp / enemy.maxHP < .3)
+            status(hero, enemy, 'Healing blocked', { healingBlocked: true }, 1.2);
     };
     const chain = (hero, target, jumps = 2, range = 95, ratio = .55) => {
         const visited = new Set([target.id]), points = [{ x: target.x, y: target.y }];
+        shock(hero, target);
         let previous = target;
         for (let i = 0; i < jumps; i++) {
             const next = aliveNear(previous, range).filter(enemy => !visited.has(enemy.id))
                 .sort((a, b) => distance(a, previous) - distance(b, previous) || a.id - b.id)[0];
             if (!next) break;
             visited.add(next.id); points.push({ x: next.x, y: next.y });
-            hit(hero, next, ratio * .85 ** i, 'chain'); previous = next;
+            hit(hero, next, ratio * .85 ** i, 'chain'); shock(hero, next); previous = next;
         }
-        if (points.length > 1) sim.emit('diceChain', { points, color: 0x8dc5ff });
+        if (points.length > 1) sim.emit('diceChain', { points, color: 0x8dc5ff, electric: true });
     };
     const delayed = (hero, target, delay, radius, ratio, kind = 'blast') => {
         if (pending.length < 48) pending.push({ owner: hero.id, x: target.x, y: target.y, remaining: delay, radius, ratio, kind });
@@ -476,7 +517,7 @@ export function installRosterAbilities(scene) {
                 if (effect.sourceId === target.id && effect.formationReduction) enemy.statuses.delete(key);
         } break;
         case 'Crystal Dragon':
-            area(hero, target, 48 + t * 4, .55, 'shards', target); if (match) target.shield = Math.max(0, target.shield - hero.stats().damage * .9); break;
+            area(hero, target, 48 + t * 4, .55, 'shards', target); if (match) stripShield(target, hero.stats().damage * .9); break;
         case 'Golden Dragon': case 'Mint': case 'Bounty': case 'Gambit': case 'Treasure':
             break;
         case 'Ancient Dragon': if (projectile.rosterDragonfire) { area(hero, target, 92, 1.1, 'dragonfire', target); burn(hero, target, .3, 4); } break;
@@ -499,12 +540,12 @@ export function installRosterAbilities(scene) {
             break;
         case 'Doubles': if (projectile.rosterDouble) chain(hero, target, match ? 3 : 1, 75, .65); break;
         case 'Jackpot': if (roll === 6) emit(target, match ? 80 : 65, 0xffd66e); break;
-        case 'Comeback': if ((projectile.rosterLow ?? 0) >= 3 && match) target.shield = Math.max(0, target.shield - hero.stats().damage); break;
+        case 'Comeback': if ((projectile.rosterLow ?? 0) >= 3 && match) stripShield(target, hero.stats().damage); break;
         case 'Chain':
             slow(hero, target, .55, match ? 3 : 2, 'Tethered');
             for (const enemy of aliveNear(target, 70, target).slice(0, 1)) slow(hero, enemy, .55, match ? 3 : 2, 'Tethered'); break;
         case 'Dispel':
-            target.shield = Math.max(0, target.shield - hero.stats().damage * (match ? 2 : 1));
+            stripShield(target, hero.stats().damage * (match ? 2 : 1));
             for (const [key, effect] of target.statuses ?? []) if (effect.sourceId && (effect.damageReduction || effect.formationReduction || effect.speedMultiplier > 1)) target.statuses.delete(key);
             break;
         case 'Echo': case 'Mirror': case 'Wildcard':
@@ -514,7 +555,7 @@ export function installRosterAbilities(scene) {
                 if (ally) hit(hero, target, Math.min(1.2, ally.stats().damage / hero.stats().damage) * .65, 'copy');
             } break;
         case 'Battery': if (projectile.rosterRoll === 6) area(hero, target, radius, 1, 'battery', target); break;
-        case 'Tempo': if (match) target.shield = Math.max(0, target.shield - hero.stats().damage * .6); break;
+        case 'Tempo': if (match) stripShield(target, hero.stats().damage * .6); break;
         case 'Collector': break;
         case 'Wolf': break;
         case 'Chronos': delayed(hero, target, .45, 1, match ? .8 : .55, 'repeat'); break;
@@ -587,7 +628,7 @@ export function installRosterAbilities(scene) {
                 case 'Tempo': aura = { diceHaste: 1.12 * power, dicePower: 1.09 * power }; break;
                 case 'Warden':
                     for (const ally of allies) { addStatus(ally, `${sourceKey(hero)}:ward`, { diceSource: hero.id, rosterAura: true, debuffProtected: true, name: 'Warden protection', remaining: .15 });
-                        for (const [key, effect] of ally.statuses ?? []) if (effect.debuff || effect.stunned || effect.attackSpeedMultiplier < 1) ally.statuses.delete(key); }
+                        cleanseAlly(hero, ally); }
                     break;
                 case 'Battery': hero.roster.energy = Math.min(8, hero.roster.energy + nearbyAllies(hero, 140).length * dt * .3); break;
                 default: break;
@@ -599,8 +640,7 @@ export function installRosterAbilities(scene) {
         }
         const result = step(dt);
         if (sim.phase === 'combat') for (const hero of sim.towers) if (dieOf(hero)?.name === 'Warden' && !auraSuppressed(hero))
-            for (const ally of supportTargets(sim, hero)) for (const [key, effect] of ally.statuses ?? [])
-                if (effect.debuff || effect.stunned || effect.attackSpeedMultiplier < 1) ally.statuses.delete(key);
+            for (const ally of supportTargets(sim, hero)) cleanseAlly(hero, ally);
         if (sim.phase === 'combat') for (const hero of sim.towers) if (dieOf(hero)?.name === 'Collector' && !abilitiesSuppressed(hero)) {
             for (const enemy of sim.enemies) if (enemy.alive && !enemy.generated && !collected.has(`${hero.id}:${enemy.slot}`)
                 && distance(hero, enemy) <= 115) {

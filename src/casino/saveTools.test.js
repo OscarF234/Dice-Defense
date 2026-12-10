@@ -9,7 +9,7 @@ const sample = () => ({ version: GAME.saveVersion, mapId: MAP.id, gridVersion: 1
     gold: 420, goldChips: 5, progression: { highestCleared: 15, highestReached: 15, mode: 'push', farmWave: 1 },
     credits: {}, unlockedTiles: [21], towers: [{ id: 1, heroId: 'hyperion', level: 3,
         x: 32, y: 96, slotId: 21 }], summonScrolls: 2, summonedHeroIds: [],
-    gearInventory: { weapons: {}, runes: {}, claimedWaves: [15] } });
+    gearInventory: { weapons: {}, claimedWaves: [15] } });
 function storage() {
     const values = new Map();
     return { values, getItem: key => values.get(key) ?? null,

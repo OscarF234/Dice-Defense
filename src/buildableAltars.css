@@ -49,7 +49,7 @@
 .new-square-portrait { width: 72px; height: 72px; flex: 0 0 72px; display: grid; place-items: center;
     overflow: hidden; background: radial-gradient(circle at 50% 35%, #7c6538, #263d31 76%); border: 2px solid #d6b46c; box-shadow: inset 0 0 0 2px #182b24; }
 .new-square-portrait img { width: 100%; height: 100%; object-fit: contain; }
-.new-hero-dock { min-height: 102px; display: grid; grid-template-columns: 84px minmax(205px, 1.5fr) minmax(100px, .7fr) minmax(150px, 1fr) minmax(110px, .7fr) minmax(145px, .9fr) minmax(145px, .9fr); gap: 10px; padding-right: 22px; position: relative; }
+.new-hero-dock { min-height: 102px; display: grid; grid-template-columns: 84px minmax(205px, 1.5fr) minmax(100px, .7fr) minmax(150px, 1fr) minmax(145px, .9fr) minmax(145px, .9fr); gap: 10px; padding-right: 22px; position: relative; }
 .new-dock-card { min-width: 0; min-height: 96px; border: 1px solid #6d7859; background: #263d33; padding: 9px; }
 .hero-image { display: grid; place-items: center; padding: 4px; }
 .hero-image .new-square-portrait { width: 72px; height: 72px; }
@@ -63,8 +63,6 @@
 .new-placeholder { display: flex; flex-direction: column; gap: 5px; }
 .new-placeholder strong { color: #d9ded1; font-size: 12px; }
 .new-placeholder span { color: #91a799; font-size: 10px; }
-.new-runes > div { display: grid; grid-template-columns: repeat(6, 1fr); gap: 3px; margin-top: 13px; }
-.new-runes > div span { aspect-ratio: 1; min-width: 16px; display: grid; place-items: center; border: 1px solid #697765; background: #172d28; color: #90a796; font-size: 9px; }
 .new-big-button { display: flex; flex-direction: column; justify-content: center; gap: 4px; text-align: left; background: linear-gradient(145deg, #546946, #334c39); color: #fff0c4; border-color: #d4b56d; }
 .new-big-button strong { font: 700 17px 'Bahnschrift', 'Segoe UI', sans-serif; letter-spacing: .06em; }
 .new-big-button span { font-size: 10px; color: #e9ddb6; }
@@ -78,14 +76,13 @@
 .chess-grid-enabled .tile-unlock-button { min-width: 210px; min-height: 92px; padding: 12px 20px; }
 
 @media (max-width: 1120px) {
-    .new-hero-dock { grid-template-columns: 75px minmax(165px, 1.5fr) repeat(3, minmax(82px, .75fr)) repeat(2, minmax(120px, 1fr)); gap: 6px; }
+    .new-hero-dock { grid-template-columns: 75px minmax(165px, 1.5fr) repeat(2, minmax(82px, .75fr)) repeat(2, minmax(120px, 1fr)); gap: 6px; }
     .new-dock-card { padding: 6px; }
     .new-square-portrait { width: 60px; height: 60px; flex-basis: 60px; }
     .hero-image .new-square-portrait { width: 60px; height: 60px; }
     .hero-identity > div:first-child strong { font-size: 16px; }
     .new-hero-stats b { font-size: 11px; }
     .new-hero-stats small { font-size: 7px; }
-    .new-runes > div { grid-template-columns: repeat(3, 1fr); margin-top: 4px; }
     .new-big-button strong { font-size: 14px; }
 }
 @media (max-width: 760px) {

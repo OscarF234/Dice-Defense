@@ -30,23 +30,22 @@ test('normal attacks have exactly 5% base chance and emit doubled yellow-crit ev
     assert.ok(hits.filter(hit => !hit.critical).every(hit => hit.amount === 100));
 });
 
-test('equipped crit gear adds chance, scales with merges, and persists through loadouts', () => {
+test('poker hands add crit chance, scale with merges, and persist through loadouts', () => {
     const { hero, sim, shot } = fixture();
-    hero.equipment = normalizeEquipment({ weapon: 9, runes: ['star', 'seven'], activeRunes: ['star', 'seven'] });
-    const expected = .05 + .08 + .03 + .05;
+    hero.equipment = normalizeEquipment({ weapon: 9 });
+    const expected = .05 + .08;
     assert.ok(Math.abs(hero.stats().critChance - expected) < 1e-12);
-    sim.rollCritical = () => .20;
+    sim.rollCritical = () => .10;
     sim.impact(shot()); assert.equal(sim.events.filter(e => e.type === 'hit').at(-1).critical, true);
-    hero.equipment.activeRunes = [];
-    assert.equal(hero.stats().critChance, .13);
+    hero.equipment = normalizeEquipment({ weapon: 4 });
+    assert.equal(hero.stats().critChance, .09);
     sim.impact(shot()); assert.equal(sim.events.filter(e => e.type === 'hit').at(-1).critical, false);
-    hero.equipment = normalizeEquipment({ weapon: 9, weaponTier: 2, runes: ['seven'], activeRunes: ['seven'], runeTiers: { seven: 2 } });
-    assert.ok(Math.abs(hero.stats().critChance - (.05 + (.08 + .05) * gearTierFactor(2))) < 1e-12);
+    hero.equipment = normalizeEquipment({ weapon: 9, weaponTier: 2 });
+    assert.ok(Math.abs(hero.stats().critChance - (.05 + .08 * gearTierFactor(2))) < 1e-12);
     const saved = sim.snapshot().towers[0].equipment;
     assert.equal(equipmentCritChance(saved), hero.stats().critChance);
-    assert.equal(equipmentCritChance({ weapon: 9, weaponTier: 6,
-        runes: ['star', 'seven'], activeRunes: ['star', 'seven'], runeTiers: { star: 6, seven: 6 } }), CRITICAL_RULES.maxChance);
-    hero.equipment = normalizeEquipment({ weapon: 0, runes: ['seven'], activeRunes: [] });
+    assert.equal(equipmentCritChance({ weapon: 9, weaponTier: 6 }), CRITICAL_RULES.maxChance);
+    hero.equipment = normalizeEquipment({ weapon: 0 });
     assert.equal(hero.stats().critChance, .05, 'owned but unequipped items grant no chance');
 });
 

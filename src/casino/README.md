@@ -42,8 +42,8 @@ as **Fire Die**, gold as **chips**, and scrolls as **summon tickets**.
 | `criticals.js` | Normal-hit base crit chance (5%), damage multiplier (2×), and chance cap (75%) |
 | `diceProgress.js` | Permanent off-board die upgrades and removal effect cleanup |
 | `equipmentUI.js`, `equipment.css` | Selected-die loadout controls and symbol artwork |
-| `gear.js` | First-clear chest contents, merge rules, shared inventory, tiers and farm chip rate |
-| `gearUI.js`, `gear.css` | Gear inventory, chest progress, merge and equip menu |
+| `gear.js` | Shared pattern inventory, merge rules, tiers and farm chip rate |
+| `gearUI.js`, `gear.css` | Pattern inventory, merge and equip menu |
 | `saveTools.js` | Save export format, import validation, reset and storage rollback |
 | `saveUI.js`, `save.css` | Save, download, import and reset menu |
 | `route.js` | Smooth constant-width path edging around the existing route |
@@ -115,26 +115,20 @@ existing trait and damage resolver; matching two traits on the same enemy
 applies the specialty only once. The ability panel and die deck describe
 each matchup.
 
-Select a deployed die and open Weapon or Runes separately from the bottom bar. Each die equips
-one poker weapon and up to three of its six purchased symbol runes. All paid
-weapons start at three gold chips and at least double base damage; their effects
-specialize against speed, shields, armor, flying foes, support units, bosses,
-regeneration, magic, or enemies near the sanctuary. Runes share one starting price
-and a small base bonus, with different conditional effects. Owned equipment can
-be swapped without paying again. Purchases and active choices are saved per die.
-The shared Gear collection is saved separately. Every newly cleared 15th wave
-grants a chest containing 2 Tier 1 weapons and 5 Tier 1 runes. Draws are
-deterministic for the wave and uniform within each category; reruns grant no
-chest. Two copies of the same item and tier merge into the next tier, up to
-Tier 6. The strongest owned tier powers that item on each die where equipped.
-Normal projectiles roll a 5% chance for double damage, shown as large yellow
-numbers. Straight adds 4 percentage points and Royal Flush 8; Star adds 3 and
-Seven 5 at Tier 1, against all targets. Only equipped items count. Merging scales
-these bonuses using the existing gear tier factor, capped at 75% total chance.
-The abilities box and equipment footer show the selected die's total chance.
-Guaranteed critical abilities keep their own multipliers; normal crit rolls do
-not double those again. Damage-over-time ticks cannot randomly crit. Armor and
-shields still apply normally. Existing loadouts gain these effects automatically.
+Select a deployed die and open Attack Pattern. High Card keeps the basic attack;
+Pair grants Fragmentation, Straight grants Wave, and Flush grants Surge. Other
+poker hands provide Ricochet, Blast, Barrage, Echo, Reverse Wave, or Aftershock.
+Each paid hand costs 20 gold chips and at least doubles base damage, with
+additional matchup bonuses. Owned hands can be swapped without paying again.
+The shared Gear collection is saved separately. Patterns are unlocked for 20
+Gold Chips from a die's Attack Pattern panel. Duplicate unlocks merge 2:1 up to
+Tier 6; the best tier sets both the attack-pattern strength and its gear
+bonuses. Legacy rune stock is converted into poker-pattern gear when a save
+loads. Normal projectiles roll a 5% chance for double damage; Straight adds 4
+percentage points and Royal Flush adds 8 at Tier 1. Gear tiers improve bonuses,
+capped at 75% total chance. Guaranteed critical abilities keep their own
+multipliers; damage-over-time ticks cannot randomly crit. Armor and shields
+still apply normally.
 
 Tap **Gear** in the top HUD to view counts, merge, and equip. Old purchased
 equipment is migrated. Repeat Farm clears give 72% of normal enemy chips.

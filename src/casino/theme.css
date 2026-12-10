@@ -134,17 +134,16 @@
 }
 .casino-game .casino-loadout-panel header { color:#fff; background:linear-gradient(110deg,#51272c,#292225); border-color:#6b343b; }
 .casino-game .casino-loadout-panel header small,.casino-game .casino-loadout-panel h3 { color:#ef9aa0; }
-.casino-game .casino-loadout-panel h2,.casino-game .casino-weapon-list button strong,
-.casino-game .casino-rune-list button strong { color:#f5f1f2; }
+.casino-game .casino-loadout-panel h2,.casino-game .casino-weapon-list button strong { color:#f5f1f2; }
 .casino-game .casino-loadout-panel p,.casino-game .casino-loadout-panel footer span,
-.casino-game .casino-weapon-list button em,.casino-game .casino-rune-list button small { color:#bdb7ba; }
+.casino-game .casino-weapon-list button em { color:#bdb7ba; }
 .casino-game .casino-loadout-panel .casino-loadout-close { color:#fff; background:#211b1e; border-color:#795057; }
-.casino-game .casino-weapon-list button,.casino-game .casino-rune-list button {
+.casino-game .casino-weapon-list button {
     color:#eee; background:#292326; border-color:#51464a;
 }
-.casino-game .casino-weapon-list button.equipped,.casino-game .casino-rune-list button.equipped { background:#3c272b; border-color:#dc4b55; }
-.casino-game .casino-weapon-list button small,.casino-game .casino-rune-list button b { color:#f08087; }
-.casino-game .casino-weapon-list button:enabled,.casino-game .casino-rune-list button:enabled { border-color:#bf5a62; }
+.casino-game .casino-weapon-list button.equipped { background:#3c272b; border-color:#dc4b55; }
+.casino-game .casino-weapon-list button small { color:#f08087; }
+.casino-game .casino-weapon-list button:enabled { border-color:#bf5a62; }
 .casino-game .casino-loadout-panel footer { background:#171315; border-color:#51464a; }
 .casino-game .casino-loadout-panel footer strong { color:#f08087; }
 .casino-game .casino-ticket-draw { color:#f4f1f2; background:linear-gradient(115deg,#50272c,#292225 68%,#201b1e); border-color:#9c424a; box-shadow:0 4px #100c0e,inset 0 1px #fff2; }

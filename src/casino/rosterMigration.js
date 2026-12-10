@@ -43,7 +43,6 @@ export function migrateRosterSave(input) {
                 const tier = i === loadout.weapon ? loadout.weaponTier ?? 1 : 1;
                 inventory.weapons[POKER_WEAPONS[i].id][tier - 1]++;
             }
-            for (const id of loadout.runes) inventory.runes[id][(loadout.runeTiers?.[id] ?? 1) - 1]++;
         }
         save.gearInventory = inventory;
     }
@@ -57,7 +56,7 @@ export function migrateRosterSave(input) {
             const loadouts = list.map(raw => normalizeEquipment(raw.equipment));
             result.equipment = normalizeEquipment({ ...normalizeEquipment((core ?? best).equipment),
                 ownedWeapons: [...new Set(loadouts.flatMap(l => l.ownedWeapons))],
-                runes: [...new Set(loadouts.flatMap(l => l.runes))] });
+                });
         }
         if (!core) {
             delete result.diceSkills; delete result.diceBlackPaid; delete result.diceGoldPaid;

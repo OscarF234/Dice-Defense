@@ -9,6 +9,7 @@ export function visibleStatuses(entity) {
         if (status.remaining <= 0) continue;
         const d = DICE_DEBUFFS[status.debuff];
         if (d) add(status.debuff, d.name, status.misroll ? `-${status.rollsRemaining}` : d.glyph, d.color, status.remaining);
+        if (status.shocked) add('shock', 'Shocked', '\u26A1', 0x66e6ff, status.remaining);
         if (status.telegraph) add('warning', 'Incoming cast', '!', 0xffc96a, status.remaining);
         if (status.shuffled) add('shuffle', 'Shuffled', '↔', 0xe9a5ff, status.remaining);
         if (status.stunned) add('stun', 'Stun', '!', 0xffd56b, status.remaining);
@@ -16,7 +17,7 @@ export function visibleStatuses(entity) {
         if (status.damageMultiplier < 1) add('weaken', 'Weaken', 'W', 0xe4a1f7, status.remaining);
         if (status.rangeMultiplier < 1) add('obscure', 'Obscure', '~', 0x9ed4d6, status.remaining);
         if (status.silenced && !d) add('silence', 'Silence', 'X', 0xc5c5e9, status.remaining);
-        if (status.moveSpeedMultiplier < 1) {
+        if (status.moveSpeedMultiplier < 1 && !status.shocked) {
             const rooted = status.name === 'Rooted';
             add(rooted ? 'root' : status.moveSpeedMultiplier === 0 ? 'freeze' : 'slow', status.name ?? 'Slowed', rooted ? '#' : status.moveSpeedMultiplier === 0 ? '*' : 'S', rooted ? 0x9cdd85 : 0x83d5ff, status.remaining);
         }
@@ -30,10 +31,21 @@ export function visibleStatuses(entity) {
         if (status.dicePower > 1 || status.diceRange > 0 || status.debuffProtected) add('buff', 'Buffed', '+', 0x98e5c2, status.remaining);
         if (status.regenerating || status.regenerationRate) add('healing', 'Regenerating', '+', 0x9cdd85, status.remaining);
     }
+    for (const status of entity.statuses?.values() ?? []) {
+        if (status.remaining <= 0) continue;
+        if (status.dicePower > 1 || status.damageMultiplier > 1) {
+            entries.set('power', { id: 'power', name: 'Damage up', glyph: '\u2191', color: 0xff626a, remaining: status.remaining });
+            entries.delete('buff');
+        }
+        if (status.diceHaste > 1 || status.speedMultiplier > 1 || status.attackSpeedMultiplier > 1) {
+            entries.set('haste', { id: 'haste', name: 'Attack speed up', glyph: '\u2191', color: 0x63baff, remaining: status.remaining });
+        }
+    }
     if (entity.solarBurns?.size) add('burn', 'Burning', '^', 0xff8a55);
     if (entity.dicePoisons?.size) add('poison', 'Poison', '•', 0xa4e879);
     if (entity.shield > 0) add('shield', 'Shielded', 'O', 0x81e4ff);
-    return [...entries.values()];
+    const priority = { shock: 0, silence: 1, freeze: 2, burn: 3, poison: 4, power: 5, haste: 6 };
+    return [...entries.values()].sort((a, b) => (priority[a.id] ?? 10) - (priority[b.id] ?? 10));
 }
 export function createStatusVisuals(scene) {
     const g = scene.add.graphics().setDepth(24), labels = new Map();
@@ -41,10 +53,77 @@ export function createStatusVisuals(scene) {
         live.add(key);
         let display = labels.get(key);
         if (!display) { display = scene.add.text(x, y, '', { fontFamily: 'Arial', fontSize: '10px', fontStyle: 'bold', stroke: '#191321', strokeThickness: 3, resolution: 2 }).setOrigin(.5).setDepth(25); labels.set(key, display); }
-        display.setText(text).setPosition(x, y).setColor(`#${color.toString(16).padStart(6, '0')}`);
+        display.setText(text).setPosition(x, y).setFontSize(text === 'X' ? 15 : text === '\u26A1' ? 13 : 10)
+            .setColor(`#${color.toString(16).padStart(6, '0')}`);
     }
     function animateStatus(status, entity, radius, phase) {
         const x = entity.x, y = entity.y - 7;
+        if (status.id === 'shock') {
+            const pulse = .72 + Math.sin(phase * 5) * .2;
+            // Thick, jagged arcs sit around the silhouette, leaving the enemy
+            // readable while making the movement shock obvious at game scale.
+            for (let arc = 0; arc < 3; arc++) {
+                const start = phase * .9 + arc * Math.PI * 2 / 3;
+                const r = radius + 3 + (arc % 2) * 4;
+                const pts = [];
+                for (let step = 0; step <= 5; step++) {
+                    const a = start + step * .16;
+                    const jitter = step === 0 || step === 5 ? 0 : (step % 2 ? 4 : -3);
+                    pts.push({ x: x + Math.cos(a) * (r + jitter), y: y + Math.sin(a) * (r + jitter) * .62 });
+                }
+                for (let step = 1; step < pts.length; step++) {
+                    const a = pts[step - 1], b = pts[step];
+                    g.lineStyle(6 * pulse, 0x24b9ff, .27).lineBetween(a.x, a.y, b.x, b.y);
+                    g.lineStyle(2.6 * pulse, 0x62eaff, .95).lineBetween(a.x, a.y, b.x, b.y);
+                    g.lineStyle(1.1, 0xf4ffff, .95).lineBetween(a.x, a.y, b.x, b.y);
+                }
+            }
+            return;
+        }
+        if (status.id === 'burn') {
+            for (let n = 0; n < 8; n++) {
+                const a = phase * .55 + n * Math.PI / 4, sx = x + Math.cos(a) * (radius + 3), sy = y + Math.sin(a) * (radius + 3) * .62;
+                const wobble = Math.sin(phase * 3 + n) * 3;
+                g.fillStyle(0xff552e, .3).fillTriangle(sx - 6, sy + 8, sx + wobble, sy - 9, sx + 6, sy + 8);
+                g.fillStyle(0xffc05d, .95).fillTriangle(sx - 3, sy + 5, sx + wobble, sy - 5, sx + 3, sy + 5);
+            }
+            return;
+        }
+        if (status.id === 'poison' || status.id === 'bleed') {
+            const hue = status.id === 'bleed' ? 0xff6d83 : 0xb45add;
+            g.lineStyle(6, hue, .2).strokeCircle(x, y, radius + 1);
+            g.lineStyle(2, status.id === 'bleed' ? 0xff93a7 : 0xe2a2ff, .8).strokeCircle(x, y, radius + Math.sin(phase * 2) * 2);
+            for (let n = 0; n < 7; n++) {
+                const a = -phase * .7 + n * Math.PI * 2 / 7, r = radius + 4 + Math.sin(phase * 2 + n) * 3;
+                const sx = x + Math.cos(a) * r, sy = y + Math.sin(a) * r * .62;
+                g.fillStyle(hue, .35).fillCircle(sx, sy, 5);
+                g.fillStyle(0xf0c9ff, .9).fillCircle(sx - 1, sy - 2, 2.2);
+            }
+            return;
+        }
+        if (status.id === 'freeze' || status.id === 'slow') {
+            const extent = radius + 5;
+            for (let n = 0; n < 8; n++) {
+                const a = phase * .25 + n * Math.PI / 4, cx = x + Math.cos(a) * extent, cy = y + Math.sin(a) * extent * .62;
+                const dx = Math.cos(a) * 6, dy = Math.sin(a) * 4;
+                g.lineStyle(6, 0x46cfff, .24).lineBetween(cx - dx, cy - dy, cx + dx, cy + dy);
+                g.lineStyle(2.4, 0xd9fbff, .96).lineBetween(cx - dx, cy - dy, cx + dx, cy + dy);
+                g.lineStyle(1.8, 0xd9fbff, .92).lineBetween(cx, cy, cx - Math.sin(a) * 4, cy + Math.cos(a) * 3)
+                    .lineBetween(cx, cy, cx + Math.sin(a) * 4, cy - Math.cos(a) * 3);
+            }
+            return;
+        }
+        if (status.id === 'power' || status.id === 'haste') {
+            const color = status.id === 'power' ? 0xff505b : 0x59b9ff;
+            const sway = scene.reducedMotion ? 0 : Math.sin(phase * 2) * 2;
+            for (let n = 0; n < 2; n++) {
+                const ax = x + (n ? 1 : -1) * radius * .45, ay = y - radius * .45 + sway;
+                g.lineStyle(7, color, .24).lineBetween(ax, ay + 13, ax, ay - 5);
+                g.lineStyle(2.8, color, .98).lineBetween(ax, ay + 13, ax, ay - 5)
+                    .lineBetween(ax, ay - 5, ax - 6, ay + 2).lineBetween(ax, ay - 5, ax + 6, ay + 2);
+            }
+            return;
+        }
         g.lineStyle(2, status.color, .7);
         if (status.id === 'stun' || status.id === 'freeze') {
             for (let n = 0; n < 3; n++) {
@@ -105,6 +184,15 @@ export function createStatusVisuals(scene) {
                             entity.x - 20 + n * 15, entity.y + 8 - rise, entity.x - 10 + n * 15, entity.y + 8 - rise);
                     }
                 }
+            }
+            if (isEnemy) {
+                const affected = statuses.filter(status => ['shock', 'burn', 'poison', 'bleed', 'freeze', 'slow', 'silence'].includes(status.id));
+                for (const status of affected) animateStatus(status, { ...entity, x: point.x, y: point.y }, size + 5, phase);
+                const silence = statuses.find(status => status.id === 'silence');
+                if (silence) label(`${entity.id}:silence`, 'X', point.x, point.y - size - 34, 0xf3d8ff, live);
+            } else {
+                for (const status of statuses.filter(status => status.id === 'power' || status.id === 'haste'))
+                    animateStatus(status, entity, size + 5, phase);
             }
             if (entity.definition.boss && entity.lastAbility) label(`${entity.id}:phase`, entity.lastAbility + (entity.lastRoll ? ` · ⚄ ${entity.lastRoll}` : ''), entity.x, entity.y - visualHeight / 2 - 55, 0xffd391, live);
         }

@@ -7,8 +7,7 @@ import { traitMultiplier } from '../game/enemies/traits.js';
 import { DICE_SPECIALTIES } from './diceDefinitions.js';
 import { ROSTER_100 } from './roster100.js';
 import { equipmentDamageMultiplier, installCasinoEquipment } from './equipment.js';
-import { GEAR_RULES, bestGearTier, chestDrops, grantChest,
-    installGearProgression, mergeGear, normalizeGearInventory } from './gear.js';
+import { GEAR_RULES, bestGearTier, installGearProgression, mergeGear, normalizeGearInventory } from './gear.js';
 
 function fixture(saved = null) {
     const hero = new Hero(1, 100, 100, HYPERION);
@@ -35,22 +34,17 @@ test('each die has one bounded specialty and multi-trait foes match it once', ()
     }
 });
 
-test('chests contain balanced gear quantities and only first milestone clears grant them', () => {
-    assert.equal(chestDrops(14), null);
-    const { sim, saves } = fixture();
+test('wave clears no longer generate chest rewards or pattern gear', () => {
+    const { sim } = fixture();
     sim.finishWave();
     const inventory = sim.gearInventory;
-    assert.equal(inventory.claimedWaves[0], 15);
-    assert.equal(Object.values(inventory.weapons).reduce((sum, tiers) => sum + tiers[0], 0), GEAR_RULES.weaponsPerChest);
-    assert.equal(Object.values(inventory.runes).reduce((sum, tiers) => sum + tiers[0], 0), GEAR_RULES.runesPerChest);
-    assert.equal(sim.events.filter(event => event.type === 'gearChest').length, 1);
-    assert.equal(saves(), 1);
+    assert.equal(Object.values(inventory.weapons).reduce((sum, tiers) => sum + tiers[0], 0), 0);
+    assert.equal(Object.hasOwn(inventory, 'claimedWaves'), false);
+    assert.equal(sim.events.filter(event => event.type === 'gearChest').length, 0);
     sim.finishWave();
-    assert.equal(sim.events.filter(event => event.type === 'gearChest').length, 1);
     sim.wave = 30; sim.finishWave();
-    assert.deepEqual(inventory.claimedWaves, [15, 30]);
     sim.progression.mode = 'farm'; sim.wave = 15; sim.finishWave();
-    assert.deepEqual(inventory.claimedWaves, [15, 30]);
+    assert.equal(sim.events.filter(event => event.type === 'gearChest').length, 0);
     assert.equal(sim.spawnEnemy().reward, Math.ceil(100 * GEAR_RULES.farmRewardMultiplier));
 });
 
@@ -58,29 +52,26 @@ test('two identical tier 1 items merge to tier 2, strengthen equipment, and surv
     const { sim, hero } = fixture();
     const inventory = sim.gearInventory;
     inventory.weapons.pair[0] = 2;
-    inventory.runes.star[0] = 2;
     assert.equal(mergeGear(inventory, 'weapons', 'pair', 1), true);
-    assert.equal(mergeGear(inventory, 'runes', 'star', 1), true);
-    assert.equal(mergeGear(inventory, 'runes', 'star', 1), false);
+    assert.equal(mergeGear(inventory, 'weapons', 'pair', 1), false);
     assert.equal(bestGearTier(inventory, 'weapons', 'pair'), 2);
     assert.equal(sim.equipGear(hero.id, 'weapons', 'pair'), true);
-    assert.equal(sim.equipGear(hero.id, 'runes', 'star'), true);
     assert.equal(hero.equipment.weaponTier, 2);
-    assert.equal(hero.equipment.runeTiers.star, 2);
-    assert.ok(equipmentDamageMultiplier(hero.equipment) > 1.06);
-    assert.ok(traitMultiplier({ traits: ['boss'] }, hero.combatModifiers) > 1.18);
+    assert.ok(equipmentDamageMultiplier(hero.equipment) >= 2);
+    assert.ok(traitMultiplier({ traits: ['fast'] }, hero.combatModifiers, 'attackSpeedBonus') > 1);
     const saved = sim.snapshot();
     const restored = fixture(saved);
     assert.deepEqual(restored.sim.gearInventory, inventory);
     assert.equal(restored.sim.gearInventory.weapons.pair[1], 1);
-    assert.equal(restored.sim.gearInventory.runes.star[1], 1);
+    assert.equal(Object.hasOwn(restored.sim.gearInventory, 'runes'), false);
 });
 
-test('claimed chest state and invalid merge requests are safe', () => {
-    const inventory = normalizeGearInventory();
-    assert.equal(grantChest(inventory, 15, () => 0)?.weapons.length, GEAR_RULES.weaponsPerChest);
-    assert.equal(grantChest(inventory, 15, () => 0), null);
+test('legacy chest metadata is discarded and invalid merge requests are safe', () => {
+    const inventory = normalizeGearInventory({ weapons: { pair: [1] }, claimedWaves: [15, 15, 16, -1],
+        lastChest: { wave: 15, weapons: ['pair'] } });
     assert.equal(mergeGear(inventory, 'weapons', 'unknown', 1), false);
     assert.equal(mergeGear(inventory, 'weapons', 'pair', 6), false);
-    assert.equal(normalizeGearInventory({ claimedWaves: [15, 15, 16, -1] }).claimedWaves.length, 1);
+    assert.equal(Object.hasOwn(inventory, 'claimedWaves'), false);
+    assert.equal(Object.hasOwn(inventory, 'lastChest'), false);
+    assert.equal(inventory.weapons.pair[0], 1);
 });

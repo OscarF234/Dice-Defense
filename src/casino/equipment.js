@@ -1,15 +1,20 @@
-// A die equips one poker hand and three of the six available symbols.
-// Every paid hand doubles base damage before its situational specialty.
+// A die equips one poker hand. Each paid hand doubles base damage and grants
+// the hand's attack pattern; High Card keeps the basic shot.
 import { CRITICAL_RULES } from './criticals.js';
-export const ACTIVE_RUNE_LIMIT = 3;
-export const EQUIPMENT_PRICE_RULES = Object.freeze({ weaponBase: 3, weaponStep: 1, runeBase: 500,
-    runeGrowth: 1.8, maxCost: 1e250 });
-export const POKER_ATTACK_PATTERNS = Object.freeze({ pair: 'fragmentation', 'two-pair': 'surge',
-    'three-kind': 'wave', straight: 'wave', flush: 'surge', 'full-house': 'fragmentation',
-    'four-kind': 'wave', 'straight-flush': 'surge', 'royal-flush': 'fragmentation' });
-const patternText = { surge: 'Every third hit creates a lingering elemental Surge field.',
+// Each attack-pattern hand is a permanent unlock with a flat Gold Chip price.
+export const EQUIPMENT_PRICE_RULES = Object.freeze({ weaponBase: 20, weaponStep: 0 });
+export const POKER_ATTACK_PATTERNS = Object.freeze({ pair: 'fragmentation', 'two-pair': 'ricochet',
+    'three-kind': 'blast', straight: 'wave', flush: 'surge', 'full-house': 'barrage',
+    'four-kind': 'echo', 'straight-flush': 'piercing', 'royal-flush': 'aftershock' });
+const patternText = { surge: 'Every third hit creates a pulsing Surge field.',
     wave: 'Every third hit sends a damaging Wave along the path.',
-    fragmentation: 'Every third hit splits into smaller projectiles aimed at nearby enemies.' };
+    fragmentation: 'Every third hit splits into smaller projectiles aimed at nearby enemies.',
+    ricochet: 'Every third hit throws a random-number card in one of the four suits; it ricochets between nearby enemies.',
+    blast: 'Every third hit detonates a growing blast around its target.',
+    barrage: 'Every third hit calls a rapid volley onto nearby enemies.',
+    echo: 'Every third hit repeats as a delayed phantom strike.',
+    piercing: 'Every third hit sends a glowing slot-machine 7 down the enemy route.',
+    aftershock: 'Every third hit creates a heavy double aftershock.' };
 export const POKER_WEAPONS = Object.freeze([
     { id: 'high-card', name: 'High Card', cost: 0, baseDamage: 0, description: 'No specialty.' },
     { id: 'pair', name: 'Pair', cost: EQUIPMENT_PRICE_RULES.weaponBase, baseDamage: 1, description: '20% faster against fast or swarm enemies.',
@@ -33,21 +38,6 @@ export const POKER_WEAPONS = Object.freeze([
 ].map(weapon => ({ ...weapon, attackPattern: POKER_ATTACK_PATTERNS[weapon.id] ?? null,
     description: weapon.description + (POKER_ATTACK_PATTERNS[weapon.id] ? ' ' + patternText[POKER_ATTACK_PATTERNS[weapon.id]] : '') })));
 
-export const SYMBOL_RUNES = Object.freeze([
-    { id: 'cherry', name: 'Cherry', cost: EQUIPMENT_PRICE_RULES.runeBase, baseDamage: .02, description: '15% faster against fast or swarm enemies.',
-        modifier: { traits: ['fast', 'swarm'], attackSpeedBonus: .15 } },
-    { id: 'lemon', name: 'Lemon', cost: EQUIPMENT_PRICE_RULES.runeBase, baseDamage: .02, description: '12% more damage and 1.5s healing suppression against regenerating enemies.',
-        modifier: { traits: ['regenerating'], damageBonus: .12, onHitStatus: { burning: true, name: 'Lemon scorch', remaining: 1.5 } } },
-    { id: 'bell', name: 'Bell', cost: EQUIPMENT_PRICE_RULES.runeBase, baseDamage: .02, description: '25% more shield damage against shielded enemies.',
-        modifier: { traits: ['shielded'], shieldDamageBonus: .25 } },
-    { id: 'star', name: 'Star', cost: EQUIPMENT_PRICE_RULES.runeBase, baseDamage: .02, critChance: .03, description: '18% more damage against bosses. +3 percentage points of crit chance at Tier 1.',
-        modifier: { traits: ['boss'], damageBonus: .18 } },
-    { id: 'diamond', name: 'Diamond', cost: EQUIPMENT_PRICE_RULES.runeBase, baseDamage: .02, description: '15% more damage and 25% armor pierce against armored enemies.',
-        modifier: { traits: ['armored'], damageBonus: .15, armorPiercing: .25 } },
-    { id: 'seven', name: 'Seven', cost: EQUIPMENT_PRICE_RULES.runeBase, baseDamage: .02, critChance: .05, description: '20% more direct damage below 35% enemy HP. +5 percentage points of crit chance at Tier 1.',
-        direct: 'execute', directBonus: .20 }
-]);
-const runeById = new Map(SYMBOL_RUNES.map(rune => [rune.id, rune]));
 export const GEAR_MAX_TIER = 6;
 export const gearTierFactor = tier => 1.55 ** (Math.max(1, Math.min(GEAR_MAX_TIER, tier || 1)) - 1);
 const scaleModifier = (modifier, tier) => Object.fromEntries(Object.entries(modifier).map(([key, value]) =>
@@ -61,39 +51,24 @@ export function normalizeEquipment(raw) {
     const ownedWeapons = Array.isArray(raw?.ownedWeapons)
         ? [...new Set([0, ...raw.ownedWeapons.filter(i => Number.isInteger(i) && i >= 0 && i < POKER_WEAPONS.length), weapon])]
         : Array.from({ length: weapon + 1 }, (_, i) => i);
-    const runes = Array.isArray(raw?.runes)
-        ? [...new Set(raw.runes.filter(id => typeof id === 'string' && runeById.has(id)))].slice(0, 6) : [];
-    const activeRunes = Array.isArray(raw?.activeRunes)
-        ? [...new Set(raw.activeRunes.filter(id => runes.includes(id)))].slice(0, ACTIVE_RUNE_LIMIT)
-        : runes.slice(0, ACTIVE_RUNE_LIMIT);
-    const result = { weapon, ownedWeapons, runes, activeRunes };
+    const result = { weapon, ownedWeapons };
     if (Number.isInteger(raw?.weaponTier) && raw.weaponTier > 1) result.weaponTier = Math.min(GEAR_MAX_TIER, raw.weaponTier);
-    if (raw?.runeTiers && typeof raw.runeTiers === 'object') {
-        const tiers = Object.fromEntries(Object.entries(raw.runeTiers).filter(([id, t]) =>
-            runeById.has(id) && Number.isInteger(t) && t > 1).map(([id, t]) => [id, Math.min(GEAR_MAX_TIER, t)]));
-        if (Object.keys(tiers).length) result.runeTiers = tiers;
-    }
     return result;
 }
 export function equipmentPurchaseCost(raw, category, item) {
     const loadout = normalizeEquipment(raw);
-    const count = category === 'weapons' ? Math.max(0, loadout.ownedWeapons.length - 1) : loadout.runes.length;
-    if (category === 'weapons') return item.cost + EQUIPMENT_PRICE_RULES.weaponStep * count;
-    return Math.round(Math.min(EQUIPMENT_PRICE_RULES.maxCost, item.cost * EQUIPMENT_PRICE_RULES.runeGrowth ** count));
+    if (category !== 'weapons') return Infinity;
+    return item.cost + EQUIPMENT_PRICE_RULES.weaponStep * Math.max(0, loadout.ownedWeapons.length - 1);
 }
 
 export function equipmentDamageMultiplier(raw) {
     const loadout = normalizeEquipment(raw);
-    return 1 + POKER_WEAPONS[loadout.weapon].baseDamage * gearTierFactor(loadout.weaponTier)
-        + loadout.activeRunes.reduce((sum, id) => sum + runeById.get(id).baseDamage
-            * gearTierFactor(loadout.runeTiers?.[id]), 0);
+    return 1 + POKER_WEAPONS[loadout.weapon].baseDamage * gearTierFactor(loadout.weaponTier);
 }
 
 export function equipmentCritChance(raw) {
     const loadout = normalizeEquipment(raw), weapon = POKER_WEAPONS[loadout.weapon];
-    const bonus = (weapon.critChance ?? 0) * gearTierFactor(loadout.weaponTier)
-        + loadout.activeRunes.reduce((sum, id) => sum + (runeById.get(id).critChance ?? 0)
-            * gearTierFactor(loadout.runeTiers?.[id]), 0);
+    const bonus = (weapon.critChance ?? 0) * gearTierFactor(loadout.weaponTier);
     return Math.min(CRITICAL_RULES.maxChance, CRITICAL_RULES.baseChance + bonus);
 }
 
@@ -105,11 +80,7 @@ export function equipmentCritDescription(item, tier = 1) {
 
 export function equipmentModifiers(raw) {
     const loadout = normalizeEquipment(raw), weapon = POKER_WEAPONS[loadout.weapon];
-    return [
-        ...(weapon.modifier ? [{ id: 'poker:' + weapon.id, ...scaleModifier(weapon.modifier, loadout.weaponTier) }] : []),
-        ...loadout.activeRunes.flatMap(id => runeById.get(id).modifier
-            ? [{ id: 'symbol:' + id, ...scaleModifier(runeById.get(id).modifier, loadout.runeTiers?.[id]) }] : [])
-    ];
+    return weapon.modifier ? [{ id: 'poker:' + weapon.id, ...scaleModifier(weapon.modifier, loadout.weaponTier) }] : [];
 }
 
 export function equipmentDirectMultiplier(raw, enemy, pathLength, kind = 'projectile') {
@@ -117,8 +88,6 @@ export function equipmentDirectMultiplier(raw, enemy, pathLength, kind = 'projec
     const loadout = normalizeEquipment(raw), weapon = POKER_WEAPONS[loadout.weapon];
     let bonus = weapon.direct === 'late' && pathLength > 0 && enemy.progress >= pathLength * 2 / 3
         ? weapon.directBonus * gearTierFactor(loadout.weaponTier) : 0;
-    if (loadout.activeRunes.includes('seven') && enemy.maxHP > 0 && enemy.hp / enemy.maxHP <= .35)
-        bonus += runeById.get('seven').directBonus * gearTierFactor(loadout.runeTiers?.seven);
     return 1 + bonus;
 }
 
@@ -179,29 +148,6 @@ export function installCasinoEquipment(scene) {
         hero.equipment.weapon = choice;
         refresh(hero);
         sim.notify(weapon.name + ' equipped. ' + weapon.description);
-        scene.persist?.(); scene.ui?.render();
-        return true;
-    };
-    sim.buySymbolRune = (id, symbolId) => {
-        const hero = equipped(id), rune = runeById.get(symbolId);
-        if (!hero || !rune || hero.equipment.runes.includes(symbolId) || hero.equipment.runes.length >= 6
-            || !sim.economy.spend(equipmentPurchaseCost(hero.equipment, 'runes', rune))) return false;
-        hero.equipment.runes.push(symbolId);
-        if (hero.equipment.activeRunes.length < ACTIVE_RUNE_LIMIT) hero.equipment.activeRunes.push(symbolId);
-        refresh(hero);
-        sim.notify(rune.name + ' acquired. ' + rune.description);
-        scene.persist?.(); scene.ui?.render();
-        return true;
-    };
-    sim.toggleSymbolRune = (id, symbolId) => {
-        const hero = equipped(id);
-        if (!hero || !hero.equipment.runes.includes(symbolId)) return false;
-        const active = hero.equipment.activeRunes;
-        if (active.includes(symbolId)) active.splice(active.indexOf(symbolId), 1);
-        else if (active.length < ACTIVE_RUNE_LIMIT) active.push(symbolId);
-        else return false;
-        refresh(hero);
-        sim.notify(runeById.get(symbolId).name + (active.includes(symbolId) ? ' equipped.' : ' unequipped.'));
         scene.persist?.(); scene.ui?.render();
         return true;
     };

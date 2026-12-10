@@ -1,5 +1,6 @@
 import { clearProgress, exportSaveText, installImportedSave, MAX_IMPORT_BYTES,
     validateImportedSave } from './saveTools.js';
+import { formatNumber } from '../game/utils/format.js';
 import './save.css';
 
 export function installSaveUI(scene) {
@@ -72,7 +73,7 @@ export function installSaveUI(scene) {
             if (!result.ok) { invalidate(); status.textContent = result.error; return; }
             imported = result.save; importButton.disabled = false;
             const { wave, chips, goldChips, blackChips, dice, tiles } = result.summary;
-            preview.textContent = `Ready to import: wave ${wave}, ${Math.floor(chips).toLocaleString()} chips, ${goldChips} gold chips, ${blackChips} black chips, ${dice} dice, ${tiles} unlocked slots.`;
+            preview.textContent = `Ready to import: wave ${formatNumber(wave)}, ${formatNumber(chips)} chips, ${formatNumber(goldChips)} gold chips, ${formatNumber(blackChips)} black chips, ${formatNumber(dice)} dice, ${formatNumber(tiles)} unlocked slots.`;
             status.textContent = 'Check complete. Import will replace this browser’s progress.';
         } else if (action === 'import' && imported) {
             if (!installImportedSave(localStorage, imported)) { status.textContent = 'Could not write the save. Your current progress remains in place.'; return; }

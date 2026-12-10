@@ -6,9 +6,9 @@ import { addStatus } from '../game/combat/statuses.js';
 export function applyContactStatus(sim, hero, enemy, strength = 1) {
     if (!enemy.alive) return;
     const id = hero.definition.id;
-    const fire = id === 'hyperion' || id.includes('flame');
+    const fire = id === 'hyperion' || id.includes('flame') || ['fire', 'phoenix', 'solar'].includes(id);
     const frost = id.includes('frost') || id === 'ice';
-    const poison = id.includes('venom') || id === 'venom';
+    const poison = id.includes('venom') || ['spore', 'mushroom', 'serpent', 'thorn'].includes(id);
     if (id === 'hyperion') sim.applySolarBurn?.(hero, enemy);
     else if (fire)
         addStatus(enemy, `delivery:${hero.id}:burn`, { name: 'Afterburn', burning: true, rosterDot: hero.stats().damage * .08 * strength,
@@ -23,6 +23,9 @@ export function applyContactStatus(sim, hero, enemy, strength = 1) {
         addStatus(enemy, key, { name: 'Poisoned', rosterDot: Math.max(old?.rosterDot ?? 0, hero.stats().damage * .06 * strength),
             dotKind: 'poison', dotType: 'magical', diceSource: hero.id, sourceId: hero.id, remaining: 1.8 });
     }
+    // Roster-specific non-damaging contact effects are added by the roster
+    // layer; they never re-enter the main attack/skill/weapon trigger chain.
+    sim.applyPatternContactEffect?.(hero, enemy);
 }
 export function secondaryHit(sim, hero, enemy, amount, kind = 'secondary') {
     const result = sim.damage(enemy, amount, { sourceHeroId: hero.id, damageType: hero.definition.damageType, kind, secondary: true });

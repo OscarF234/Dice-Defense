@@ -6,7 +6,7 @@ import { CASINO_BALANCE } from './balance.js';
 import { diceSkillCost, diceSkillLevel } from './blackChips.js';
 import { formatNumber } from '../game/utils/format.js';
 import { diceGuide, traitBadges, abilityBadges } from './fieldGuide.js';
-import { diceAbilityDetails, diceSkillDescription, renderDiceDetails } from './diceDetails.js';
+import { diceSkillDescription } from './diceDetails.js';
 import './diceDock.css';
 import { installSupportTargetUI } from './supportTargetUI.js';
 import { heroOccupiesTile } from '../chessGrid.js';
@@ -112,10 +112,12 @@ export function installCasinoUI(scene) {
     const dieAbilities = document.createElement('section');
     dieAbilities.className = 'new-dock-card casino-die-abilities casino-static';
     dieAbilities.setAttribute('aria-label', 'Die abilities and effects');
-    dieAbilities.innerHTML = '<header><b>ABILITIES</b><small>Scroll for all effects</small></header><div class="casino-die-details" tabindex="0" aria-label="Detailed die abilities"></div>';
-    const dieDetails = dieAbilities.querySelector('.casino-die-details');
+    dieAbilities.innerHTML = '<header><b>DICE PROFILE</b><small>Basic role and matchups</small></header><div class="casino-die-summary"><section class="casino-die-niche"><b>BASIC NICHE</b><p></p><button type="button" class="casino-open-skills">OPEN SKILLS</button></section><section class="casino-die-targets"><b>TARGET TRAITS</b><div class="casino-target-badges"></div><p></p></section></div>';
+    const nicheText = dieAbilities.querySelector('.casino-die-niche p');
+    const targetBadges = dieAbilities.querySelector('.casino-target-badges');
+    const targetText = dieAbilities.querySelector('.casino-die-targets p');
+    dieAbilities.querySelector('.casino-open-skills').onclick = () => root.querySelector('#dock-skill-tree').click();
     detail.querySelector('#new-upgrade').before(dieAbilities);
-    let detailState = '';
     const upgradeButton = detail.querySelector('#new-upgrade');
     upgradeButton.onclick = null;
     const upgradeHold = holdUpgrade(upgradeButton, () => scene.sim.upgrade(ui.selectedId), {
@@ -212,14 +214,19 @@ export function installCasinoUI(scene) {
         if (selectedTile && !selectedTile.unlocked) root.querySelector('#tile-picker-hint').textContent =
             `Unlock permanently. Each purchase raises the next slot price by ${Math.round((CASINO_BALANCE.tileUnlockGrowth - 1) * 100)}%.`;
         if (selected) {
-            const details = diceAbilityDetails(selected, scene.sim.attackWeapons), state = JSON.stringify(details);
-            if (detailState !== state) {
-                const changedDie = dieDetails.dataset.heroId !== String(selected.id);
-                detailState = state;
-                dieDetails.innerHTML = renderDiceDetails(details);
-                if (changedDie) dieDetails.scrollTop = 0;
-                dieDetails.dataset.heroId = String(selected.id);
-            }
+            const dieId = selected.definition.id, specialty = DICE_SPECIALTIES[dieId];
+            nicheText.textContent = DICE_COMBAT_DESCRIPTIONS[dieId] ?? 'General damage and board coverage.';
+            targetBadges.innerHTML = specialty?.traits?.length
+                ? traitBadges(specialty.traits, { targets: true })
+                : '<span class="guide-universal">All traits · general utility</span>';
+            if (specialty) {
+                const effects = [specialty.damageBonus && `${Math.round(specialty.damageBonus * 100)}% more damage`,
+                    specialty.attackSpeedBonus && `${Math.round(specialty.attackSpeedBonus * 100)}% faster attacks`,
+                    specialty.shieldDamageBonus && `${Math.round(specialty.shieldDamageBonus * 100)}% extra shield damage`,
+                    specialty.armorPiercing && `ignores ${Math.round(specialty.armorPiercing * 100)}% of armor reduction`,
+                    specialty.burnBonus && `${Math.round(specialty.burnBonus * 100)}% stronger burn`].filter(Boolean);
+                targetText.textContent = `${specialty.label}${effects.length ? ` · ${effects.join(' · ')}` : ''}.`;
+            } else targetText.textContent = 'No specialized trait bonus. Use its basic niche against any enemy.';
             const button = root.querySelector('#dock-skill-tree'); button.disabled = false;
             button.querySelector('span').textContent = selected.definition.id === 'hyperion' ? (selected.solarSkills?.branch ? 'Evolution selected' : '3 branching evolutions') : `${selected.diceSkills?.tier ?? 0} / ${DICE_SKILLS[selected.definition.id]?.length ?? 0} abilities`;
             levelBadge.setAttribute('aria-label', `Level ${selected.level}`);

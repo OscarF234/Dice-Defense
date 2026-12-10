@@ -281,7 +281,8 @@ export function installDiceAbilities(scene) {
             } else { if (!sim.economy.spend(nodes[t].cost)) return false; hero.diceGoldPaid.push(t); }
             if (nodes[t].choices) hero.diceSkills.specialization = specialization;
             hero.diceSkills.tier++; clearSource(hero.id);
-            sim.emit('upgrade', { x: hero.x, y: hero.y }); scene.persist?.(); scene.ui?.render(); return true;
+            sim.emit('upgrade', { x: hero.x, y: hero.y, sourceHeroId: hero.id, kind: 'skill', stage: hero.diceSkills.tier,
+                specialization: hero.diceSkills.specialization }); scene.persist?.(); scene.ui?.render(); return true;
         },
         respec(hero) {
             if (!sim.towers.includes(hero) || !hero.diceSkills || !tier(hero) || !['ready', 'intermission'].includes(sim.phase)) return false;
@@ -290,7 +291,9 @@ export function installDiceAbilities(scene) {
                 .reduce((sum, i) => sum + diceSkillCost(hero, i), 0);
             hero.diceBlackPaid = [];
             hero.diceGoldPaid = [];
-            hero.diceSkills.tier = 0; hero.diceSkills.specialization = null; clearSource(hero.id); scene.persist?.(); scene.ui?.render(); return true;
+            hero.diceSkills.tier = 0; hero.diceSkills.specialization = null; clearSource(hero.id);
+            sim.emit('upgrade', { x: hero.x, y: hero.y, sourceHeroId: hero.id, kind: 'respec' });
+            scene.persist?.(); scene.ui?.render(); return true;
         }
     };
 }

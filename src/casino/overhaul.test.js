@@ -48,6 +48,12 @@ function strike(sim, hero, target) {
     return sim.impact({ sourceHeroId: hero.id, target, stats: hero.stats(), burst: false });
 }
 const step = (sim, duration) => { for (let i = 0; i < Math.ceil(duration / .05); i++) sim.step(.05); };
+function equipPattern(sim, hero, pattern) {
+    const hand = POKER_WEAPONS.findIndex(item => item.attackPattern === pattern);
+    assert.ok(hand > 0, `No poker hand maps to ${pattern}`);
+    sim.phase = 'ready';
+    return sim.buyPokerWeapon(hero.id, hand);
+}
 
 test('short route is substantially shorter and wider, with 16 legal strategic slots', () => {
     const old = new Path(mapForBattlefieldLayout({ version: 2, pixelWidth: 1920, pixelHeight: 820 }));
@@ -130,22 +136,21 @@ test('all core skills execute against real enemies without recursion or invalid 
         assert.ok(sim.rosterZones.length <= 48, id);
     }
 });
-test('permanent weapons unlock once, upgrade pattern mechanics, switch freely, and persist', () => {
-    const { sim, hero } = setup(); sim.phase = 'ready';
-    assert.equal(sim.unlockAttackWeapon('surge'), true); const gold = sim.economy.goldChips;
-    assert.equal(sim.unlockAttackWeapon('surge'), false); assert.equal(sim.economy.goldChips, gold);
-    assert.equal(sim.equipAttackWeapon(hero.id, 'surge'), true); assert.equal(sim.equipAttackWeapon(hero.id, null), true);
-    assert.equal(sim.equipAttackWeapon(hero.id, 'surge'), true); assert.equal(sim.economy.goldChips, gold);
-    assert.equal(sim.upgradeAttackWeapon('surge'), true); assert.equal(sim.economy.goldChips, gold - weaponUpgradeCost(1));
+test('poker gear owns pattern unlocks and tiers scale pattern mechanics', () => {
+    const { sim, hero } = setup();
+    assert.equal(equipPattern(sim, hero, 'surge'), true);
+    const active = activeAttackPattern(hero, sim.attackWeapons);
+    assert.deepEqual(active, { id: 'surge', level: 1, source: 'poker', name: 'Flush' });
     assert.ok(weaponStats('surge', 2).duration > weaponStats('surge', 1).duration);
     assert.ok(weaponStats('surge', 2).interval < weaponStats('surge', 1).interval);
     assert.ok(weaponStats('wave', 5).distance > weaponStats('wave', 1).distance);
     assert.ok(weaponStats('fragmentation', 5).fragments > weaponStats('fragmentation', 1).fragments);
     const save = sim.snapshot(), restored = setup('roster-dart', save);
-    assert.equal(restored.sim.attackWeapons.surge, 2); assert.equal(restored.hero.patternWeapon, 'surge');
+    assert.equal(restored.sim.attackWeapons.surge, undefined);
+    assert.equal(activeAttackPattern(restored.hero, restored.sim.attackWeapons).id, 'surge');
 });
 test('Surge stays stationary, ticks repeatedly, carries frost slow, expires and cannot retrigger itself', () => {
-    const { sim, hero } = setup('roster-frost'); sim.unlockAttackWeapon('surge'); sim.phase='ready';sim.equipAttackWeapon(hero.id,'surge');sim.phase='combat';
+    const { sim, hero } = setup('roster-frost'); equipPattern(sim, hero, 'surge'); sim.phase='combat';
     const first = enemy(sim), other = enemy(sim, 175); for (let i = 0; i < 3; i++) strike(sim, hero, first);
     assert.equal(sim.attackFields.length, 1); const field = sim.attackFields[0], point = { x: field.x, y: field.y };
     const hp = other.hp; step(sim, 1.3);
@@ -155,7 +160,7 @@ test('Surge stays stationary, ticks repeatedly, carries frost slow, expires and 
     step(sim, 2); assert.equal(sim.attackFields.length, 0);
 });
 test('Wave follows corners and damages an enemy at most once', () => {
-    const { sim, hero } = setup(); sim.unlockAttackWeapon('wave'); sim.phase='ready';sim.equipAttackWeapon(hero.id,'wave');sim.phase='combat';
+    const { sim, hero } = setup(); equipPattern(sim, hero, 'wave'); sim.phase='combat';
     const first = enemy(sim, 220), next = enemy(sim, 360); for (let i = 0; i < 3; i++) strike(sim, hero, first);
     const field = sim.attackFields[0]; step(sim, .7);
     assert.deepEqual({ x: field.x, y: field.y }, sim.path.at(field.progress));
@@ -164,7 +169,7 @@ test('Wave follows corners and damages an enemy at most once', () => {
     sim.resetBattle(); assert.equal(sim.attackFields.length, 0);
 });
 test('Fragmentation produces finite distinct secondary targets, with no second crit or fragments', () => {
-    const { sim, hero } = setup(); sim.unlockAttackWeapon('fragmentation'); sim.phase='ready';sim.equipAttackWeapon(hero.id,'fragmentation');sim.phase='combat';
+    const { sim, hero } = setup(); equipPattern(sim, hero, 'fragmentation'); sim.phase='combat';
     const first = enemy(sim); enemy(sim, 170); enemy(sim, 190);
     for (let i = 0; i < 3; i++) strike(sim, hero, first);
     const fragments = sim.projectiles.filter(p => p.secondaryAttack === 'fragment');
@@ -252,21 +257,20 @@ test('all paid poker hands activate their delivery without a second collection p
             assert.equal(sim.projectiles.filter(p=>p.secondaryAttack==='fragment').length,2);
             const fragment=sim.projectiles.find(p=>p.secondaryAttack==='fragment');sim.impact(fragment);
             assert.equal(hero.patternRuntime.hits,3,'fragment does not reenter weapons');
-        } else assert.equal(sim.attackFields[0].id,expected);
+        } else if (['wave','surge','piercing','echo','aftershock'].includes(expected)) assert.equal(sim.attackFields[0].id,expected);
+        else assert.ok(sim.events.some(e=>e.type==='weaponProc'&&e.pattern===expected));
         sim.phase='ready';sim.buyPokerWeapon(hero.id,0);
         assert.equal(activeAttackPattern(hero,sim.attackWeapons),null);assert.equal(sim.attackFields.length,0);
     }
 });
 
-test('collection overrides a poker pattern once, tiers strengthen it, and returning to poker is free', () => {
-    const {sim,hero}=setup();sim.phase='ready';sim.buyPokerWeapon(hero.id,2);
-    hero.equipment.weaponTier=4;sim.refreshEquipment(hero);
-    assert.deepEqual(activeAttackPattern(hero,sim.attackWeapons),{id:'surge',level:4,source:'poker',name:'Two Pair'});
-    sim.unlockAttackWeapon('wave');const gold=sim.economy.goldChips;
-    sim.equipAttackWeapon(hero.id,'wave');assert.equal(activeAttackPattern(hero,sim.attackWeapons).id,'wave');
+test('changing poker hands changes the attack pattern without a separate unlock', () => {
+    const {sim,hero}=setup(); sim.phase='ready';
+    assert.equal(sim.buyPokerWeapon(hero.id, 2), true);
+    assert.equal(activeAttackPattern(hero,sim.attackWeapons).id,'ricochet');
+    assert.equal(sim.buyPokerWeapon(hero.id, 5), true);
+    assert.equal(activeAttackPattern(hero,sim.attackWeapons).id,'surge');
+    assert.deepEqual(sim.attackWeapons, {});
     const target=enemy(sim);sim.phase='combat';for(let n=0;n<3;n++)strike(sim,hero,target);
-    assert.deepEqual(sim.attackFields.map(f=>f.id),['wave']);
-    sim.phase='ready';sim.equipAttackWeapon(hero.id,null);
-    assert.equal(activeAttackPattern(hero,sim.attackWeapons).id,'surge');assert.equal(sim.economy.goldChips,gold);
-    assert.equal(sim.attackFields.length,0);
+    assert.deepEqual(sim.attackFields.map(f=>f.id),['surge']);
 });

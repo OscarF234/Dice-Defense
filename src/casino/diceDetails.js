@@ -231,7 +231,7 @@ export function diceAbilityDetails(hero, collection = {}) {
     }
     const stats = hero.stats();
     details.push({ name: 'Normal-hit criticals', state: 'INNATE',
-        description: `Each normal projectile has a ${Math.round((stats.critChance ?? CRITICAL_RULES.baseChance) * 1000) / 10}% chance to deal ${CRITICAL_RULES.multiplier}× damage and show a large yellow number. Equipped weapons and active runes can raise the chance; higher gear tiers improve their bonuses, capped at ${CRITICAL_RULES.maxChance * 100}%. Guaranteed critical abilities keep their own multiplier. Damage-over-time ticks do not roll criticals.` });
+        description: `Each normal projectile has a ${Math.round((stats.critChance ?? CRITICAL_RULES.baseChance) * 1000) / 10}% chance to deal ${CRITICAL_RULES.multiplier}× damage and show a large yellow number. Poker gear can raise the chance; higher gear tiers improve its bonus, capped at ${CRITICAL_RULES.maxChance * 100}%. Guaranteed critical abilities keep their own multiplier. Damage-over-time ticks do not roll criticals.` });
     const specialty = DICE_SPECIALTIES[id];
     if (specialty) {
         const traits = specialty.traits.map(trait => ENEMY_TRAITS[trait]?.name ?? trait).join(' / ');

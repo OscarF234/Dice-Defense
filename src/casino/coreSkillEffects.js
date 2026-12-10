@@ -68,7 +68,10 @@ export function createCoreSkillEffects(sim, tools) {
             } break;
             case 'cleanse': for (const ally of supportTargets(sim, hero)) {
                 const debuff = [...(ally.statuses ?? [])].find(([,s]) => s.debuff || s.stunned || s.silenced || s.attackSpeedMultiplier < 1);
-                if (debuff) ally.statuses.delete(debuff[0]);
+                if (debuff) {
+                    ally.statuses.delete(debuff[0]);
+                    sim.emit('diceCleansed', { x: ally.x, y: ally.y, sourceHeroId: hero.id, targetHeroId: ally.id });
+                }
             } break;
             }
             // Small ring communicates a proc without an opaque screen-filling burst.

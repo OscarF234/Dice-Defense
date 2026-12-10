@@ -49,7 +49,7 @@ export class Simulation {
     upgrade(id) {
         const hero = this.towers.find(t => t.id === id);
         if (!hero || !this.economy.spend(hero.upgradeCost)) return false;
-        hero.level++; this.emit('upgrade', { x: hero.x, y: hero.y });
+        hero.level++; this.emit('upgrade', { x: hero.x, y: hero.y, sourceHeroId: hero.id, kind: 'level', level: hero.level });
         this.notify(`${hero.definition.name} ascends to level ${hero.level}.`); return true;
     }
     startWave() {

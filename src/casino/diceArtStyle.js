@@ -31,9 +31,11 @@ export function collectibleLook(die) {
     let artMotion = 'breathe', artEffect = 'sparkle';
     if (die.dragon) { artMotion = 'dragon'; artEffect = 'dragon'; }
     else if (/Cannon|Gatling|Mortar|Mine|Executioner/.test(name)) { artMotion = 'recoil'; artEffect = 'smoke'; }
-    else if (/Flame|Phoenix|Solar/.test(name)) { artMotion = 'flame'; artEffect = 'ember'; }
+    else if (/Fire|Flame|Phoenix|Solar/.test(name)) { artMotion = 'flame'; artEffect = 'ember'; }
     else if (/Frost|Frostbite/.test(name)) { artMotion = 'crystal'; artEffect = 'ice'; }
     else if (/Lightning|Conductor|Battery|Quantum/.test(name)) { artMotion = 'spring'; artEffect = 'electric'; }
+    else if (/Sniper|Piercing|Executioner/.test(name)) { artMotion = 'recoil'; artEffect = 'pierce'; }
+    else if (/Ricochet|Boomerang|Echo|Relay/.test(name)) { artMotion = 'spring'; artEffect = 'ricochet'; }
     else if (/Gravity|Time|Portal|Lunar|Black Hole|Void|Oracle|Constellation|Chronos|Eclipse|Prism/.test(name)) { artMotion = 'float'; artEffect = 'arcane'; }
     else if (/Thorn|Vine|Spore|Bee|Mushroom|Wolf|Serpent|Coral|Leviathan|Venom|Acid/.test(name)) { artMotion = 'breathe'; artEffect = 'nature'; }
     else if (/Haste|Dart|Boomerang|Gale|Tempo/.test(name)) { artMotion = 'spring'; artEffect = 'wind'; }

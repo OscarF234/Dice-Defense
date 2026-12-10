@@ -55,17 +55,18 @@ export function installCasinoPresentation(scene) {
             const learned = this.solarSkills.buy.bind(this.solarSkills);
             this.solarSkills.buy = (hero, id) => {
                 const success = learned(hero, id);
-                if (success) this.sim.emit('upgrade', { x: hero.x, y: hero.y });
+                if (success) this.sim.emit('upgrade', { x: hero.x, y: hero.y, sourceHeroId: hero.id,
+                    kind: 'skill', stage: hero.solarSkills?.purchased?.length ?? 1, skillId: id });
                 return success;
             };
-            for (const name of ['buyPokerWeapon', 'buySymbolRune']) {
+            for (const name of ['buyPokerWeapon']) {
                 if (!this.sim[name]) continue;
                 const purchase = this.sim[name].bind(this.sim);
                 this.sim[name] = (...args) => {
                     const before = this.sim.economy.gold, success = purchase(...args);
                     const hero = this.sim.towers.find(h => h.id === args[0]);
                     if (success && hero && this.sim.economy.gold < before)
-                        this.sim.emit('upgrade', { x: hero.x, y: hero.y });
+                        this.sim.emit('upgrade', { x: hero.x, y: hero.y, sourceHeroId: hero.id, kind: 'equipment' });
                     return success;
                 };
             }
@@ -131,13 +132,6 @@ export function installCasinoPresentation(scene) {
                 line.lineStyle(5, 0xd8a1ff, .8).lineBetween(event.x, event.y, event.toX, event.toY);
                 this.tweens.add({ targets: line, alpha: 0, duration: 650, onComplete: () => line.destroy() });
                 this.ring(event.toX, event.toY, 38, 0xd8a1ff, 600);
-            }
-            if (event.type === 'diceChain' && event.points?.length > 1) {
-                const arc = this.add.graphics().setDepth(22);
-                arc.lineStyle(8, event.color, .16).strokePoints(event.points);
-                arc.lineStyle(3, 0xeefbff, .9).strokePoints(event.points);
-                this.tweens.add({ targets: arc, alpha: 0, duration: this.reducedMotion ? 80 : 250,
-                    onComplete: () => arc.destroy() });
             }
         }
         handle();

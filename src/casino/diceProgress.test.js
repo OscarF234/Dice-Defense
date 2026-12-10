@@ -45,8 +45,6 @@ function equip(sim, hero) {
     sim.gearInventory.weapons['royal-flush'][0] = 2;
     assert.equal(sim.mergeGear('weapons', 'royal-flush', 1), true);
     assert.equal(sim.equipGear(hero.id, 'weapons', 'royal-flush'), true);
-    assert.equal(sim.buySymbolRune(hero.id, 'seven'), true);
-    assert.equal(sim.buySymbolRune(hero.id, 'star'), true);
 }
 
 test('removing and replacing Fire preserves levels, evolution, loadout and refund records', () => {
